@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ opportunity.title }}</h1>
+<div class="two">
+  <section class="panel">
+    <h2>Source Facts</h2>
+    <p><strong>Agency:</strong> {{ opportunity.agency }}<br>
+    <strong>Notice:</strong> {{ opportunity.notice_type }}<br>
+    <strong>NAICS:</strong> {{ opportunity.naics }}<br>
+    <strong>PSC:</strong> {{ opportunity.psc }}<br>
+    <strong>Posted:</strong> {{ opportunity.posted_date }}<br>
+    <strong>Deadline:</strong> {{ opportunity.response_deadline }}<br>
+    <strong>Set-aside:</strong> {{ opportunity.set_aside_description or opportunity.set_aside_code }}<br>
+    <strong>SAM:</strong> <a href="{{ opportunity.sam_link }}" target="_blank" rel="noreferrer">Open source notice</a></p>
+    <h2>Recommendation</h2>
+    <p><span class="score">{{ opportunity.overall_score or 0 }}</span> <span class="badge {{ opportunity.recommendation }}">{{ opportunity.recommendation }}</span> {{ opportunity.pursuit_model }}</p>
+    <p class="muted">Alignment model {{ opportunity.alignment_model_version or "legacy" }} · {{ opportunity.eligibility_status or "eligibility unknown" }} · rule {{ opportunity.rule_hash or "n/a" }}</p>
+    <p><strong>Next action:</strong> {{ opportunity.next_action or "Manual review required." }}</p>
+    <h2>Matched Capabilities</h2>
+    {% for item in opportunity.matched_capabilities_json|from_json %}<span class="tag capability">{{ item }}</span>{% else %}<span class="tag risk">No CTG capability gate match recorded.</span>{% endfor %}
+    <h2>Reasons</h2>
+    {% for item in opportunity.reasons_json|from_json %}<span class="tag good">{{ item }}</span>{% endfor %}
+    <h2>Risks and Blockers</h2>
+    {% for item in opportunity.risks_json|from_json %}<span class="tag risk">{{ item }}</span>{% endfor %}
+    {% for item in opportunity.blockers_json|from_json %}<span class="tag bad">{{ item }}</span>{% endfor %}
+    <h2>Component Scores</h2>
+    <table>
+      {% for key, value in (opportunity.component_scores_json|from_json_obj).items() %}
+        <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+      {% endfor %}
+    </table>
+    <h2>AI / Deterministic Summary</h2>
+    <p>{{ opportunity.ai_summary }}</p>
+    <h2>Description</h2>
+    <pre>{{ opportunity.description }}</pre>
+  </section>
+  <aside class="panel">
+    <h2>Watchlist</h2>
+    <form method="post" action="/opportunities/{{ opportunity.id }}/watchlist">
+      <label>State
+        <select name="state">
+          {% for state in watch_states %}
+            <option value="{{ state }}" {% if state == opportunity.watch_state %}selected{% endif %}>{{ state }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Priority<input name="priority" value="{{ opportunity.watch_priority or 'Normal' }}"></label>
+      <label>Owner<input name="owner" value="{{ opportunity.owner or '' }}"></label>
+      <label>Next Action<input name="next_action" value="{{ opportunity.next_action or '' }}"></label>
+      <label>Next Action Date<input name="next_action_date" value="{{ opportunity.next_action_date or '' }}"></label>
+      <label>Partner Need<input name="partner_need" value="{{ opportunity.partner_need or '' }}"></label>
+      <label>Governance_TG Ref<input name="governance_tg_ref" value="{{ opportunity.governance_tg_ref or '' }}"></label>
+      <label>Manual Recommendation<input name="manual_recommendation" value="{{ opportunity.manual_recommendation or '' }}"></label>
+      <label>Notes<textarea name="notes">{{ opportunity.notes or '' }}</textarea></label>
+      <button type="submit">Save</button>
+    </form>
+    <h2>Changes</h2>
+    {% for change in changes %}
+      <p><strong>{{ change.change_type }}</strong><br>{{ change.summary }}<br><span class="muted">{{ change.detected_at }}</span></p>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

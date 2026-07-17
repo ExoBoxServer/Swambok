@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Reports</h1>
+<table>
+  <tr><th>Created</th><th>Type</th><th>Path</th><th>Open</th></tr>
+  {% for report in reports %}
+    <tr>
+      <td>{{ report.created_at }}</td>
+      <td>{{ report.report_type }}</td>
+      <td>{{ report.path }}</td>
+      <td><a href="/reports/{{ report.id }}">Open</a></td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

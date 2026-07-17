@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Overview</h1>
+<section class="grid">
+  <div class="panel metric"><strong>{{ latest_scan.status if latest_scan else "None" }}</strong><span class="muted">Latest scan</span></div>
+  <div class="panel metric"><strong>{{ latest_scan.high_priority_count if latest_scan else 0 }}</strong><span class="muted">High priority</span></div>
+  <div class="panel metric"><strong>{{ latest_scan.changed_count if latest_scan else 0 }}</strong><span class="muted">Changed</span></div>
+  <div class="panel metric"><strong>{{ latest_scan.failed_queries if latest_scan else 0 }}</strong><span class="muted">Failed queries</span></div>
+</section>
+<section class="panel">
+  <h2>Last Successful Scan</h2>
+  <p>{{ latest_success.completed_at if latest_success else "No successful scan recorded." }}</p>
+</section>
+<section>
+  <h2>High-Priority Opportunities</h2>
+  <table>
+    <tr><th>Score</th><th>Opportunity</th><th>Agency</th><th>Deadline</th><th>Recommendation</th></tr>
+    {% for row in opportunities %}
+      <tr>
+        <td><span class="score">{{ row.overall_score or 0 }}</span></td>
+        <td><a href="/opportunities/{{ row.id }}">{{ row.title }}</a></td>
+        <td>{{ row.agency }}</td>
+        <td>{{ row.response_deadline }}</td>
+        <td><span class="badge {{ row.recommendation }}">{{ row.recommendation }}</span></td>
+      </tr>
+    {% endfor %}
+  </table>
+</section>
+<section>
+  <h2>Recent Changes</h2>
+  <table>
+    <tr><th>Detected</th><th>Type</th><th>Opportunity</th><th>Summary</th></tr>
+    {% for change in changes %}
+      <tr>
+        <td>{{ change.detected_at }}</td>
+        <td>{{ change.change_type }}</td>
+        <td><a href="/opportunities/{{ change.opportunity_id }}">{{ change.title }}</a></td>
+        <td>{{ change.summary }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

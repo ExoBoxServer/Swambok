@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Watchlist</h1>
+<table>
+  <tr><th>State</th><th>Priority</th><th>Opportunity</th><th>Owner</th><th>Next Action</th><th>Deadline</th><th>Score</th></tr>
+  {% for row in watchlist %}
+    <tr>
+      <td>{{ row.state }}</td>
+      <td>{{ row.priority }}</td>
+      <td><a href="/opportunities/{{ row.opportunity_id }}">{{ row.title }}</a></td>
+      <td>{{ row.owner }}</td>
+      <td>{{ row.next_action }}<div class="muted">{{ row.next_action_date }}</div></td>
+      <td>{{ row.response_deadline }}</td>
+      <td><span class="score">{{ row.overall_score or 0 }}</span></td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

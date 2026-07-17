@@ -1,0 +1,609 @@
+{
+  "schema_version": 1,
+  "source": "P:\\docker\\ctg_scanner",
+  "destination": "Q:\\Swambok",
+  "copied_at_local": "2026-07-17T16:47:42-05:00",
+  "file_count": 120,
+  "files": [
+    {
+      "path": ".env.example",
+      "size": 1115,
+      "sha256": "46c4284e3381b8e9a75906aafdce836d00fae0f33424d1df1e0d9fc6d0306c34"
+    },
+    {
+      "path": ".gitignore",
+      "size": 260,
+      "sha256": "8a57029d215061b756de81e00a18030f43e9e6caa609c19f6883a37d1caa4189"
+    },
+    {
+      "path": "app\\__init__.py",
+      "size": 165,
+      "sha256": "c8f206c87f0a1e934c808f5250f389f1249e9005dd97bcb5defd0cb6f44290b0"
+    },
+    {
+      "path": "app\\__main__.py",
+      "size": 79,
+      "sha256": "307299fda7b77d22c64cb51430ec75e5f59d78e9c948786afb3b2544fe45e4b7"
+    },
+    {
+      "path": "app\\cli.py",
+      "size": 6238,
+      "sha256": "06f446111afa2c552812d566d8652912b97a2c3a44f74d74a9c5f3d9aacf30bb"
+    },
+    {
+      "path": "app\\config.py",
+      "size": 9869,
+      "sha256": "433f80378dbd9e03b519da29ced6328116c06068c70861a7201c5325c4177183"
+    },
+    {
+      "path": "app\\database.py",
+      "size": 32481,
+      "sha256": "20a1c03b693554c7864f40068e3c2f3483cdc56c09c0f6616fe87c95455c59f1"
+    },
+    {
+      "path": "app\\intelligence\\__init__.py",
+      "size": 58,
+      "sha256": "e835ad4fcfe17cc6a47f1d383c790985968dd3d827997194af626859e928693b"
+    },
+    {
+      "path": "app\\intelligence\\ai_review.py",
+      "size": 6874,
+      "sha256": "b4259749b10b789a4c9e1ae6289d4bcdc1583daa5bfa249bdbf03f58c88161b0"
+    },
+    {
+      "path": "app\\intelligence\\change_detection.py",
+      "size": 669,
+      "sha256": "99de293a8ad841f50306efc181b02d134e49ddfe761cad9b29716a488d9ff5e5"
+    },
+    {
+      "path": "app\\intelligence\\normalizer.py",
+      "size": 7391,
+      "sha256": "5127c7dea3ed402698f58ec2055d00a5989825b34f8fcb0e975a386760f00058"
+    },
+    {
+      "path": "app\\intelligence\\profiles.py",
+      "size": 2079,
+      "sha256": "27f5dfc4e251f403a9b5801e44c760ef6cc8f60c7ff5434eea8ee54a1d722975"
+    },
+    {
+      "path": "app\\intelligence\\recommendation.py",
+      "size": 769,
+      "sha256": "12706355598b5b2a676fea06b885f642cef1fd74d208eb1b4dc3f5644c85f19d"
+    },
+    {
+      "path": "app\\intelligence\\scoring.py",
+      "size": 21692,
+      "sha256": "a4fe69526b6422e723cc5ad83e94f0d6385ab56d25403b1453c41683d9abc571"
+    },
+    {
+      "path": "app\\logging_config.py",
+      "size": 1815,
+      "sha256": "0055484b882583935780e255c2fd62e2bf4c9759ca1c90963a109304bd143238"
+    },
+    {
+      "path": "app\\main.py",
+      "size": 79,
+      "sha256": "307299fda7b77d22c64cb51430ec75e5f59d78e9c948786afb3b2544fe45e4b7"
+    },
+    {
+      "path": "app\\models.py",
+      "size": 2245,
+      "sha256": "a911292baf3cef154b5aa39857454d7bec3fe210ce1cf8c0db3734cbd0d1d030"
+    },
+    {
+      "path": "app\\reporting\\__init__.py",
+      "size": 35,
+      "sha256": "32c093233dd2f6afe66609f4f4d427117be81c0442a3c09d200b128acedfc31d"
+    },
+    {
+      "path": "app\\reporting\\csv_export.py",
+      "size": 1160,
+      "sha256": "67277b3f66f84ceda855d79d663ae695b1064cbf5f1ade188f1006eec41b82dc"
+    },
+    {
+      "path": "app\\reporting\\email_digest.py",
+      "size": 4360,
+      "sha256": "1b51a70eb26da70a0e5fb45daf31238e2547e39eee288f564b9ba1fc8da12a98"
+    },
+    {
+      "path": "app\\reporting\\html_report.py",
+      "size": 22590,
+      "sha256": "2c6a1f5c2a09a998bbdb07bccf3051345ea4dd30ded0c07d9d35a1c441b9c47f"
+    },
+    {
+      "path": "app\\reporting\\json_export.py",
+      "size": 340,
+      "sha256": "2c32bab95cd78e2c21cb2d67e46310d1321531f2c2ebbb19a96f1c64eff60365"
+    },
+    {
+      "path": "app\\scheduler.py",
+      "size": 490,
+      "sha256": "2f865ce00c2a8ca3e0f1c2dbca55a4eb0e9b8db92ba3e5babd82f2080a0572c4"
+    },
+    {
+      "path": "app\\services\\__init__.py",
+      "size": 28,
+      "sha256": "5ee368b8b403ddb926e38792d6c660d7a6ec88ea5bd628ded82a91e52931d2f1"
+    },
+    {
+      "path": "app\\services\\alignment_audit_service.py",
+      "size": 14044,
+      "sha256": "8c2b08dd38715eb37a885ace69529738a51d6f1ea8bba81d4fbbc0aa7b90cc3d"
+    },
+    {
+      "path": "app\\services\\backup_service.py",
+      "size": 6105,
+      "sha256": "f2840c2328814243e7ebdb6dd7a9a218c272087aa52dbce528cb1c68c9fe0dfb"
+    },
+    {
+      "path": "app\\services\\history_service.py",
+      "size": 2815,
+      "sha256": "c420279ce5b76cb9ecea732dbd8d7bfae79fd52a6124171d49ae3f1aae8d0c3f"
+    },
+    {
+      "path": "app\\services\\mail_service.py",
+      "size": 2629,
+      "sha256": "21fe7264e57b488da11d09ca6737bd999e8cb85799b2cc4a7deea22a40ca0475"
+    },
+    {
+      "path": "app\\services\\retrieval_diagnostic_service.py",
+      "size": 11523,
+      "sha256": "60132c246f5727a4c5d4f25779efbc6a4ef9c2d4eb18bfad647212b10fc4b251"
+    },
+    {
+      "path": "app\\services\\scanner_service.py",
+      "size": 15970,
+      "sha256": "fd6f03e1f71c6527e66b454c1c7a37dbac54f99f991f1602e9364a93bc90b02e"
+    },
+    {
+      "path": "app\\services\\watchlist_service.py",
+      "size": 656,
+      "sha256": "08a5da5ee9c941f82cb4662eca4d92246ba4e8112dbe381b8532da69410d6ef4"
+    },
+    {
+      "path": "app\\sources\\__init__.py",
+      "size": 36,
+      "sha256": "1fa662fc7b97e158b2efef3de8165b40e48dedaa96d260c711835543acc1e341"
+    },
+    {
+      "path": "app\\sources\\sam_gov.py",
+      "size": 21965,
+      "sha256": "0104df536d626f3cae428b1820e724d3a4c1bcec9df5a0c1104318a0eb8780ff"
+    },
+    {
+      "path": "app\\web\\__init__.py",
+      "size": 26,
+      "sha256": "509c2597cfa997baf5c1e8bab2d1d1fe3dfa8c40b946cb4948cd7b06b4964bc2"
+    },
+    {
+      "path": "app\\web\\app.py",
+      "size": 7618,
+      "sha256": "c4f4f93b9e533f5cbde3e232cb8211693d88a5d5a77eea509e7d987bcc55f757"
+    },
+    {
+      "path": "app\\web\\routes.py",
+      "size": 54,
+      "sha256": "5abaf4212df43f25dcd2e0cef8da2b25a97b6756bdfe28f38f172d64f7c22a3e"
+    },
+    {
+      "path": "app\\web\\static\\dashboard.css",
+      "size": 3664,
+      "sha256": "9e27e2b8c48ef62cfa190d969023bf5f6c9ad121716f19ba5c3cd66a4a6d2c03"
+    },
+    {
+      "path": "app\\web\\templates\\base.html",
+      "size": 667,
+      "sha256": "63d8548d536b99e79ad8b95d196f03bfd92845e1945ed1702021c8be486977ce"
+    },
+    {
+      "path": "app\\web\\templates\\changes.html",
+      "size": 497,
+      "sha256": "94cdbfcf1c28160bb5327e9f1b87527800a4f731204b9f7f889b74b818c4fa09"
+    },
+    {
+      "path": "app\\web\\templates\\configuration.html",
+      "size": 260,
+      "sha256": "2e9877ab973118ed0356f9883ef06ff9de33b8d493c88daabb2b66d2a3e1cf5e"
+    },
+    {
+      "path": "app\\web\\templates\\health.html",
+      "size": 860,
+      "sha256": "e5cf4e556af3d948fba0c9b56c373f38e6e4dc09bae2ffa0e58674753e513346"
+    },
+    {
+      "path": "app\\web\\templates\\market.html",
+      "size": 549,
+      "sha256": "a45c3d47967d264a92f4a7bf1fe99ca331628d66640c11307e8478cedf8c5959"
+    },
+    {
+      "path": "app\\web\\templates\\opportunities.html",
+      "size": 1739,
+      "sha256": "67aee23f9bb05a4ca18c3acf20a4a1c6c218c440330358f6f8159bede22704f2"
+    },
+    {
+      "path": "app\\web\\templates\\opportunity_detail.html",
+      "size": 3825,
+      "sha256": "a9e9b76c34881c40a1c895063fc1edc98106b5072de5455fef20505a862181e9"
+    },
+    {
+      "path": "app\\web\\templates\\overview.html",
+      "size": 1870,
+      "sha256": "ea86fe2a70844ab068867f91e3113af32a6603dad0c6ccdb831d67247f26112a"
+    },
+    {
+      "path": "app\\web\\templates\\reports.html",
+      "size": 397,
+      "sha256": "540d1e8a23fb1e55606a2133979d65306f5df0bd0d8464520a9c26dc58395c30"
+    },
+    {
+      "path": "app\\web\\templates\\scans.html",
+      "size": 671,
+      "sha256": "116f0531fa1ad8a55477dff383bee386264d3895f6c3fd4aaf4cfd595de584e5"
+    },
+    {
+      "path": "app\\web\\templates\\watchlist.html",
+      "size": 671,
+      "sha256": "b98b0a93138ef15059be5d5aab7849d5cb86ef9b4291ca38dd4ca92cd5bf2ae9"
+    },
+    {
+      "path": "backup.ps1",
+      "size": 502,
+      "sha256": "927ad5e53bc4cf01552d37d4ee3bc16acc2938defed686843862d496109981d3"
+    },
+    {
+      "path": "config\\ctg_alignment_model.json",
+      "size": 6195,
+      "sha256": "f3ac6415133bea8cda5b82ae40972bab577d4d0c50a586cccdbb10377f5839ec"
+    },
+    {
+      "path": "config\\ctg_capabilities.json",
+      "size": 5733,
+      "sha256": "14f2ab02a7ce20d662be4f792865ee3a24438ac7c15580a3a61d362e22160b9b"
+    },
+    {
+      "path": "config\\naics_profiles.json",
+      "size": 7227,
+      "sha256": "e7f57b2e1c56f0374380d055cc689f8656f54ee6370fa86132e9a9183aca37b9"
+    },
+    {
+      "path": "config\\scoring_policy.json",
+      "size": 2469,
+      "sha256": "c3e1bd1befe0603b2ba82149761fc51bcf86e4bfc49f650a2c68848321bf0a2d"
+    },
+    {
+      "path": "docker-compose.yml",
+      "size": 540,
+      "sha256": "c7e1856474d2f59518c57db004facf91462934ea0b15d28f0bb905485425a75a"
+    },
+    {
+      "path": "docs\\Administrator_Guide_v1.0.md",
+      "size": 1886,
+      "sha256": "d635a65449d8cdfc08090c2c06e7322872d7578bed9f89cd0be4cd584ca1dcff"
+    },
+    {
+      "path": "docs\\Administrator_Guide.md",
+      "size": 560,
+      "sha256": "f52bfaf1bb9d366423e61dc73a648459b124de0bac9d556160ef7f59834a4c0d"
+    },
+    {
+      "path": "docs\\Alignment_Calibration_Report_v1.1.md",
+      "size": 2213,
+      "sha256": "7226708ac1e5d9d3c810cf6859fcbc25bdb74545732b04d8954db1f234fe3830"
+    },
+    {
+      "path": "docs\\Alignment_Model_v1.1.md",
+      "size": 2422,
+      "sha256": "9e4b7af1beee310bd75831223e7e1379e9907a26a699f2d8394863b56011c641"
+    },
+    {
+      "path": "docs\\Architecture.md",
+      "size": 839,
+      "sha256": "2a48597135c4a9f903b17fa83c52025924849933e10431d24c6794b48fad549d"
+    },
+    {
+      "path": "docs\\Backup_and_Restore.md",
+      "size": 348,
+      "sha256": "5a42cbca44be0730dab2addaeabb97914e7b104758946c2fca57d35f62e44006"
+    },
+    {
+      "path": "docs\\Capability_Profile_Guide.md",
+      "size": 449,
+      "sha256": "78e0d73c2344ce66ea9effaab0a45fd6bf3e474040380cb993964e3de83c8ba6"
+    },
+    {
+      "path": "docs\\Configuration_Guide.md",
+      "size": 772,
+      "sha256": "322423d34b0f8506a3009cd6585e49159bd904262ceb56533f99ca1092eb24cb"
+    },
+    {
+      "path": "docs\\Dashboard_Guide.md",
+      "size": 430,
+      "sha256": "cf67f99217469c997d66540c1b8382a1271f0e56721dc83297d5a937d30bafaf"
+    },
+    {
+      "path": "docs\\Deployment_Guide.md",
+      "size": 765,
+      "sha256": "4b4ae24ae4bfc2c73a1599e374ba82efe0e0940eeaeff17211b315aacbb1c03b"
+    },
+    {
+      "path": "docs\\Deployment_Report_v1.0.md",
+      "size": 2112,
+      "sha256": "98efdab69c171542f89824ef8b1e840821eeb62b3a41eb48f8eaf4f217ba65aa"
+    },
+    {
+      "path": "docs\\Email_Setup.md",
+      "size": 455,
+      "sha256": "a5d3db2c7143976e14c38f1a4515f81b76967995e154c82d01125f830e06d8b1"
+    },
+    {
+      "path": "docs\\Governance_TG_Handoff.md",
+      "size": 467,
+      "sha256": "13dc74f5edcdd539eb25ee9d1980eedce3c0886665185927308bcd057aac74e1"
+    },
+    {
+      "path": "docs\\Headless_Runtime_Guide_v1.1.md",
+      "size": 2096,
+      "sha256": "e9742b0752a24888dba7cf12393f1114499d67d47d4d3e90bc19e3294513c06b"
+    },
+    {
+      "path": "docs\\Interactive_Report_Guide_v1.1.1.md",
+      "size": 1532,
+      "sha256": "8975260e943e8bc6eb75f6288f5c745738e8e987726a100b1a48650574dc33f8"
+    },
+    {
+      "path": "docs\\LAN_Access_v1.1.2.md",
+      "size": 1889,
+      "sha256": "991827e72ba94c97ebfb481f2ef0257a3d19d63237547e691fe89ad495f03916"
+    },
+    {
+      "path": "docs\\NAICS_Guide.md",
+      "size": 962,
+      "sha256": "ce0de36ec1489f3b05903f8b329b1227ea3c45499177d349b598918de7d98b29"
+    },
+    {
+      "path": "docs\\NAICS_Profile_Audit_v1.1.md",
+      "size": 2785,
+      "sha256": "b3f180521f51a2c9ac939ea6ab3db9e1b36823ce2f423efee77a7873b9ea9d17"
+    },
+    {
+      "path": "docs\\Production_Architecture_Summary_v1.0.md",
+      "size": 1508,
+      "sha256": "de5893d7dda167e1d4a59ebc8f3c536a4ec33692bbbc6353df2069f1a0bf5028"
+    },
+    {
+      "path": "docs\\PRODUCTION_PROMOTION_CHECKLIST.md",
+      "size": 861,
+      "sha256": "0e6b015dec5eb7dedf6334c598b2b8be9d83858ea5590ea4a2071e586057b379"
+    },
+    {
+      "path": "docs\\Production_Validation_Report_v1.0.md",
+      "size": 2727,
+      "sha256": "3a0842d3851e3d45328f0d375e83f777b2288c7f6ac32c2828de3dc24c1345bd"
+    },
+    {
+      "path": "docs\\Production_Validation_Report_v1.1.2.md",
+      "size": 3697,
+      "sha256": "27cbc9733ac5011f1ad278a7c8ca3eb68b519dbb1edad19b8d600d0686614093"
+    },
+    {
+      "path": "docs\\Production_Validation_Report_v1.1.md",
+      "size": 4265,
+      "sha256": "8591270d88e29007fb47a31f043f92f0a218405d9a14a5e67577f5d91d8925de"
+    },
+    {
+      "path": "docs\\Retrieval_Verification_Report_v1.1.1.md",
+      "size": 2372,
+      "sha256": "103dba6d34e3c1d2d9cc474f4ae99520d548066c319f007a31d78886e4e6cd8e"
+    },
+    {
+      "path": "docs\\Rollback_Guide_v1.0.md",
+      "size": 1608,
+      "sha256": "d46e7243425ba5af81c0e7c07019358c4cf81018e82234581c752a2a018bb0a7"
+    },
+    {
+      "path": "docs\\Rollback_Guide_v1.1.2.md",
+      "size": 1766,
+      "sha256": "5d73c1f808461c72fe91c81ee263149360b0f40f36a32c7eb2da844376cac837"
+    },
+    {
+      "path": "docs\\Rollback_Guide_v1.1.md",
+      "size": 1466,
+      "sha256": "7d7f2ad6649f733197fcea8492a4a36654421423bf5931d2014919cbb265a265"
+    },
+    {
+      "path": "docs\\Rollback.md",
+      "size": 388,
+      "sha256": "970d9d151a943a1a16cd73bb3cec671386fa160594e5812d779e718f0340aab6"
+    },
+    {
+      "path": "docs\\Runtime_Operations_v1.1.2.md",
+      "size": 2961,
+      "sha256": "07c9cf47d3d21f383155efe47bd6b1af9a71270697ef652cb72a24ca5367e9f1"
+    },
+    {
+      "path": "docs\\Runtime_Process_Ownership_v1.1.2.md",
+      "size": 1870,
+      "sha256": "bf742fb8277df7ce75ac543c11c10f0fb450fd0cf71645c5dd89ceae85c30c37"
+    },
+    {
+      "path": "docs\\SAM_API_IMPLEMENTATION_BASELINE.md",
+      "size": 2364,
+      "sha256": "1f500678fc37019a71f229e6b5edba345ae4a8faf9ee902536bd5e9a8b61f0bb"
+    },
+    {
+      "path": "docs\\SAM_API_OFFICIAL_REQUIREMENTS.md",
+      "size": 2986,
+      "sha256": "a1f7d85b1d7d31244b59f3ea72da388af8f3270c8e51b94a6a049d526145ee91"
+    },
+    {
+      "path": "docs\\SAM_API_OLD_VS_NEW_COMPARISON.md",
+      "size": 1701,
+      "sha256": "64cdf91a0659a58389ba227bda16acf4ac608a5b6a4cf054e92b21c6f76eca95"
+    },
+    {
+      "path": "docs\\SAM_API_SETUP.md",
+      "size": 1003,
+      "sha256": "b7786df12e22d1d6e6990aed67d4a4c3793203dde7a2901dd246b7cade63d0b0"
+    },
+    {
+      "path": "docs\\Scheduler_Guide.md",
+      "size": 523,
+      "sha256": "47f36000db236ba71fd986ddb90b1b0a8d17f4905598ba552df1177b66a4b5f9"
+    },
+    {
+      "path": "docs\\Scoring_Model.md",
+      "size": 574,
+      "sha256": "2efb372006dc511744d2f11096380e50f4bc22850fda8152f9d96af4d2cc465e"
+    },
+    {
+      "path": "docs\\Security.md",
+      "size": 580,
+      "sha256": "8c220cae80225548baac49827c94760718ca6346dcd8cc3ff30a22914b64f2c9"
+    },
+    {
+      "path": "docs\\Troubleshooting.md",
+      "size": 819,
+      "sha256": "e28e648ccdc2360f1bfcf048bf12975b79a919b0623fd7252204dcc4b3015004"
+    },
+    {
+      "path": "docs\\Version_History.md",
+      "size": 6436,
+      "sha256": "f876edbbff32072f71189b24b175d6333bfb9fc77ad93f57c0b944cdd6c6c37f"
+    },
+    {
+      "path": "docs\\Weekly_Schedule_v1.1.2.md",
+      "size": 1775,
+      "sha256": "32ac3cd110ef26e7bde9d58123b5703bc4c7daf06b36edb4b71b683ce69e87a0"
+    },
+    {
+      "path": "install-dashboard-task.ps1",
+      "size": 398,
+      "sha256": "e14f87c6e45f9631f3b8484e4b2731edfe1bd42b21d4c14aca0558e6a784bb5f"
+    },
+    {
+      "path": "install-task.ps1",
+      "size": 386,
+      "sha256": "bb56e63574415f6267d1ca3f5e63731e69f0aa79859928a46650911856f17311"
+    },
+    {
+      "path": "pytest.ini",
+      "size": 100,
+      "sha256": "1cdf80b71ae32c6454fdd3d1aa1cd4425d182b425e24bae311f31c0308b4aa32"
+    },
+    {
+      "path": "README.md",
+      "size": 3265,
+      "sha256": "f25d814f3d1776bdffe972d5432cd1f89b24778299a57019bf6ee41efc824221"
+    },
+    {
+      "path": "requirements.txt",
+      "size": 149,
+      "sha256": "4aacb65024f3ef7b36799d79eaafe1cda3f5976fe4150f2aa868423da5e5841b"
+    },
+    {
+      "path": "restore.ps1",
+      "size": 453,
+      "sha256": "16149d03ef96c43d460b35d9deb1581d10765df89511bd53fcb931c2a513cfb8"
+    },
+    {
+      "path": "run-dashboard.cmd",
+      "size": 339,
+      "sha256": "77543838e4e83c68645d5387ec773208e4286d3f819c42f34d196b5273966402"
+    },
+    {
+      "path": "run-scan.cmd",
+      "size": 337,
+      "sha256": "113eb826e07f52580c936bf2df5c4ba4863210e36a1ae9b9d318250fb5957481"
+    },
+    {
+      "path": "SAM_API_LIVE_VALIDATION.md",
+      "size": 1927,
+      "sha256": "7cd531b596e31d60fc0db23e482eec96b806581358b553506c318c879009affe"
+    },
+    {
+      "path": "SAM_API_REMAINING_BLOCKERS.md",
+      "size": 702,
+      "sha256": "ec164fdc37fbbc3c6b40dee8c014608b8fa0a898a6c0f1a06399a84657369040"
+    },
+    {
+      "path": "SAM_API_REPAIR_REPORT.md",
+      "size": 1940,
+      "sha256": "52cf53bb6e9bfa1a6536b825bc81a03ee2fe0db514e1eef95dbb557597abb557"
+    },
+    {
+      "path": "SAM_API_ROOT_CAUSE_REPORT.md",
+      "size": 1777,
+      "sha256": "87cc147a47670b558dd0e258760074bd12e5c80bab2f3135d0af3cb2083f5290"
+    },
+    {
+      "path": "scripts\\ctg-runtime.ps1",
+      "size": 35294,
+      "sha256": "5a6b1d7708942cfa0917dc2690a8d7302eaa6a8906c9db4d60c46cc2e440047d"
+    },
+    {
+      "path": "scripts\\generate-source-manifest.ps1",
+      "size": 1328,
+      "sha256": "d1198203d913cef3dcfa6e4c95de2df557e97c3777471976030295a34724a825"
+    },
+    {
+      "path": "tests\\conftest.py",
+      "size": 1595,
+      "sha256": "f452b943458be29b83a47bcab698763d97c81b7aa0b5aafbf8973d6064bcb3a0"
+    },
+    {
+      "path": "tests\\test_alignment_scoring_v11.py",
+      "size": 6071,
+      "sha256": "7a7f4574c7738a39c24ef7f8a703927cf39a113d5a7c32df76e8833742f26510"
+    },
+    {
+      "path": "tests\\test_config_security.py",
+      "size": 1365,
+      "sha256": "4057e5e5240ef3ca23d91f91cfe3c8835eb6fde37172f7ec250c72f2e2b5212b"
+    },
+    {
+      "path": "tests\\test_dashboard_backup.py",
+      "size": 917,
+      "sha256": "a6a2dd090f7f1418641602e0b641844b36675c6faf35e6a38e12c49ac3024bd1"
+    },
+    {
+      "path": "tests\\test_interactive_html_report.py",
+      "size": 4990,
+      "sha256": "e2fd747ad6d81c6958e3838368ed3919a6681b67e1d533c579ae057918efdbc6"
+    },
+    {
+      "path": "tests\\test_normalizer_scoring_database.py",
+      "size": 2308,
+      "sha256": "97a9ead48c6f8725f20e0e3ca9c901a91b4c37fbccbe0afab825959d6aa67de8"
+    },
+    {
+      "path": "tests\\test_reporting_email_lock.py",
+      "size": 2088,
+      "sha256": "0509ddd795bf5873c408914c81f67a33d1a0dadee6c20732feda2bcf0640dbf4"
+    },
+    {
+      "path": "tests\\test_retrieval_diagnostic.py",
+      "size": 3322,
+      "sha256": "c5b2866141d5c69ea8663d28dd963cc22b30a0e44a8c7572ba967cb3ef791fd1"
+    },
+    {
+      "path": "tests\\test_runtime_operations_v112.py",
+      "size": 4940,
+      "sha256": "41da249a65c316e786d2aaf8f0053c6938201e2902c0af49c644d86220e6c969"
+    },
+    {
+      "path": "tests\\test_sam_client.py",
+      "size": 8259,
+      "sha256": "855035f08349c8f58ef60544549047d6835f42129be2fc39d4ee9246e1adafc9"
+    },
+    {
+      "path": "uninstall-dashboard-task.ps1",
+      "size": 364,
+      "sha256": "a84d82e4fb263a656cb08255b5d9cbb4e8dc7da3616411f874cdba24a98fbc63"
+    },
+    {
+      "path": "uninstall-task.ps1",
+      "size": 366,
+      "sha256": "f3688773224f109e80c42cfde12daee6de9cb70ae94be03f2420297c49e61d13"
+    }
+  ]
+}

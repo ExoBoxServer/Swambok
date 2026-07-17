@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Scan History</h1>
+<table>
+  <tr><th>ID</th><th>Status</th><th>Started</th><th>Completed</th><th>Records</th><th>Unique</th><th>New</th><th>Changed</th><th>Failed</th></tr>
+  {% for scan in scans %}
+    <tr>
+      <td>{{ scan.id }}</td>
+      <td>{{ scan.status }} ({{ scan.exit_code }})</td>
+      <td>{{ scan.started_at }}</td>
+      <td>{{ scan.completed_at }}</td>
+      <td>{{ scan.total_records }}</td>
+      <td>{{ scan.unique_opportunities }}</td>
+      <td>{{ scan.new_count }}</td>
+      <td>{{ scan.changed_count }}</td>
+      <td>{{ scan.failed_queries }}</td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

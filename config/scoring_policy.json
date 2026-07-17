@@ -1,0 +1,64 @@
+{
+  "component_weights": {
+    "Capability Fit": 18,
+    "Technical Feasibility": 12,
+    "Commercial Fit": 9,
+    "Strategic Value": 8,
+    "Delivery Feasibility": 9,
+    "Geographic Fit": 6,
+    "Schedule Feasibility": 8,
+    "Set-Aside Compatibility": 8,
+    "Competition Risk": 5,
+    "Clearance Risk": 6,
+    "Capital Requirement": 5,
+    "Teaming Requirement": 4,
+    "Recurring Revenue Potential": 2
+  },
+  "compatible_set_asides": ["SBA", "SBP", "8A", "8AN", "WOSB", "EDWOSB", "HZC", "SDVOSBC", "VOSB", "SMALL BUSINESS"],
+  "incompatible_set_asides": ["HUBZONE SOLE SOURCE ONLY", "SDVOSB SOLE SOURCE ONLY"],
+  "soft_negative_terms": [
+    "construction",
+    "architect-engineer",
+    "civil engineering",
+    "environmental remediation",
+    "janitorial",
+    "food service",
+    "grounds maintenance",
+    "pharmaceutical",
+    "temporary staffing",
+    "staff augmentation",
+    "warehouse labor",
+    "licensed professional engineer",
+    "aircraft maintenance"
+  ],
+  "hard_blockers": [
+    {
+      "label": "Required active facility clearance is outside current CTG capability.",
+      "terms": ["active facility clearance required", "facility clearance required", "secret facility clearance", "top secret facility clearance"]
+    },
+    {
+      "label": "Required unavailable personnel clearance is a blocker unless teamed.",
+      "terms": ["top secret/sci required", "ts/sci required", "q clearance required", "active secret clearance required"]
+    },
+    {
+      "label": "Weapons, explosives, or missile system scope is outside CTG pursuit scope.",
+      "terms": ["weapon system", "weapons system", "explosives", "missile system", "munition"]
+    },
+    {
+      "label": "Nuclear operations scope is outside CTG pursuit scope.",
+      "terms": ["nuclear reactor", "nuclear operations", "nuclear weapons"]
+    },
+    {
+      "label": "Aircraft or ship manufacturing/maintenance scope is outside CTG pursuit scope.",
+      "terms": ["aircraft manufacturing", "aircraft maintenance", "ship repair", "shipbuilding"]
+    },
+    {
+      "label": "Specialized pharmaceutical manufacturing scope is outside CTG pursuit scope.",
+      "terms": ["pharmaceutical manufacturing", "drug manufacturing", "clinical trial manufacturing"]
+    },
+    {
+      "label": "Incumbent-only or completed award notice is not a current competitive pursuit.",
+      "terms": ["incumbent only", "award has been made", "award notice", "intent to award sole source"]
+    }
+  ]
+}

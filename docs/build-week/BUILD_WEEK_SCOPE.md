@@ -1,0 +1,21 @@
+# Build Week Scope
+
+## Pre-Existing Work
+
+The baseline scanner already provided SAM.gov transport, contract normalization, SQLite persistence, deterministic organization-specific scoring, change detection, reports, email support, an internal dashboard, diagnostics, Windows runtime scripts, Docker Compose, and 64 tests. See `PRE_EXISTING_BASELINE.md` for the observed inventory.
+
+## New Swambok Work
+
+Build Week scope adds independent Swambok branding; users, organizations, membership, and tenant boundaries; business and professional profiles; normalized contract/grant opportunities; Grants.gov and deterministic fixture adapters; discovery and an accessible card deck; structured fit/confidence/gate/evidence/gap evaluation; collaborator matching; connection requests; pursuit teams; combined-team evaluation; pursuit workspaces; human go/no-go states; audit history; deterministic demo accounts/data; browser-tested P0 flow; and reproducible operator documentation.
+
+## Reused Components
+
+The SAM transport patterns, selected normalizer concepts, SQLite approach, FastAPI/Jinja stack, logging safety patterns, health endpoint conventions, pytest setup, and Docker direction are reused where they shorten delivery without importing production state.
+
+## Replaced Components
+
+The fixed organization profile, organization-specific scoring language, scanner-centric dashboard shell, production runtime configuration, legacy schema ownership boundaries, and direct application branding are replaced by Swambok domain modules and a tenant-aware product experience.
+
+## Deferred
+
+Automatic proposal/application writing or submission, payments, escrow, negotiation, full chat/video, social feeds, mobile-native apps, production recommendation learning, autonomous bidding, broad procurement-source coverage, full award analytics, and complex distributed infrastructure are explicitly deferred.
