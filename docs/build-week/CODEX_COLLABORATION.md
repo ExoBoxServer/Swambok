@@ -11,3 +11,18 @@ Human direction controls the independent Swambok identity, strict production bou
 The working process treats generated output as untrusted until tests and browser validation pass. Production runtime state and credentials were excluded even though reusable application source was copied. Model/API success will be recorded only when actually observed; deterministic fallback output will be identified as such in validation records.
 
 No `/feedback` session identifier has been supplied, so none is recorded.
+
+## Work Completed With Codex
+
+- Classified source, runtime, secret, fixture, and generated artifacts before the isolated copy.
+- Generated path/size/hash provenance and preserved the source scanner as a distinct baseline commit.
+- Implemented the modular monolith, migrations, source adapters, deterministic decision engine, optional structured AI boundary, tenant-aware repository, UI, tests, scripts, and documentation.
+- Used official OpenAI, GSA, and Simpler.Grants.gov documentation to validate integration contracts.
+- Exercised the complete product in a real local browser and repaired the mobile min-content overflow found during visual QA.
+- Built and health-checked the non-root Docker image without publishing it.
+
+## Human Control and Corrections
+
+Human directives established the Swambok name, target users, strict P: boundary, product priorities, hard-gate-first decision model, opportunity-specific teaming, auditable pursuit workflow, and prohibition on autonomous bidding. Codex output was corrected through executable tests, labeled evaluations, browser observations, security scans, and explicit fixture/live provenance rather than accepted on generation alone.
+
+GPT-5.6 Sol is configured as an optional structured extraction model, but no paid model request was made during validation. This document does not claim a live model result.

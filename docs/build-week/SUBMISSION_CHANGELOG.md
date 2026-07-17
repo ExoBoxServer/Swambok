@@ -8,3 +8,23 @@ This file lists only eligible Swambok work added after the pre-existing scanner 
 - Added Build Week scope, goals, decisions, collaboration, validation, implementation, demo, and submission records.
 
 Product features will be added here as they are completed and validated.
+
+## Swambok P0 Product
+
+- Added independent Swambok identity and product shell.
+- Added multi-user authentication, organizations, memberships, independent professional profiles, administration, sessions, CSRF, and tenant isolation.
+- Added normalized contract, grant, and teaming opportunities with source-specific preservation.
+- Added fixture, SAM.gov, and Simpler.Grants.gov adapters with live/fixture operating modes.
+- Added deterministic hard gates, fit, confidence, blockers, positive factors, risks, unknowns, evidence, recommendations, and capability-gap analysis.
+- Added optional schema-validated GPT-5.6 Sol requirement extraction with deterministic fallback.
+- Added searchable discovery, contract/grant filters, opportunity details, and an accessible five-action decision deck.
+- Added business/professional marketplace profiles and opportunity-specific collaborator recommendations.
+- Added private connection requests, deterministic demo acceptance, pursuit teams, and combined-team evaluation.
+- Added auditable pursuit workspaces, checklists, notes, status history, and explicit human go/no-go controls.
+- Added eight deterministic opportunities, five profiles, four organizations, four demo accounts, and seven labeled evaluation cases.
+- Added 31 focused tests and a browser-validated end-to-end demonstration.
+- Added Windows scripts, migrations, safe environment examples, non-root Docker packaging, loopback-only Compose, health checks, screenshots, and operator/security/API documentation.
+
+## Baseline Separation
+
+Inherited scanner code is preserved in baseline commit `fc31ac5` and documented as pre-existing. The active product tree removes inherited public branding, production scripts, and production-oriented scanner documentation.

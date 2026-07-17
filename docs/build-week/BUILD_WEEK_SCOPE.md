@@ -16,6 +16,8 @@ The SAM transport patterns, selected normalizer concepts, SQLite approach, FastA
 
 The fixed organization profile, organization-specific scoring language, scanner-centric dashboard shell, production runtime configuration, legacy schema ownership boundaries, and direct application branding are replaced by Swambok domain modules and a tenant-aware product experience.
 
+The inherited scanner application, tests, operator scripts, and public product documentation were removed from the active tree after the baseline commit. They remain available for provenance in Git history and are not represented as new Build Week authorship.
+
 ## Deferred
 
 Automatic proposal/application writing or submission, payments, escrow, negotiation, full chat/video, social feeds, mobile-native apps, production recommendation learning, autonomous bidding, broad procurement-source coverage, full award analytics, and complex distributed infrastructure are explicitly deferred.
