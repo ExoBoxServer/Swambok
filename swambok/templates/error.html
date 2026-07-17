@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}{{ status }} | Swambok{% endblock %}
+{% block page_title %}We could not open that workspace{% endblock %}
+{% block content %}<div class="empty-state wide"><strong>{{ status }}</strong><span>{{ message }}</span><a class="button secondary" href="/">Return to overview</a></div>{% endblock %}

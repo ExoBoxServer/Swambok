@@ -1,81 +1,51 @@
-# Computer_TG Opportunity Intelligence
+# Swambok
 
-Internal Computer_TG government-opportunity intelligence service.
+**Find the work. Find the team. Make the pursuit.**
 
-The platform scans SAM.gov Contract Opportunities, normalizes opportunities into SQLite, detects changes, scores fit against Computer_TG capability lanes, archives HTML/JSON/CSV reports, can email an internal digest, and provides a local/LAN-only dashboard.
+Swambok is an explainable opportunity and collaboration platform for small businesses. It normalizes government contracts and grants, separates fit from confidence, preserves blockers and unknowns, identifies capability gaps, recommends opportunity-specific collaborators, and moves a human-approved decision into an auditable pursuit workspace.
 
-## Production Paths
+Swambok does not write or submit bids automatically. Humans retain team membership and go/no-go authority.
 
-- Application: `P:\docker\ctg_scanner`
-- Database: `P:\docker\ctg_scanner\data\ctg_opportunity_intelligence.db`
-- Reports: `P:\docker\ctg_scanner\reports`
-- Logs: `P:\docker\ctg_scanner\logs`
-- Backups: `P:\docker\backups\ctg_scanner`
-
-## Setup
+## Quick Start on Windows
 
 ```powershell
-cd P:\docker\ctg_scanner
-py -3.12 -m venv venv
-.\venv\Scripts\python.exe -m pip install --upgrade pip
-.\venv\Scripts\python.exe -m pip install -r requirements.txt
-.\venv\Scripts\python.exe -m app init-db
+cd Q:\Swambok
+.\scripts\setup.ps1
+.\scripts\run-demo.ps1
 ```
 
-Configure `.env` from `.env.example`. Secrets belong only in `.env`.
+Open `http://127.0.0.1:8092` and choose **Enter as business owner**. The deterministic demonstration requires no API keys or network access.
 
-## Operations
+## Direct Commands
 
 ```powershell
-P:\docker\ctg_scanner\venv\Scripts\python.exe -m app validate-api
-P:\docker\ctg_scanner\venv\Scripts\python.exe -m app diagnose-sam
-P:\docker\ctg_scanner\venv\Scripts\python.exe -m app scan
-P:\docker\ctg_scanner\venv\Scripts\python.exe -m app scan --no-email
-P:\docker\ctg_scanner\venv\Scripts\python.exe -m app test-email
-P:\docker\ctg_scanner\venv\Scripts\python.exe -m app dashboard
-P:\docker\ctg_scanner\venv\Scripts\python.exe -m app health
+.\.venv\Scripts\python.exe -m swambok migrate
+.\.venv\Scripts\python.exe -m swambok seed-demo --reset
+.\.venv\Scripts\python.exe -m swambok ingest --source fixtures
+.\.venv\Scripts\python.exe -m swambok serve
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Dashboard default: `http://127.0.0.1:8088`
-
-## Scheduling
+## Docker
 
 ```powershell
-P:\docker\ctg_scanner\install-task.ps1
-P:\docker\ctg_scanner\install-dashboard-task.ps1
-schtasks /Run /TN "Computer_TG Opportunity Intelligence Weekly Scan"
-P:\docker\ctg_scanner\uninstall-task.ps1
-P:\docker\ctg_scanner\uninstall-dashboard-task.ps1
+Copy-Item .env.example .env
+docker compose up --build
+docker compose down
 ```
 
-The default task runs every Monday at 07:00 local time and refuses overlapping scan instances through both Task Scheduler settings and the scanner lock file.
-The dashboard task starts the internal dashboard at user logon and keeps the dashboard bound according to `.env`.
+Compose binds only to `127.0.0.1:8092`.
 
-## Exit Codes
+## Documentation
 
-- `0`: successful
-- `1`: fatal configuration or runtime failure
-- `2`: completed with degraded or partial SAM query coverage
-- `3`: reports/database updated but email delivery failed
+- [Architecture](docs/ARCHITECTURE.md)
+- [Deployment and operations](docs/DEPLOYMENT.md)
+- [Testing](docs/TESTING.md)
+- [Security](docs/SECURITY.md)
+- [API integrations](docs/API_INTEGRATIONS.md)
+- [Judge demo accounts](docs/DEMO_ACCOUNTS.md)
+- [Build Week provenance](docs/build-week/PRE_EXISTING_BASELINE.md)
 
-SAM diagnostic exit codes:
+## Legal Boundary
 
-- `0`: API validated
-- `1`: configuration failure
-- `2`: authentication or account access failure
-- `3`: endpoint or routing failure
-- `4`: query validation failure
-- `5`: SAM service failure
-- `6`: network or TLS failure
-
-## SAM.gov Status
-
-The staging repair pass rebased the normal SAM scanner on the known-working Dahlerhouse `/prod` request shape. CTG live validation now succeeds from `Q:\ctg_scanner` with the configured CTG `.env` key: `validate-api` passes, bounded live probes return HTTP 200 JSON, the complete bounded CTG NAICS profile scan succeeds, duplicate scanning preserves existing opportunities, reports render, and the internal dashboard returns HTTP 200.
-
-No production promotion, email configuration, or scheduled task installation occurred during this repair pass.
-
-## Source References
-
-- SAM.gov Get Opportunities Public API: https://open.gsa.gov/api/get-opportunities-public-api/
-- SAM.gov Contract Opportunities: https://sam.gov/opportunities
-- U.S. Census NAICS reference: https://www.census.gov/naics/
+Swambok is not affiliated with SAM.gov, Grants.gov, GSA, or any government agency. Source information must be confirmed against the official notice. Recommendations are decision support, not legal advice, and do not guarantee eligibility, award, funding, or success. Users remain responsible for solicitation compliance.

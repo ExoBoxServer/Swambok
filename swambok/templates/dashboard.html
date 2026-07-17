@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Overview | Swambok{% endblock %}
+{% block page_title %}Opportunity command center{% endblock %}
+{% block top_actions %}<a class="button primary" href="/deck">Open decision deck</a>{% endblock %}
+{% block content %}
+<section class="metric-row" aria-label="Opportunity summary">
+  <a class="metric" href="/opportunities"><span>Active catalog</span><strong>{{ metrics.total }}</strong></a>
+  <a class="metric positive" href="/opportunities?recommendation=PURSUE"><span>Ready to pursue</span><strong>{{ metrics.pursue }}</strong></a>
+  <a class="metric team" href="/opportunities?recommendation=TEAM"><span>Needs a teammate</span><strong>{{ metrics.team }}</strong></a>
+  <a class="metric review" href="/opportunities?recommendation=REVIEW"><span>Needs review</span><strong>{{ metrics.review }}</strong></a>
+  <div class="metric"><span>Decisions recorded</span><strong>{{ decision_count }}</strong></div>
+</section>
+<div class="dashboard-grid">
+  <section class="section-block span-2">
+    <div class="section-heading"><div><p class="eyebrow">Best next moves</p><h2>Priority opportunities</h2></div><a href="/opportunities">View all</a></div>
+    <div class="opportunity-table" role="list">
+      {% for item in priority %}
+      <a class="opportunity-row" href="/opportunities/{{ item.opportunity.id }}" role="listitem">
+        <span class="type-badge {{ item.opportunity.kind.value }}">{{ item.opportunity.kind.value }}</span>
+        <span class="row-main"><strong>{{ item.opportunity.title }}</strong><small>{{ item.opportunity.agency }} | closes {{ item.opportunity.close_date or 'date pending' }}</small></span>
+        {% if item.evaluation %}<span class="score-ring">{{ item.evaluation.fit_score }}<small>fit</small></span><span class="recommendation {{ item.evaluation.recommendation.value|lower }}">{{ item.evaluation.recommendation.value }}</span>{% endif %}
+      </a>
+      {% else %}<div class="empty-state">Seed demo data to populate the opportunity catalog.</div>{% endfor %}
+    </div>
+  </section>
+  <section class="section-block demo-path">
+    <p class="eyebrow">Three-minute route</p>
+    <h2>Run the full pursuit story</h2>
+    <ol>
+      <li><span>1</span>Pass the fleet-maintenance notice.</li>
+      <li><span>2</span>Save the responsible-AI grant.</li>
+      <li><span>3</span>Open the zero-trust opportunity.</li>
+      <li><span>4</span>Team with Sentinel Ridge.</li>
+      <li><span>5</span>Make the human go/no-go call.</li>
+    </ol>
+    <a class="button accent full" href="/deck">Start guided decision deck</a>
+  </section>
+  <section class="section-block span-2">
+    <div class="section-heading"><div><p class="eyebrow">Human-owned work</p><h2>Active pursuits</h2></div><a href="/pursuits">Open workspace list</a></div>
+    {% if pursuits %}<div class="pursuit-list">{% for pursuit in pursuits %}<a href="/pursuits/{{ pursuit.id }}"><span class="status-chip">{{ pursuit.status }}</span><strong>{{ pursuit.title }}</strong><small>Updated {{ pursuit.updated_at[:10] }}</small></a>{% endfor %}</div>{% else %}<div class="empty-state compact">No pursuits yet. A Pursue decision or accepted teaming workflow will create one.</div>{% endif %}
+  </section>
+  <section class="section-block trust-panel">
+    <p class="eyebrow">Decision integrity</p><h2>What Swambok preserves</h2>
+    <dl><div><dt>Fit</dt><dd>Capability and preference alignment.</dd></div><div><dt>Confidence</dt><dd>How complete the evidence is.</dd></div><div><dt>Authority</dt><dd>The final go/no-go remains human.</dd></div></dl>
+  </section>
+</div>
+{% endblock %}

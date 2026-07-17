@@ -1,1 +1,0 @@
-"""External opportunity sources."""

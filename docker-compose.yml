@@ -1,17 +1,28 @@
 services:
-  ctg-opportunity-dashboard:
-    image: python:3.12-slim
-    working_dir: /app
-    command: sh -c "pip install --no-cache-dir -r requirements.txt && python -m app dashboard --host 127.0.0.1 --port 8088"
+  swambok:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["sh", "-c", "python -m swambok migrate && python -m swambok seed-demo && python -m swambok serve --host 0.0.0.0 --port 8092"]
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      SWAMBOK_DATABASE_PATH: /app/data/swambok.db
+      SWAMBOK_HOST: 0.0.0.0
+      SWAMBOK_PORT: 8092
     volumes:
-      - ./:/app
+      - swambok-data:/app/data
     ports:
-      - "127.0.0.1:8088:8088"
+      - "127.0.0.1:8092:8092"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/healthz', timeout=5)"]
-      interval: 60s
-      timeout: 10s
-      retries: 3
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8092/healthz', timeout=5)"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  swambok-data:

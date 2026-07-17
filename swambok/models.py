@@ -1,0 +1,146 @@
+from __future__ import annotations
+
+from enum import Enum
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+
+class OpportunityKind(str, Enum):
+    CONTRACT = "contract"
+    GRANT = "grant"
+    TEAMING = "teaming"
+    FUTURE = "future"
+
+
+class Recommendation(str, Enum):
+    PURSUE = "PURSUE"
+    TEAM = "TEAM"
+    REVIEW = "REVIEW"
+    PASS = "PASS"
+
+
+class DecisionAction(str, Enum):
+    PASS = "PASS"
+    SAVE = "SAVE"
+    REVIEW = "REVIEW"
+    PURSUE = "PURSUE"
+    TEAM_UP = "TEAM_UP"
+
+
+class Evidence(BaseModel):
+    finding: str
+    profile_fact: str = ""
+    opportunity_fact: str = ""
+    source_field: str
+    rule_id: str
+
+
+class CapabilityGap(BaseModel):
+    capability: str
+    status: Literal["satisfied", "partial", "missing", "unknown"]
+    mandatory: bool = False
+    source: Literal["explicit", "inferred"] = "explicit"
+    evidence: str = ""
+
+
+class NormalizedOpportunity(BaseModel):
+    id: str
+    source: str
+    source_id: str
+    kind: OpportunityKind
+    title: str
+    agency: str
+    office: str = ""
+    solicitation_number: str = ""
+    opportunity_type: str = ""
+    status: str = "active"
+    posted_date: str = ""
+    close_date: str = ""
+    description: str = ""
+    source_url: str = ""
+    naics: list[str] = Field(default_factory=list)
+    psc: list[str] = Field(default_factory=list)
+    set_aside: str = ""
+    eligibility: list[str] = Field(default_factory=list)
+    location: str = ""
+    remote_allowed: bool | None = None
+    award_floor: int | None = None
+    award_ceiling: int | None = None
+    estimated_funding: int | None = None
+    expected_awards: int | None = None
+    funding_instrument: str = ""
+    funding_category: str = ""
+    cost_sharing: bool | None = None
+    contacts: list[dict[str, Any]] = Field(default_factory=list)
+    attachments: list[dict[str, Any]] = Field(default_factory=list)
+    explicit_requirements: list[str] = Field(default_factory=list)
+    inferred_requirements: list[str] = Field(default_factory=list)
+    mandatory_certifications: list[str] = Field(default_factory=list)
+    technologies: list[str] = Field(default_factory=list)
+    required_clearance: str = ""
+    source_specific: dict[str, Any] = Field(default_factory=dict)
+    fixture_backed: bool = False
+    freshness: str = ""
+
+
+class ProfileSnapshot(BaseModel):
+    id: str
+    profile_type: Literal["organization", "professional"]
+    display_name: str
+    description: str = ""
+    location: str = ""
+    service_area: list[str] = Field(default_factory=list)
+    organization_size: int | None = None
+    sam_registered: bool | None = None
+    naics: list[str] = Field(default_factory=list)
+    psc: list[str] = Field(default_factory=list)
+    certifications: list[str] = Field(default_factory=list)
+    capabilities: list[str] = Field(default_factory=list)
+    technologies: list[str] = Field(default_factory=list)
+    industries: list[str] = Field(default_factory=list)
+    government_experience: list[str] = Field(default_factory=list)
+    commercial_experience: list[str] = Field(default_factory=list)
+    preferred_agencies: list[str] = Field(default_factory=list)
+    preferred_contract_min: int | None = None
+    preferred_contract_max: int | None = None
+    remote_delivery: bool | None = None
+    clearance: str = ""
+    excluded_work: list[str] = Field(default_factory=list)
+    availability: str = ""
+    collaboration_preferences: list[str] = Field(default_factory=list)
+    verification_state: str = "self-declared"
+
+
+class Evaluation(BaseModel):
+    id: str
+    opportunity_id: str
+    profile_id: str
+    recommendation: Recommendation
+    fit_score: int = Field(ge=0, le=100)
+    confidence_score: int = Field(ge=0, le=100)
+    hard_blockers: list[str] = Field(default_factory=list)
+    positive_factors: list[str] = Field(default_factory=list)
+    risks: list[str] = Field(default_factory=list)
+    unknowns: list[str] = Field(default_factory=list)
+    capability_gaps: list[CapabilityGap] = Field(default_factory=list)
+    evidence: list[Evidence] = Field(default_factory=list)
+    recommended_next_action: str
+    evaluation_version: str
+    model_version: str = "deterministic"
+    generated_by: Literal["deterministic", "ai-assisted"] = "deterministic"
+    input_hash: str
+
+
+class CollaboratorMatch(BaseModel):
+    profile_id: str
+    display_name: str
+    profile_type: str
+    compatibility_score: int = Field(ge=0, le=100)
+    confidence_score: int = Field(ge=0, le=100)
+    capabilities_added: list[str] = Field(default_factory=list)
+    remaining_gaps: list[str] = Field(default_factory=list)
+    shared_strengths: list[str] = Field(default_factory=list)
+    conflicts: list[str] = Field(default_factory=list)
+    concerns: list[str] = Field(default_factory=list)
+    explanation: str

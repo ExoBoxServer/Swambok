@@ -1,0 +1,9 @@
+[
+  {"opportunity_id": "sam-civic-data-platform", "expected": "PURSUE", "label": "obvious pursue"},
+  {"opportunity_id": "sam-hardware-fleet", "expected": "PASS", "label": "obvious pass"},
+  {"opportunity_id": "sam-zero-trust-modernization", "expected": "TEAM", "label": "strong fit requiring a teammate"},
+  {"opportunity_id": "grant-university-only", "expected": "PASS", "label": "grant eligibility failure"},
+  {"opportunity_id": "sam-early-market-research", "expected": "REVIEW", "label": "missing-data review"},
+  {"opportunity_id": "sam-expired-cyber", "expected": "PASS", "label": "expired opportunity"},
+  {"opportunity_id": "teaming-medical-device", "expected": "PASS", "label": "capability mismatch"}
+]

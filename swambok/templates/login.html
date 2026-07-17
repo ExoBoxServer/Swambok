@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sign in | Swambok{% endblock %}
+{% block auth_content %}
+<section class="login-layout">
+  <div class="login-story">
+    <div class="brand large"><span class="brand-mark">S</span><span><strong>Swambok</strong><small>Find the work. Find the team. Make the pursuit.</small></span></div>
+    <h1>Opportunity decisions, with the evidence attached.</h1>
+    <p>Discover government work, see fit and uncertainty, close capability gaps with the right collaborator, and carry the decision into a human-led pursuit.</p>
+    <div class="journey-strip" aria-label="Swambok workflow">
+      <span>Discover</span><span>Decide</span><span>Team</span><span>Pursue</span>
+    </div>
+  </div>
+  <div class="login-panel">
+    <p class="eyebrow">Secure workspace</p>
+    <h2>Sign in to Swambok</h2>
+    {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+    <form action="/login" method="post" class="form-stack">
+      <label>Email<input type="email" name="email" autocomplete="username" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="button primary full" type="submit">Sign in</button>
+    </form>
+    {% if demo_mode %}
+    <div class="demo-access">
+      <div><strong>Judge-ready demo</strong><span>Uses local fixtures. No API keys required.</span></div>
+      <form action="/demo-login/owner" method="post"><button class="button accent full" type="submit">Enter as business owner</button></form>
+      <form action="/demo-login/developer" method="post"><button class="button secondary full" type="submit">Enter as independent professional</button></form>
+      <form action="/demo-login/admin" method="post"><button class="button secondary full" type="submit">Enter as administrator</button></form>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Swambok{% endblock %}</title>
+  <link rel="stylesheet" href="/static/swambok.css">
+  <script src="/static/swambok.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% if user %}
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="/" aria-label="Swambok home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span><strong>Swambok</strong><small>Opportunity intelligence</small></span>
+      </a>
+      <nav>
+        <a href="/my-profile" {% if request.url.path == '/my-profile' %}aria-current="page"{% endif %}>My profile</a>
+        {% if user.organization_id %}<a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Overview</a>
+        <a href="/opportunities" {% if request.url.path.startswith('/opportunities') %}aria-current="page"{% endif %}>Discover</a>
+        <a href="/deck" {% if request.url.path == '/deck' %}aria-current="page"{% endif %}>Decision deck</a>
+        <a href="/marketplace" {% if request.url.path.startswith('/marketplace') or request.url.path.startswith('/collaborators') %}aria-current="page"{% endif %}>Collaborators</a>
+        <a href="/connections" {% if request.url.path == '/connections' %}aria-current="page"{% endif %}>Connections</a>
+        <a href="/pursuits" {% if request.url.path.startswith('/pursuits') %}aria-current="page"{% endif %}>Pursuits</a>{% else %}<a href="/marketplace" {% if request.url.path.startswith('/marketplace') %}aria-current="page"{% endif %}>Collaborators</a>{% endif %}
+        {% if user.user_role == 'admin' %}<a href="/admin" {% if request.url.path == '/admin' %}aria-current="page"{% endif %}>Admin</a>{% endif %}
+      </nav>
+      <div class="sidebar-footer">
+        <div class="mode"><span class="status-dot"></span>{{ 'Deterministic demo' if demo_mode else 'Live sources' }}</div>
+        <div class="account"><strong>{{ user.display_name }}</strong><span>{{ user.organization_name or 'Independent professional' }}</span></div>
+        <form action="/logout" method="post"><button class="text-button" type="submit">Sign out</button></form>
+      </div>
+    </aside>
+    <main id="main" class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">{{ user.organization_name or 'Independent professional' }}</p>
+          <h1>{% block page_title %}Swambok{% endblock %}</h1>
+        </div>
+        <div class="top-actions">{% block top_actions %}{% endblock %}</div>
+      </header>
+      {% block content %}{% endblock %}
+      <footer class="legal-note">Swambok is not affiliated with SAM.gov, Grants.gov, GSA, or any government agency. Confirm source information against the official notice. Recommendations are decision support, not legal advice or a guarantee of eligibility, award, funding, or success. Swambok does not submit bids or grant applications.</footer>
+    </main>
+  </div>
+  {% else %}
+  <main id="main" class="auth-main">{% block auth_content %}{% endblock %}</main>
+  {% endif %}
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

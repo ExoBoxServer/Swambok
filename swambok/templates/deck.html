@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Decision Deck | Swambok{% endblock %}
+{% block page_title %}Decision deck{% endblock %}
+{% block top_actions %}<a class="button secondary" href="/opportunities">List view</a>{% endblock %}
+{% block content %}
+<div class="deck-toolbar"><div><span class="status-dot"></span><strong>{{ items|length }} opportunities</strong> ready for a decision</div><div class="keyboard-hint"><kbd>1</kbd> Pass <kbd>2</kbd> Save <kbd>3</kbd> Review <kbd>4</kbd> Pursue <kbd>5</kbd> Team Up</div></div>
+<section class="deck" data-deck>
+  {% for item in items %}
+  <article class="deck-card {% if loop.first %}is-active{% endif %}" data-opportunity-id="{{ item.opportunity.id }}" data-card-index="{{ loop.index0 }}">
+    <div class="deck-progress"><span>Opportunity {{ loop.index }} of {{ items|length }}</span><span>{{ item.opportunity.freshness }}</span></div>
+    <div class="deck-body">
+      <div class="deck-main">
+        <div class="card-top"><span class="type-badge {{ item.opportunity.kind.value }}">{{ item.opportunity.kind.value }}</span><span class="source-label">{{ item.opportunity.source }}</span></div>
+        <h2>{{ item.opportunity.title }}</h2><p class="agency">{{ item.opportunity.agency }}</p>
+        <p class="deck-description">{{ item.opportunity.description }}</p>
+        <div class="tag-row">{% for code in item.opportunity.naics %}<span>NAICS {{ code }}</span>{% endfor %}{% for tech in item.opportunity.technologies[:3] %}<span>{{ tech }}</span>{% endfor %}</div>
+        <a class="detail-link" href="/opportunities/{{ item.opportunity.id }}">Open full evidence review</a>
+      </div>
+      {% if item.evaluation %}<aside class="decision-brief">
+        <div class="score-pair"><div><strong>{{ item.evaluation.fit_score }}</strong><span>Fit</span></div><div><strong>{{ item.evaluation.confidence_score }}</strong><span>Confidence</span></div></div>
+        <span class="recommendation large {{ item.evaluation.recommendation.value|lower }}">{{ item.evaluation.recommendation.value }}</span>
+        <div class="signal positive-signal"><small>Top signal</small><p>{{ item.evaluation.positive_factors[0] if item.evaluation.positive_factors else 'No verified positive signal yet.' }}</p></div>
+        <div class="signal risk-signal"><small>Top risk or blocker</small><p>{{ item.evaluation.hard_blockers[0] if item.evaluation.hard_blockers else (item.evaluation.risks[0] if item.evaluation.risks else 'No blocking risk identified.') }}</p></div>
+      </aside>{% endif %}
+    </div>
+    <div class="deck-actions" aria-label="Opportunity decision actions">
+      <button class="decision-button pass" data-decision="PASS" type="button"><kbd>1</kbd><strong>Pass</strong><span>Not relevant</span></button>
+      <button class="decision-button save" data-decision="SAVE" type="button"><kbd>2</kbd><strong>Save</strong><span>Keep nearby</span></button>
+      <button class="decision-button review" data-decision="REVIEW" type="button"><kbd>3</kbd><strong>Review</strong><span>Investigate</span></button>
+      <button class="decision-button pursue" data-decision="PURSUE" type="button"><kbd>4</kbd><strong>Pursue</strong><span>Open workspace</span></button>
+      <button class="decision-button team" data-decision="TEAM_UP" type="button"><kbd>5</kbd><strong>Team Up</strong><span>Close the gap</span></button>
+    </div>
+  </article>
+  {% else %}<div class="empty-state wide"><strong>The deck is clear.</strong><span>Reset preference signals or switch to the full catalog.</span><button class="button secondary" type="button" data-reset-preferences>Reset decisions</button></div>{% endfor %}
+</section>
+{% endblock %}
