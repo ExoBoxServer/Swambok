@@ -83,3 +83,38 @@ Keyboard key `3` advanced the decision deck from one opportunity to the next. De
 ## Intentionally Not Validated Live
 
 No live SAM.gov, Grants.gov, or paid OpenAI request was made because no non-production credentials were supplied and paid/external actions were prohibited. Adapters are covered with mocked request/response tests; the demo truthfully uses deterministic fixtures.
+
+## Experience Breakthrough Validation
+
+The validated P0 is preserved at tag `swambok-p0-validated-2026-07-17`. Redesign work remains isolated on branch `build-week-experience-breakthrough` and has not been merged into `main`.
+
+Final redesign command:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests_swambok
+```
+
+Result: **36 passed in 25.72 seconds**. Python compilation and `git diff --check` passed. Pytest again emitted only the known post-success Windows temporary-directory cleanup warning.
+
+Focused experience coverage verifies deterministic field geometry, server-rendered semantic nodes, progressive fallback, opportunity anatomy, capability fractures, evidence, all five decision actions, keyboard/reduced-motion contracts, responsive rules, pursuit transformation, team data, and human status persistence. Existing backend, authorization, tenant isolation, adapter, evaluation, matching, and complete-journey tests remain green.
+
+Browser validation used the actual loopback Docker application and completed:
+
+1. Opportunity Field initial focus on the zero-trust contract.
+2. Arrow-key traversal and keyboard `5` bridge activation.
+3. Capability bridge reveal with Sentinel Ridge Security.
+4. Exact coverage preview for all three missing capabilities and no false remaining-gap completion.
+5. Connection request and deterministic recipient acceptance.
+6. Pursuit-team formation and transition to Pursuit Space.
+7. Combined fit 100, confidence 95, no remaining capability gap, and visible audit provenance.
+8. Initial human state `undecided`, followed by explicit `GO` with `aria-pressed=true`.
+
+At `1026x900` desktop and `390x844` mobile viewports, every field node remained inside its canvas, node-to-node and node-to-core collision counts were zero, Pursuit Space support nodes did not intersect the mission core, and document horizontal overflow was zero. The browser console contained no errors or warnings. Inline style scanning was clean, so strict `style-src 'self'` CSP remains intact. Reduced-motion behavior is covered by stylesheet and JavaScript contract tests; the available browser control did not expose an operating-system reduced-motion media override, so no emulated media screenshot is claimed.
+
+Validated evidence is stored in:
+
+- `screenshots/opportunity-field-desktop.png`
+- `screenshots/capability-bridge-desktop.png`
+- `screenshots/pursuit-space-desktop.png`
+- `screenshots/opportunity-field-mobile.png`
+- `screenshots/pursuit-space-mobile.png`

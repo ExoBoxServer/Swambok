@@ -1,47 +1,176 @@
 {% extends "base.html" %}
-{% block title %}Overview | Swambok{% endblock %}
-{% block page_title %}Opportunity command center{% endblock %}
-{% block top_actions %}<a class="button primary" href="/deck">Open decision deck</a>{% endblock %}
+{% block title %}Opportunity Field | Swambok{% endblock %}
 {% block content %}
-<section class="metric-row" aria-label="Opportunity summary">
-  <a class="metric" href="/opportunities"><span>Active catalog</span><strong>{{ metrics.total }}</strong></a>
-  <a class="metric positive" href="/opportunities?recommendation=PURSUE"><span>Ready to pursue</span><strong>{{ metrics.pursue }}</strong></a>
-  <a class="metric team" href="/opportunities?recommendation=TEAM"><span>Needs a teammate</span><strong>{{ metrics.team }}</strong></a>
-  <a class="metric review" href="/opportunities?recommendation=REVIEW"><span>Needs review</span><strong>{{ metrics.review }}</strong></a>
-  <div class="metric"><span>Decisions recorded</span><strong>{{ decision_count }}</strong></div>
+<section class="field-intro" aria-labelledby="field-title">
+  <div>
+    <p class="field-kicker"><span aria-hidden="true"></span> Live decision geometry</p>
+    <h1 id="field-title">Opportunity Field</h1>
+    <p>Navigate the market around {{ profile.display_name }}. Distance orders fit; fractures expose missing capability; bridges appear only where a real collaborator adds coverage.</p>
+  </div>
+  <div class="field-readout" aria-label="Current field summary">
+    <span><strong>{{ metrics.total }}</strong> signals</span>
+    <span><strong>{{ metrics.pursue + metrics.team }}</strong> actionable</span>
+    <span><strong>{{ pursuits|length }}</strong> missions</span>
+    <a href="/opportunities">Open search index</a>
+  </div>
 </section>
-<div class="dashboard-grid">
-  <section class="section-block span-2">
-    <div class="section-heading"><div><p class="eyebrow">Best next moves</p><h2>Priority opportunities</h2></div><a href="/opportunities">View all</a></div>
-    <div class="opportunity-table" role="list">
-      {% for item in priority %}
-      <a class="opportunity-row" href="/opportunities/{{ item.opportunity.id }}" role="listitem">
-        <span class="type-badge {{ item.opportunity.kind.value }}">{{ item.opportunity.kind.value }}</span>
-        <span class="row-main"><strong>{{ item.opportunity.title }}</strong><small>{{ item.opportunity.agency }} | closes {{ item.opportunity.close_date or 'date pending' }}</small></span>
-        {% if item.evaluation %}<span class="score-ring">{{ item.evaluation.fit_score }}<small>fit</small></span><span class="recommendation {{ item.evaluation.recommendation.value|lower }}">{{ item.evaluation.recommendation.value }}</span>{% endif %}
+
+<section class="opportunity-field" data-opportunity-field data-active-id="{{ signal.opportunity.id if signal else '' }}">
+  <div class="field-instructions" id="field-instructions">
+    <strong>Field controls</strong>
+    <span>Arrow keys move between signals. Enter expands. Keys 1-5 decide. Escape returns to the market.</span>
+  </div>
+
+  <div class="field-workbench">
+    <div class="field-canvas" role="application" aria-label="Opportunity market around {{ profile.display_name }}" aria-describedby="field-instructions">
+      <svg class="field-geometry" viewBox="0 0 1000 700" aria-hidden="true" preserveAspectRatio="none">
+        <ellipse class="field-range range-near" cx="500" cy="350" rx="250" ry="170"></ellipse>
+        <ellipse class="field-range range-far" cx="500" cy="350" rx="430" ry="285"></ellipse>
+        <path class="deadline-pressure" d="M80 560 C260 650 740 650 920 560"></path>
+        {% for node in field_nodes %}
+        <path class="field-edge edge-{{ node.evaluation.recommendation.value|lower if node.evaluation else 'unknown' }}{% if node.blocked %} is-blocked{% endif %}{% if signal and signal.opportunity.id == node.opportunity.id %} is-active{% endif %}" data-field-edge="{{ node.opportunity.id }}" d="M500 350 L{{ node.x * 10 }} {{ node.y * 7 }}"></path>
+        {% endfor %}
+      </svg>
+
+      <div class="field-axis-label axis-near">closer capability fit</div>
+      <div class="field-axis-label axis-far">more distance / less certainty</div>
+      <div class="field-axis-label axis-deadline">deadline pressure</div>
+
+      <div class="organization-core" aria-label="Field center: {{ profile.display_name }}">
+        <span class="core-pulse" aria-hidden="true"></span>
+        <span class="core-label">Your organization</span>
+        <strong>{{ profile.display_name }}</strong>
+        <small>{{ profile.capabilities|length }} capability signals</small>
+      </div>
+
+      {% for node in field_nodes %}
+      <button
+        type="button"
+        class="field-node field-position-{{ node.position }} proximity-{{ node.proximity }} kind-{{ node.opportunity.kind.value }} state-{{ node.state }} recommendation-{{ node.evaluation.recommendation.value|lower if node.evaluation else 'unknown' }}{% if node.urgent %} is-urgent{% endif %}{% if node.uncertain %} is-uncertain{% endif %}{% if signal and signal.opportunity.id == node.opportunity.id %} is-active{% endif %}"
+        data-field-node
+        data-opportunity-id="{{ node.opportunity.id }}"
+        data-field-index="{{ loop.index0 }}"
+        aria-controls="field-panel-{{ node.opportunity.id }}"
+        aria-expanded="{{ 'true' if signal and signal.opportunity.id == node.opportunity.id else 'false' }}"
+        aria-label="{{ node.opportunity.kind.value }}, {{ node.opportunity.title }}, fit {{ node.fit }}, confidence {{ node.confidence }}, recommendation {{ node.evaluation.recommendation.value if node.evaluation else 'unknown' }}">
+        <span class="node-type">{{ node.opportunity.kind.value }}</span>
+        <strong>{{ node.fit }}</strong>
+        <span class="node-title">{{ node.opportunity.title }}</span>
+        <small>{{ node.evaluation.recommendation.value if node.evaluation else 'UNEVALUATED' }}{% if node.urgent %} / urgent{% endif %}</small>
+      </button>
+      {% endfor %}
+
+      {% for pursuit in pursuits %}
+      <a class="mission-beacon" href="/pursuits/{{ pursuit.id }}" aria-label="Active pursuit: {{ pursuit.title }}">
+        <span>Mission</span><strong>{{ pursuit.title }}</strong><small>{{ pursuit.status }}</small>
       </a>
-      {% else %}<div class="empty-state">Seed demo data to populate the opportunity catalog.</div>{% endfor %}
+      {% endfor %}
     </div>
+
+    <div class="field-focus" aria-live="polite">
+      {% for node in field_nodes %}
+      <article
+        id="field-panel-{{ node.opportunity.id }}"
+        class="opportunity-anatomy"
+        data-field-panel
+        data-opportunity-id="{{ node.opportunity.id }}"
+        {% if not signal or signal.opportunity.id != node.opportunity.id %}hidden{% endif %}>
+        <header class="anatomy-core">
+          <div class="anatomy-signal">
+            <span class="type-badge {{ node.opportunity.kind.value }}">{{ node.opportunity.kind.value }}</span>
+            <span>{{ node.opportunity.agency }}</span>
+            <span>{{ node.opportunity.close_date or 'deadline unknown' }}</span>
+          </div>
+          <h2>{{ node.opportunity.title }}</h2>
+          <p>{{ node.opportunity.description }}</p>
+          <div class="decision-vector">
+            <div><span>Fit</span><strong>{{ node.fit }}</strong><i class="vector-value-{{ node.fit_tenth }}"></i></div>
+            <div><span>Confidence</span><strong>{{ node.confidence }}</strong><i class="vector-value-{{ node.confidence_tenth }}"></i></div>
+            <div><span>Recommendation</span><strong>{{ node.evaluation.recommendation.value if node.evaluation else 'UNKNOWN' }}</strong></div>
+          </div>
+        </header>
+
+        {% if node.evaluation %}
+        <section class="anatomy-layer alignment-layer" aria-labelledby="alignment-{{ node.opportunity.id }}">
+          <div class="layer-heading"><span>01 / Alignment path</span><h3 id="alignment-{{ node.opportunity.id }}">What already connects</h3></div>
+          <div class="capability-track satisfied-track">
+            {% for gap in node.satisfied_gaps %}<span class="track-segment is-satisfied">{{ gap.capability }}</span>{% else %}<span class="track-segment is-unknown">No explicit match recorded</span>{% endfor %}
+          </div>
+          <ul class="compact-evidence">{% for factor in node.evaluation.positive_factors[:4] %}<li>{{ factor }}</li>{% endfor %}</ul>
+        </section>
+
+        <section class="anatomy-layer fracture-layer" aria-labelledby="fracture-{{ node.opportunity.id }}">
+          <div class="layer-heading"><span>02 / Fracture path</span><h3 id="fracture-{{ node.opportunity.id }}">What interrupts the pursuit</h3></div>
+          <div class="capability-track fracture-track">
+            {% for gap in node.missing_gaps %}<span class="track-segment is-fractured"><i aria-hidden="true"></i>{{ gap.capability }}<small>{{ gap.source }}{% if gap.mandatory %} / mandatory{% endif %}</small></span>{% else %}<span class="track-segment is-clear">No current capability fracture</span>{% endfor %}
+          </div>
+          {% if node.evaluation.hard_blockers %}<div class="blocker-transcript"><strong>Hard gate</strong>{% for blocker in node.evaluation.hard_blockers %}<span>{{ blocker }}</span>{% endfor %}</div>{% endif %}
+          {% if node.evaluation.unknowns %}<div class="unknown-transcript"><strong>Unknown remains unknown</strong><span>{{ node.evaluation.unknowns[0] }}</span></div>{% endif %}
+        </section>
+
+        <details class="anatomy-layer evidence-layer">
+          <summary><span>03 / Evidence layer</span><strong>Inspect the decision record</strong></summary>
+          <div class="evidence-ledger">
+            {% for evidence in node.evaluation.evidence %}<div><strong>{{ evidence.finding }}</strong><span>Profile: {{ evidence.profile_fact }}</span><span>Notice: {{ evidence.opportunity_fact }}</span><code>{{ evidence.rule_id }} / {{ evidence.source_field }}</code></div>{% else %}<p>No positive evidence citation is recorded. Review source facts directly.</p>{% endfor %}
+          </div>
+          <a href="/opportunities/{{ node.opportunity.id }}">Open complete source and evaluation record</a>
+        </details>
+
+        <section class="anatomy-layer action-layer" aria-labelledby="actions-{{ node.opportunity.id }}">
+          <div class="layer-heading"><span>04 / Human action</span><h3 id="actions-{{ node.opportunity.id }}">Change the field deliberately</h3></div>
+          <div class="field-actions" role="group" aria-label="Decision actions for {{ node.opportunity.title }}">
+            <button type="button" data-decision="PASS" data-field-decision data-opportunity-id="{{ node.opportunity.id }}" aria-pressed="{{ 'true' if node.decision_action == 'PASS' else 'false' }}"><kbd>1</kbd><strong>Push away</strong><span>Pass</span></button>
+            <button type="button" data-decision="SAVE" data-field-decision data-opportunity-id="{{ node.opportunity.id }}" aria-pressed="{{ 'true' if node.decision_action == 'SAVE' else 'false' }}"><kbd>2</kbd><strong>Pull closer</strong><span>Save</span></button>
+            <button type="button" data-decision="REVIEW" data-field-decision data-opportunity-id="{{ node.opportunity.id }}" aria-pressed="{{ 'true' if node.decision_action == 'REVIEW' else 'false' }}"><kbd>3</kbd><strong>Pin</strong><span>Review</span></button>
+            <button type="button" data-decision="PURSUE" data-field-decision data-opportunity-id="{{ node.opportunity.id }}" aria-pressed="{{ 'true' if node.decision_action == 'PURSUE' else 'false' }}"><kbd>4</kbd><strong>Commit</strong><span>Pursue</span></button>
+            <button type="button" data-decision="TEAM_UP" data-field-decision data-opportunity-id="{{ node.opportunity.id }}" aria-pressed="{{ 'true' if node.decision_action == 'TEAM_UP' else 'false' }}"><kbd>5</kbd><strong>Bridge</strong><span>Find coverage</span></button>
+          </div>
+        </section>
+
+        <section class="capability-bridge" data-capability-bridge hidden aria-labelledby="bridge-{{ node.opportunity.id }}">
+          <div class="bridge-origin"><span>{{ profile.display_name }}</span><strong>{{ node.missing_gaps|length }} open gap{{ '' if node.missing_gaps|length == 1 else 's' }}</strong></div>
+          <div class="bridge-span" aria-hidden="true">{% for gap in node.missing_gaps %}<i></i>{% endfor %}</div>
+          <div class="layer-heading"><span>Bridge candidates</span><h3 id="bridge-{{ node.opportunity.id }}">Who changes the combined geometry?</h3></div>
+          <div class="bridge-candidates">
+            {% for match in node.matches %}
+            <article class="bridge-candidate" data-bridge-candidate data-profile-id="{{ match.profile_id }}">
+              <button type="button" data-preview-collaborator aria-expanded="false">
+                <span class="candidate-kind">{{ match.profile_type }}</span>
+                <strong>{{ match.display_name }}</strong>
+                <span>{{ match.compatibility_score }} compatibility / {{ match.confidence_score }} confidence</span>
+                <small>Closes {{ match.capabilities_added|length }} segment{{ '' if match.capabilities_added|length == 1 else 's' }}</small>
+              </button>
+              <div class="team-preview" data-team-preview hidden>
+                <div><span>Segments completed</span>{% for capability in match.capabilities_added %}<strong class="preview-complete">{{ capability }}</strong>{% else %}<strong>Adjacent capacity only</strong>{% endfor %}</div>
+                <div><span>Still unresolved</span>{% for gap in match.remaining_gaps %}<strong class="preview-open">{{ gap }}</strong>{% else %}<strong class="preview-complete">No capability gap remains</strong>{% endfor %}</div>
+                {% if match.concerns %}<p>{{ match.concerns|join(' ') }}</p>{% endif %}
+                <button class="button accent" type="button" data-field-request-match data-profile-id="{{ match.profile_id }}" data-profile-name="{{ match.display_name }}" data-opportunity-id="{{ node.opportunity.id }}" data-capabilities="{{ match.capabilities_added|join('|') }}">Request match</button>
+                {% if demo_mode %}<button class="button secondary" type="button" data-field-demo-accept hidden>Accept deterministic response</button>{% endif %}
+                <button class="button primary" type="button" data-create-team data-opportunity-id="{{ node.opportunity.id }}" data-profile-id="{{ match.profile_id }}" data-profile-name="{{ match.display_name }}" hidden>Form pursuit team</button>
+              </div>
+            </article>
+            {% else %}<p>No collaborator currently closes a documented gap. The fracture remains open.</p>{% endfor %}
+          </div>
+        </section>
+        {% else %}
+        <section class="anatomy-layer pending-evaluation">
+          <div class="layer-heading"><span>Evaluation pending</span><h3>This organization has no persisted decision geometry for the signal yet.</h3></div>
+          <p>Open the complete source record after an authorized evaluation run. Swambok does not infer fit or confidence from missing evidence.</p>
+          <a href="/opportunities/{{ node.opportunity.id }}">Open source record</a>
+        </section>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="field-legend" aria-label="Opportunity Field legend">
+    <span class="legend-contract">Contract</span><span class="legend-grant">Grant</span><span class="legend-blocked">Blocked</span><span class="legend-uncertain">Low confidence</span><span class="legend-mission">Active mission</span>
+  </div>
+
+  <section class="field-fallback" aria-labelledby="fallback-title">
+    <div><p class="eyebrow">Conventional fallback</p><h2 id="fallback-title">Complete opportunity index</h2><p>Every signal remains available as a standard evidence record.</p></div>
+    <div>{% for node in field_nodes %}<a href="/opportunities/{{ node.opportunity.id }}"><span>{{ node.opportunity.kind.value }}</span><strong>{{ node.opportunity.title }}</strong><small>Fit {{ node.fit }} / Confidence {{ node.confidence }}</small></a>{% endfor %}</div>
   </section>
-  <section class="section-block demo-path">
-    <p class="eyebrow">Three-minute route</p>
-    <h2>Run the full pursuit story</h2>
-    <ol>
-      <li><span>1</span>Pass the fleet-maintenance notice.</li>
-      <li><span>2</span>Save the responsible-AI grant.</li>
-      <li><span>3</span>Open the zero-trust opportunity.</li>
-      <li><span>4</span>Team with Sentinel Ridge.</li>
-      <li><span>5</span>Make the human go/no-go call.</li>
-    </ol>
-    <a class="button accent full" href="/deck">Start guided decision deck</a>
-  </section>
-  <section class="section-block span-2">
-    <div class="section-heading"><div><p class="eyebrow">Human-owned work</p><h2>Active pursuits</h2></div><a href="/pursuits">Open workspace list</a></div>
-    {% if pursuits %}<div class="pursuit-list">{% for pursuit in pursuits %}<a href="/pursuits/{{ pursuit.id }}"><span class="status-chip">{{ pursuit.status }}</span><strong>{{ pursuit.title }}</strong><small>Updated {{ pursuit.updated_at[:10] }}</small></a>{% endfor %}</div>{% else %}<div class="empty-state compact">No pursuits yet. A Pursue decision or accepted teaming workflow will create one.</div>{% endif %}
-  </section>
-  <section class="section-block trust-panel">
-    <p class="eyebrow">Decision integrity</p><h2>What Swambok preserves</h2>
-    <dl><div><dt>Fit</dt><dd>Capability and preference alignment.</dd></div><div><dt>Confidence</dt><dd>How complete the evidence is.</dd></div><div><dt>Authority</dt><dd>The final go/no-go remains human.</dd></div></dl>
-  </section>
-</div>
+</section>
 {% endblock %}

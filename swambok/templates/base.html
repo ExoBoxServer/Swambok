@@ -11,16 +11,16 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   {% if user %}
-  <div class="app-shell">
-    <aside class="sidebar" aria-label="Primary navigation">
+  <div class="app-shell{% if field_mode %} field-shell{% endif %}">
+    {% if field_mode %}<header class="sidebar field-nav" aria-label="Primary navigation">{% else %}<aside class="sidebar" aria-label="Primary navigation">{% endif %}
       <a class="brand" href="/" aria-label="Swambok home">
         <span class="brand-mark" aria-hidden="true">S</span>
         <span><strong>Swambok</strong><small>Opportunity intelligence</small></span>
       </a>
       <nav>
         <a href="/my-profile" {% if request.url.path == '/my-profile' %}aria-current="page"{% endif %}>My profile</a>
-        {% if user.organization_id %}<a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Overview</a>
-        <a href="/opportunities" {% if request.url.path.startswith('/opportunities') %}aria-current="page"{% endif %}>Discover</a>
+        {% if user.organization_id %}<a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>{{ 'Opportunity Field' if field_mode else 'Overview' }}</a>
+        <a href="/opportunities" {% if request.url.path.startswith('/opportunities') %}aria-current="page"{% endif %}>Search</a>
         <a href="/deck" {% if request.url.path == '/deck' %}aria-current="page"{% endif %}>Decision deck</a>
         <a href="/marketplace" {% if request.url.path.startswith('/marketplace') or request.url.path.startswith('/collaborators') %}aria-current="page"{% endif %}>Collaborators</a>
         <a href="/connections" {% if request.url.path == '/connections' %}aria-current="page"{% endif %}>Connections</a>
@@ -32,8 +32,9 @@
         <div class="account"><strong>{{ user.display_name }}</strong><span>{{ user.organization_name or 'Independent professional' }}</span></div>
         <form action="/logout" method="post"><button class="text-button" type="submit">Sign out</button></form>
       </div>
-    </aside>
-    <main id="main" class="main-content">
+    {% if field_mode %}</header>{% else %}</aside>{% endif %}
+    <main id="main" class="main-content{% if field_mode %} field-main{% endif %}">
+      {% if not field_mode %}
       <header class="topbar">
         <div>
           <p class="eyebrow">{{ user.organization_name or 'Independent professional' }}</p>
@@ -41,6 +42,7 @@
         </div>
         <div class="top-actions">{% block top_actions %}{% endblock %}</div>
       </header>
+      {% endif %}
       {% block content %}{% endblock %}
       <footer class="legal-note">Swambok is not affiliated with SAM.gov, Grants.gov, GSA, or any government agency. Confirm source information against the official notice. Recommendations are decision support, not legal advice or a guarantee of eligibility, award, funding, or success. Swambok does not submit bids or grant applications.</footer>
     </main>

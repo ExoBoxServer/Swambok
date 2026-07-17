@@ -14,6 +14,7 @@ from . import APP_NAME, APP_VERSION, TAGLINE
 from .config import Settings, load_settings
 from .db import Database
 from .evaluation import DecisionEngine, merge_profiles
+from .field import build_field_nodes, select_field_signal
 from .matching import CollaboratorMatcher
 from .models import DecisionAction
 from .repository import Repository
@@ -200,7 +201,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         pursuits = repo.list_pursuits(context)
         decisions = [item for item in items if item["decision"]]
         priority = sorted(items, key=lambda item: (item["evaluation"].fit_score if item["evaluation"] else 0), reverse=True)[:4]
-        return page(request, "dashboard.html", {"metrics": metrics, "priority": priority, "pursuits": pursuits, "decision_count": len(decisions)})
+        primary = repo.organization_profile(context["organization_id"])
+        candidates = repo.list_profiles(exclude_organization_id=context["organization_id"])
+        field_nodes = build_field_nodes(items)
+        for node in field_nodes:
+            evaluation = node.get("evaluation")
+            node["matches"] = matcher.match(node["opportunity"], primary, evaluation, candidates)[:3] if evaluation else []
+        signal = select_field_signal(field_nodes)
+        return page(request, "dashboard.html", {
+            "metrics": metrics, "priority": priority, "pursuits": pursuits, "decision_count": len(decisions),
+            "profile": primary, "field_nodes": field_nodes, "signal": signal, "field_mode": True,
+        })
 
     @app.get("/opportunities", response_class=HTMLResponse)
     def opportunities(request: Request, keyword: str = "", kind: str = "", agency: str = "", recommendation: str = "", decision: str = ""):
@@ -275,7 +286,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not pursuit:
             raise HTTPException(404, "Pursuit not found")
         team = repo.team(context, pursuit["team_id"]) if pursuit.get("team_id") else None
-        return page(request, "pursuit.html", {"pursuit": pursuit, "team": team})
+        return page(request, "pursuit.html", {"pursuit": pursuit, "team": team, "field_mode": True})
 
     @app.get("/admin", response_class=HTMLResponse)
     def admin(request: Request):

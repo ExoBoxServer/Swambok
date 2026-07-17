@@ -28,3 +28,13 @@ Product features will be added here as they are completed and validated.
 ## Baseline Separation
 
 Inherited scanner code is preserved in baseline commit `fc31ac5` and documented as pre-existing. The active product tree removes inherited public branding, production scripts, and production-oriented scanner documentation.
+
+## Experience Breakthrough
+
+- Added the Opportunity Field as Swambok's primary authenticated experience, centered on the active organization rather than dashboard cards.
+- Added deterministic, documented fit geometry and semantic relationship paths for contracts, grants, blockers, uncertainty, decisions, and missions.
+- Added layered opportunity anatomy for alignment, fractures, evidence, provenance, and human action.
+- Added a capability bridge driven by existing collaborator matches and combined-team evaluation.
+- Added Pursuit Space as a spatial mission view around team structure, capability integrity, human work, provenance, deadline, and go/no-go state.
+- Added keyboard and button alternatives, reduced-motion rules, no-JavaScript fallback, responsive collision-safe layouts, and CSP-safe presentation classes.
+- Added six design records, five new experience screenshots, and five focused experience tests; the complete Swambok suite now contains 36 passing tests.

@@ -2,26 +2,26 @@
 
 Target runtime: 2 minutes 45 seconds. Reset demo data before judging.
 
-## 0:00-0:25 - Find the Work
+## 0:00-0:30 - Enter the Opportunity Field
 
-Open `http://127.0.0.1:8092` and choose **Enter as business owner**. Point out the mixed contract/grant catalog, recommendations, and the guided route. Say: "Northstar Codeworks can see both the work and what deserves attention."
+Open `http://127.0.0.1:8092` and choose **Enter as business owner**. Northstar Codeworks is the field center; contracts, grants, and teaming notices occupy deterministic positions around it. Say: "Swambok turns the opportunity market into navigable space. Fit changes proximity, uncertainty interrupts the outline, and real evaluation relationships form the paths."
 
-## 0:25-0:50 - Make Fast Decisions
+## 0:30-1:15 - Read the Decision Structure
 
-Open the decision deck. Use the numbered buttons or keyboard: pass the fleet-maintenance notice, save the responsible-AI grant, then open **Zero Trust Cloud Services Modernization**.
+Select **Zero Trust Cloud Services Modernization**. Show fit 88 and confidence 95 as separate facts. Trace the alignment path through cloud architecture, DevSecOps, and Section 508 accessibility. Then point to the visible fracture: Zero Trust engineering, FedRAMP authorization experience, and identity/access management. Expand the evidence ledger. Say: "Missing evidence stays visible; Swambok does not turn uncertainty into confidence."
 
-## 0:50-1:25 - Explain the Fit
+## 1:15-1:35 - Make a Field Decision
 
-Show fit 88 and confidence 95 as separate facts. Point to positive evidence, risks, and the explicit gaps: Zero Trust engineering, FedRAMP authorization experience, and identity/access management. Say: "Missing evidence stays visible; Swambok does not turn uncertainty into confidence."
+Point out the original action language and its keyboard equivalents: **Push away**, **Pull closer**, **Pin**, **Commit**, and **Bridge**. Choose **Bridge**. Emphasize that every gesture is also a semantic button and the complete opportunity index remains available as a no-JavaScript fallback.
 
-## 1:25-2:05 - Find the Team
+## 1:35-2:10 - Close the Capability Bridge
 
-Choose **Team Up**. Open **Sentinel Ridge Security**, which adds all three missing capabilities. Send the opportunity-specific request, use the deterministic recipient acceptance, and choose **Form pursuit team**.
+Open **Sentinel Ridge Security**. Show exactly which three broken segments it completes and that no capability gap remains, while the coordination concern stays visible. Send the opportunity-specific request, accept the deterministic recipient response, and choose **Form pursuit team**.
 
-## 2:05-2:35 - Make the Pursuit
+## 2:10-2:35 - Enter Pursuit Space
 
-Show the combined evaluation: fit 100, confidence 95, and no remaining capability gap. Open the team, checklist, notes, and audit timeline. Select **Go** and emphasize that this is an explicit human decision.
+The interface reorganizes into **Pursuit Space**. Show Northstar and Sentinel Ridge around the mission, combined fit 100, confidence 95, bridge completion, work state, and decision provenance. Point to tasks, notes, evidence, and the audit timeline below the spatial mission.
 
-## 2:35-2:45 - Close
+## 2:35-2:45 - Human Decision
 
-"Swambok finds the work, explains the fit, finds the missing teammate, and turns the match into an auditable human-led pursuit. It never submits a bid for you."
+Leave the decision visibly **Undecided**, then select **Go**. Close: "The AI evaluates continuously, but the human decides selectively. Swambok never submits a bid for you."

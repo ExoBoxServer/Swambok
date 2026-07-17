@@ -26,6 +26,43 @@
 
   const deck = document.querySelector("[data-deck]");
   if (deck) deck.classList.add("deck-ready");
+  const field = document.querySelector("[data-opportunity-field]");
+  const fieldNodes = field ? Array.from(field.querySelectorAll("[data-field-node]")) : [];
+  if (field) field.classList.add("is-enhanced");
+
+  function focusFieldNode(opportunityId, focusNode = false) {
+    if (!field || !opportunityId) return;
+    field.dataset.activeId = opportunityId;
+    fieldNodes.forEach((node) => {
+      const active = node.dataset.opportunityId === opportunityId;
+      node.classList.toggle("is-active", active);
+      node.setAttribute("aria-expanded", active ? "true" : "false");
+      if (active && focusNode) node.focus();
+    });
+    field.querySelectorAll("[data-field-edge]").forEach((edge) => edge.classList.toggle("is-active", edge.dataset.fieldEdge === opportunityId));
+    field.querySelectorAll("[data-field-panel]").forEach((panel) => { panel.hidden = panel.dataset.opportunityId !== opportunityId; });
+    const focusRegion = field.querySelector(".field-focus");
+    if (focusRegion) focusRegion.scrollTop = 0;
+  }
+
+  function revealBridge(opportunityId) {
+    focusFieldNode(opportunityId);
+    const panel = field?.querySelector(`[data-field-panel][data-opportunity-id="${opportunityId}"]`);
+    const bridge = panel?.querySelector("[data-capability-bridge]");
+    if (!bridge) return;
+    bridge.hidden = false;
+    bridge.classList.add("is-revealed");
+    bridge.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    bridge.querySelector("[data-preview-collaborator]")?.focus();
+  }
+
+  function updateFieldDecision(opportunityId, action) {
+    const node = field?.querySelector(`[data-field-node][data-opportunity-id="${opportunityId}"]`);
+    if (!node) return;
+    ["state-receded", "state-anchored", "state-pinned", "state-mission", "state-bridging"].forEach(name => node.classList.remove(name));
+    const state = { PASS: "state-receded", SAVE: "state-anchored", REVIEW: "state-pinned", PURSUE: "state-mission", TEAM_UP: "state-bridging" }[action];
+    if (state) node.classList.add(state);
+  }
 
   function activeCard() {
     return document.querySelector(".deck-card.is-active");
@@ -52,15 +89,21 @@
     const card = button.closest("[data-opportunity-id]");
     const opportunityId = button.dataset.opportunityId || card?.dataset.opportunityId;
     const action = button.dataset.decision;
+    const fieldDecision = button.hasAttribute("data-field-decision");
     if (!opportunityId || !action) return;
     button.disabled = true;
     try {
-      const result = await api("/api/decisions", { opportunity_id: opportunityId, action, context: { surface: deck ? "deck" : "detail" } });
+      const result = await api("/api/decisions", { opportunity_id: opportunityId, action, context: { surface: fieldDecision ? "field" : deck ? "deck" : "detail" } });
       notify(`${action.replace("_", " ")} recorded`);
-      if (result.pursuit_url) window.location.href = result.pursuit_url;
+      if (fieldDecision) updateFieldDecision(opportunityId, action);
+      if (fieldDecision && action === "TEAM_UP") revealBridge(opportunityId);
+      else if (result.pursuit_url) window.location.href = result.pursuit_url;
       else if (result.team_url) window.location.href = result.team_url;
       else if (card?.classList.contains("deck-card")) advanceDeck(card, action);
-      else button.textContent = "Recorded";
+      else if (!fieldDecision) button.textContent = "Recorded";
+      else {
+        button.closest("[role=group]")?.querySelectorAll("[data-field-decision]").forEach(control => control.setAttribute("aria-pressed", control === button ? "true" : "false"));
+      }
     } catch (error) {
       notify(error.message, true);
       button.disabled = false;
@@ -70,6 +113,58 @@
   document.addEventListener("click", async (event) => {
     const decision = event.target.closest("[data-decision]");
     if (decision) { event.preventDefault(); await decide(decision); return; }
+
+    const fieldNode = event.target.closest("[data-field-node]");
+    if (fieldNode) {
+      focusFieldNode(fieldNode.dataset.opportunityId);
+      return;
+    }
+
+    const collaborator = event.target.closest("[data-preview-collaborator]");
+    if (collaborator) {
+      const candidate = collaborator.closest("[data-bridge-candidate]");
+      const preview = candidate?.querySelector("[data-team-preview]");
+      if (!preview) return;
+      const expanded = collaborator.getAttribute("aria-expanded") === "true";
+      collaborator.setAttribute("aria-expanded", expanded ? "false" : "true");
+      preview.hidden = expanded;
+      candidate.classList.toggle("is-previewing", !expanded);
+      return;
+    }
+
+    const requestMatch = event.target.closest("[data-field-request-match]");
+    if (requestMatch) {
+      requestMatch.disabled = true;
+      try {
+        const capabilities = String(requestMatch.dataset.capabilities || "").split("|").filter(Boolean);
+        const result = await api("/api/connections", {
+          target_profile_id: requestMatch.dataset.profileId,
+          opportunity_id: requestMatch.dataset.opportunityId,
+          requested_role: "Capability bridge partner",
+          message: `Request to bridge ${capabilities.join(", ")} for this opportunity-specific pursuit.`,
+          capabilities_sought: capabilities
+        });
+        requestMatch.textContent = "Match requested";
+        const preview = requestMatch.closest("[data-team-preview]");
+        const accept = preview?.querySelector("[data-field-demo-accept]");
+        if (accept) { accept.dataset.requestId = result.request_id; accept.hidden = false; }
+        notify("Opportunity-specific match requested");
+      } catch (error) { notify(error.message, true); requestMatch.disabled = false; }
+      return;
+    }
+
+    const fieldAccept = event.target.closest("[data-field-demo-accept]");
+    if (fieldAccept) {
+      fieldAccept.disabled = true;
+      try {
+        await api(`/api/connections/${fieldAccept.dataset.requestId}/demo-accept`);
+        fieldAccept.textContent = "Connection accepted";
+        fieldAccept.closest("[data-team-preview]")?.querySelector("[data-create-team]")?.removeAttribute("hidden");
+        fieldAccept.closest("[data-bridge-candidate]")?.classList.add("is-connected");
+        notify("Bridge connection accepted in deterministic demo mode");
+      } catch (error) { notify(error.message, true); fieldAccept.disabled = false; }
+      return;
+    }
 
     const demoAccept = event.target.closest("[data-demo-accept]");
     if (demoAccept) {
@@ -202,10 +297,32 @@
   });
 
   document.addEventListener("keydown", (event) => {
-    if (!deck || event.target.matches("input, textarea, select")) return;
+    if (event.target.matches("input, textarea, select")) return;
     const map = { "1": "PASS", "2": "SAVE", "3": "REVIEW", "4": "PURSUE", "5": "TEAM_UP" };
     const action = map[event.key];
-    if (!action) return;
+    if (field) {
+      const currentIndex = Math.max(0, fieldNodes.findIndex(node => node.dataset.opportunityId === field.dataset.activeId));
+      if (["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(event.key)) {
+        const direction = ["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : -1;
+        const nextIndex = (currentIndex + direction + fieldNodes.length) % fieldNodes.length;
+        event.preventDefault();
+        focusFieldNode(fieldNodes[nextIndex].dataset.opportunityId, true);
+        return;
+      }
+      if (event.key === "Enter" && event.target.closest("[data-field-node]")) {
+        event.preventDefault();
+        focusFieldNode(event.target.closest("[data-field-node]").dataset.opportunityId);
+        field.querySelector(`[data-field-panel][data-opportunity-id="${field.dataset.activeId}"] h2`)?.focus();
+        return;
+      }
+      if (event.key === "Escape") { event.preventDefault(); fieldNodes[currentIndex]?.focus(); return; }
+      if (action) {
+        const button = field.querySelector(`[data-field-panel][data-opportunity-id="${field.dataset.activeId}"] [data-decision="${action}"]`);
+        if (button) { event.preventDefault(); button.click(); }
+        return;
+      }
+    }
+    if (!deck || !action) return;
     const button = activeCard()?.querySelector(`[data-decision="${action}"]`);
     if (button) { event.preventDefault(); button.click(); }
   });

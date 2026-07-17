@@ -28,7 +28,7 @@ def test_login_renders_actual_product_not_marketing_shell(client):
 def test_core_product_pages_render(logged_client):
     client, _ = logged_client
     paths_and_markers = {
-        "/": "Opportunity command center",
+        "/": "Opportunity Field",
         "/opportunities": "Discover opportunities",
         "/deck": "Decision deck",
         "/marketplace": "Collaborator marketplace",

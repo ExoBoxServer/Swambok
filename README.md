@@ -14,7 +14,7 @@ cd Q:\Swambok
 .\scripts\run-demo.ps1
 ```
 
-Open `http://127.0.0.1:8092` and choose **Enter as business owner**. The deterministic demonstration requires no API keys or network access.
+Open `http://127.0.0.1:8092`, choose **Enter as business owner**, and begin in the **Opportunity Field**. The deterministic demonstration requires no API keys or network access.
 
 ## Direct Commands
 
@@ -45,6 +45,8 @@ Compose binds only to `127.0.0.1:8092`.
 - [API integrations](docs/API_INTEGRATIONS.md)
 - [Judge demo accounts](docs/DEMO_ACCOUNTS.md)
 - [Build Week provenance](docs/build-week/PRE_EXISTING_BASELINE.md)
+- [Experience vision](docs/design/EXPERIENCE_VISION.md)
+- [Opportunity Field model](docs/design/OPPORTUNITY_FIELD_MODEL.md)
 
 ## Legal Boundary
 

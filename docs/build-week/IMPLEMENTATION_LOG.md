@@ -31,3 +31,13 @@
 - Ran fresh migrations, deterministic seed, fixture ingestion, 31 focused tests, seven labeled evaluations, credential/branding scans, Docker health validation, and desktop/mobile browser checks.
 - Repaired a mobile grid min-content overflow discovered during browser QA and captured final screenshots under `screenshots/`.
 - Committed the complete product/runtime change as `baa7a12` (`feat: build complete Swambok opportunity pursuit platform`).
+
+## 2026-07-17 - Experience Breakthrough
+
+- Preserved validated P0 with tag `swambok-p0-validated-2026-07-17` and created isolated branch `build-week-experience-breakthrough`; `main` remains at the validated P0 documentation commit.
+- Replaced the conventional command center with the Opportunity Field: deterministic spatial fit bands, relationship paths, blocker and uncertainty states, layered opportunity anatomy, and five semantic decision controls.
+- Made opportunity-specific collaborator matching visible as a capability bridge that closes only satisfied gaps and leaves risks or unknowns unresolved.
+- Reorganized formed pursuits into Pursuit Space while retaining tasks, notes, evidence, audit history, and explicit human go/no-go controls.
+- Kept search, profiles, connections, administration, and other support routes conventional by design.
+- Added progressive fallback, keyboard traversal, reduced-motion behavior, responsive geometry, design documentation, focused tests, and desktop/mobile screenshots.
+- Passed 36 automated tests and the complete browser journey on desktop and mobile with no console errors, no document overflow, and no spatial card/core collisions.
