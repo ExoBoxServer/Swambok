@@ -1,0 +1,7 @@
+# Final Submission Description
+
+Small businesses face thousands of public contracts and grants, yet opportunity discovery is only the first problem. They still need to determine eligibility, understand requirements, identify capability gaps, find the right teammate, and govern a defensible pursuit.
+
+Swambok is an explainable Opportunity Operating System. Its Opportunity Field organizes contracts, grants, and evaluated relationships around a business. Decision Engine 2.0 separates eligibility, fit, confidence, and execution readiness while retaining blockers, risks, unknowns, source evidence, and sensitivity. When a capability is missing, the Capability Bridge identifies collaborators who add that specific coverage. The Team Assembly Engine compares bounded pursuit-team configurations and re-evaluates the combined team without hiding remaining gaps. Pursuit Space then carries the selected opportunity into a requirements matrix, risk register, task plan, amendment record, evidence-backed capture brief, audit history, and explicit human go/no-go decision.
+
+The complete judge journey runs from deterministic local fixtures, requires no credentials, and never depends on a third-party API during the demonstration. Swambok does not submit bids, claim guaranteed eligibility, or predict awards. It continuously organizes evidence and choices; the human remains responsible for the pursuit.

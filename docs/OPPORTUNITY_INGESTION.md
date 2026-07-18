@@ -12,4 +12,4 @@ Every extracted requirement includes source location, source passage, confidence
 
 ## Evidence Status
 
-Fixture ingestion is live-tested locally and deterministic. SAM and Grants request behavior is covered by mocked adapter tests. No live third-party retrieval was performed in this phase.
+Fixture ingestion was executed locally and is deterministic. SAM and Grants request behavior is covered by mocked adapter tests. No live third-party retrieval was performed in this phase.

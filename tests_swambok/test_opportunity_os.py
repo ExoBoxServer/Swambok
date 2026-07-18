@@ -166,8 +166,10 @@ def test_login_throttling_audit_chain_and_presentation_reset(client, sw_db):
     assert first_row["event_hash"] and second_row["previous_hash"] == first_row["event_hash"] and second_row["event_hash"]
 
     csrf = login_as(client, "owner")
+    original_session = client.cookies.get("swambok_session")
     reset = client.post("/api/presentation/reset", headers={"X-CSRF-Token": csrf})
     assert reset.status_code == 200 and reset.json()["next"] == "/?presentation=1"
+    assert client.cookies.get("swambok_session") == original_session
     page = client.get(reset.json()["next"])
     assert page.status_code == 200 and "Presentation mode" in page.text and "Opportunity Field" in page.text
 
@@ -237,3 +239,13 @@ def test_team_api_requires_collaborator_acceptance(logged_client):
     detail = client.get("/opportunities/sam-zero-trust-modernization")
     assert "Request this team configuration" in detail.text
     assert "data-create-proposed-team" not in detail.text
+
+
+def test_public_demo_copy_does_not_imply_live_source_success(logged_client):
+    client, _ = logged_client
+    field = client.get("/?presentation=1")
+    assert field.status_code == 200
+    assert "Interactive decision geometry" in field.text
+    assert "Deterministic fixtures only" in field.text
+    assert "Live decision geometry" not in field.text
+    assert "Live sources" not in field.text

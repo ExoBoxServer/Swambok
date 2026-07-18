@@ -10,7 +10,7 @@ Human direction controls the independent Swambok identity, strict production bou
 
 The working process treats generated output as untrusted until tests and browser validation pass. Production runtime state and credentials were excluded even though reusable application source was copied. Model/API success will be recorded only when actually observed; deterministic fallback output will be identified as such in validation records.
 
-No `/feedback` session identifier has been supplied, so none is recorded.
+No `/feedback` session identifier has been supplied. Submission assets retain the explicit placeholder `[ADD ACTUAL PRIMARY /feedback SESSION ID BEFORE SUBMISSION]`; no identifier is fabricated.
 
 ## Work Completed With Codex
 
@@ -22,6 +22,8 @@ No `/feedback` session identifier has been supplied, so none is recorded.
 - Built and health-checked the non-root Docker image without publishing it.
 - Preserved the Opportunity Field at an annotated tag and created the isolated hyper-engineering branch.
 - Implemented and tested the capability ontology, requirement intelligence, Decision Engine 2.0, team optimization, Pursuit Space governance, source diagnostics, amendments, comparison, notifications, command search, analytics, visibility, trust lifecycle, and presentation reset.
+- Executed the feature-freeze finalization pass: clean-room setup, full automated regression, Docker checks, desktop/mobile/keyboard browser rehearsal, claim calibration, licensing records, and judge-facing submission assets.
+- Used browser observations to identify and repair a presentation reset that cleared the active session along with story state, then added a regression test and re-ran the complete demo path.
 
 ## Human Control and Corrections
 

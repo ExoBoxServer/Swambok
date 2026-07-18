@@ -52,3 +52,13 @@
 - Added 13 focused Opportunity Operating System tests while preserving the earlier 36 tests; the final suite contains 49 passing tests.
 - Rebuilt and restart-tested the non-root Docker runtime at schema 4/application 0.2.0, then completed desktop/mobile browser rehearsal.
 - Corrected a browser-discovered governance defect by requiring accepted opportunity-specific connections before any external profile can join a team.
+
+## 2026-07-17 - Submission Finalization
+
+- Froze Opportunity Operating System commit `d7ddb7a` with tag `swambok-opportunity-os-validated-2026-07-17` and created `build-week-submission-final` from that exact commit.
+- Performed a clean-room Windows setup from a local clone using only the documented `setup.ps1 -ResetDemo` path; migrations 1 through 4, deterministic seed data, launch, authentication, and health all succeeded.
+- Compressed the judge path around the Opportunity Field, source-backed decision anatomy, Capability Bridge, Team Assembly, Pursuit Space, and explicit human go/no-go control without adding product scope.
+- Repaired presentation reset so it clears deterministic story state while preserving the authenticated demo identity and session.
+- Replaced public copy that could imply live-source or independent credential verification with accurate external-source, deterministic-fixture, and evidence-backed language.
+- Added the final judge README, submission copy, narration, shot and screenshot lists, publication/hosting/Devpost checklists, license posture, and third-party notices.
+- Kept the actual `/feedback` session ID as an explicit human-supplied placeholder; no identifier was fabricated.

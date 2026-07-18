@@ -49,3 +49,12 @@ Inherited scanner code is preserved in baseline commit `fc31ac5` and documented 
 - Added onboarding candidate extraction/confirmation, audited profile visibility, complete connection lifecycle, watches, in-app notifications, transparent preferences, controlled command search, operational analytics, feature flags, and presentation reset.
 - Added login throttling, bounded mutation rate limiting, safe URL checks, raw-payload provenance, and hash-linked audit events.
 - Added architecture, domain, engine, ontology, ingestion, team, pursuit, AI-governance, feature-evidence, and limitations documentation.
+
+## Submission Finalization
+
+- Froze the Opportunity Operating System state and isolated finalization on `build-week-submission-final`.
+- Added a judge-first README, final submission description, concise technical summary, testing instructions, sub-three-minute narration, video shot list, screenshot list, and publication/hosting/Devpost checklists.
+- Added explicit license posture and pinned direct-dependency notices; retained a human rights-holder review checkpoint.
+- Corrected public labeling so deterministic fixtures, mocked adapter tests, external-source mode, and optional model integration cannot be mistaken for validated live execution.
+- Fixed deterministic presentation reset to preserve the authenticated demo session while removing decisions, connections, teams, pursuits, and other story state.
+- Added regression coverage for public claim wording and session-preserving presentation reset.

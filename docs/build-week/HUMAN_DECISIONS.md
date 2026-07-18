@@ -16,3 +16,8 @@
 - Opportunity Operating System depth means requirement provenance, separate decision dimensions, bounded team optimization, and governed execution rather than disconnected feature volume.
 - Self-declared fixture claims use `demo-confirmed`, never language that implies external verification.
 - Preference learning remains transparent and non-scoring until enough evidence and human approval justify influence.
+- Feature development stops at Opportunity Operating System commit `d7ddb7a`; `build-week-submission-final` is restricted to defects, claim accuracy, validation, licensing records, and submission assets.
+- The judge narrative uses one deterministic three-minute pursuit story instead of expanding feature breadth.
+- Public claims must separate fixture-backed behavior, mocked adapter coverage, optional model integration, and live external validation.
+- Absence of an inherited license file is not interpreted as an open-source grant. Final rights-holder and publication review remains a human checkpoint.
+- No public deployment, repository publication, contest submission, or paid/live API execution is part of this finalization pass.

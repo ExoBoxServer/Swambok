@@ -25,3 +25,7 @@ Automatic proposal/application writing or submission, payments, escrow, negotiat
 ## Hyper-Engineering Branch
 
 The validated Opportunity Field state at `a9ca68f` is preserved by annotated tag `swambok-opportunity-field-validated-2026-07-17`. Opportunity Operating System work is isolated on `build-week-hyper-engineered-platform`. It deepens ontology, source provenance, requirement intelligence, evaluation, team assembly, pursuit governance, trust, monitoring, search, analytics, and presentation without rewriting the modular monolith or altering `main`.
+
+## Submission Finalization Branch
+
+Opportunity Operating System commit `d7ddb7a` is preserved by annotated tag `swambok-opportunity-os-validated-2026-07-17`. Branch `build-week-submission-final` begins at that exact commit and is intentionally feature-frozen. Its allowed scope is clean-room startup verification, demo compression, browser and container validation, defect repair required by those checks, public-claim calibration, licensing/attribution records, and final judge/submission documentation.

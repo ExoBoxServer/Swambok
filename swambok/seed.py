@@ -38,7 +38,7 @@ def _read(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def reset_demo(db: Database) -> None:
+def reset_demo(db: Database, *, preserve_identity: bool = False) -> None:
     tables = [
         "capture_briefs", "notifications", "watches", "pursuit_questions", "pursuit_contacts",
         "pursuit_checkpoints", "pursuit_risks", "pursuit_requirements", "audit_events", "pursuit_notes",
@@ -46,25 +46,30 @@ def reset_demo(db: Database) -> None:
         "connection_requests", "saved_searches", "decisions", "evaluations", "profile_fact_candidates",
         "profile_capabilities", "profile_field_visibility", "reported_profiles", "opportunity_requirements", "source_documents", "opportunity_raw_payloads", "opportunity_amendments",
         "source_runs", "opportunities", "preference_profiles", "feature_flags", "login_attempts",
-        "profiles", "sessions", "memberships", "users", "organizations", "capability_aliases", "capability_concepts",
+        "profiles", "capability_aliases", "capability_concepts",
     ]
+    if not preserve_identity:
+        tables.extend(["sessions", "memberships", "users", "organizations"])
     with db.connect() as conn:
         for table in tables:
             conn.execute(f"DELETE FROM {table}")
 
 
-def seed_demo(db: Database, settings: Settings, *, reset: bool = False) -> dict[str, int]:
+def seed_demo(db: Database, settings: Settings, *, reset: bool = False, preserve_identity: bool = False) -> dict[str, int]:
     db.migrate()
     if reset:
-        reset_demo(db)
+        reset_demo(db, preserve_identity=preserve_identity)
     repo = Repository(db, settings)
     repo.ontology.seed(db)
     now = utc_now()
     with db.connect() as conn:
         for organization_id, name, slug in ORGANIZATIONS:
-            conn.execute("INSERT OR IGNORE INTO organizations(id,name,slug,created_at) VALUES(?,?,?,?)", (organization_id, name, slug, now))
+            conn.execute("""INSERT INTO organizations(id,name,slug,created_at) VALUES(?,?,?,?)
+                            ON CONFLICT(id) DO UPDATE SET name=excluded.name,slug=excluded.slug""", (organization_id, name, slug, now))
         for email, (user_id, display_name, password, role, organization_id, membership_role) in DEMO_ACCOUNTS.items():
-            conn.execute("INSERT OR IGNORE INTO users(id,email,display_name,password_hash,role,active,created_at) VALUES(?,?,?,?,?,1,?)", (user_id, email, display_name, hash_password(password), role, now))
+            conn.execute("""INSERT INTO users(id,email,display_name,password_hash,role,active,created_at) VALUES(?,?,?,?,?,1,?)
+                            ON CONFLICT(id) DO UPDATE SET email=excluded.email,display_name=excluded.display_name,
+                            password_hash=excluded.password_hash,role=excluded.role,active=1""", (user_id, email, display_name, hash_password(password), role, now))
             if organization_id:
                 conn.execute("INSERT OR IGNORE INTO memberships(user_id,organization_id,role) VALUES(?,?,?)", (user_id, organization_id, membership_role))
 

@@ -153,3 +153,38 @@ New screenshots:
 - `screenshots/opportunity-os-pursuit-mobile.png`
 
 No live SAM.gov, Simpler.Grants.gov, or paid model call was made. No public deployment, external submission, or production modification occurred.
+
+## Submission Finalization Validation
+
+Preservation controls:
+
+- Frozen source: commit `d7ddb7a`, tagged `swambok-opportunity-os-validated-2026-07-17`.
+- Finalization branch: `build-week-submission-final`, created from that exact commit.
+- Production reference remained read-only; no command wrote to, migrated, restarted, rebuilt, or deployed anything under `P:\docker\ctg_scanner`.
+
+Clean-room startup used a local clone under ignored `output/` and only the documented Windows path:
+
+```powershell
+.\scripts\setup.ps1 -ResetDemo
+.\scripts\run-demo.ps1 -Port 8094
+```
+
+Migrations 1 through 4 applied to a fresh development database. Seed output was 4 users, 4 organizations, 5 profiles, and 8 opportunities. Health returned `{"status":"ok","database":"ok","schema":4,"mode":"demo","version":"0.2.0"}`. Owner authentication and `/?presentation=1` rendered eight deterministic signals and no active pursuits.
+
+After the submission package was committed, a second clean clone of the committed branch repeated `setup.ps1 -ResetDemo`, launched on port 8095, returned HTTP 200 from `/presentation`, and returned the same healthy schema 4 response. The clean clone had no tracked-file changes.
+
+Real-browser rehearsal against the loopback Docker application completed PASS, keyboard ArrowRight/ArrowLeft traversal, source-backed TEAM recommendation, collaborator request and recipient acceptance, pursuit-team formation, combined fit 100/confidence 95/readiness 82, requirements and amendment review, audit history, and explicit human `GO` with `aria-pressed=true`. Presentation reset then returned the same authenticated session to eight signals and zero pursuit workspaces.
+
+At 1440x1000 and 390x844, the Opportunity Field and Pursuit Space had no document horizontal overflow. Browser console warnings/errors: none. The browser reported `prefers-reduced-motion: reduce` as false while the stylesheet media rule was present; reduced-motion behavior is contract-tested, but no media emulation is claimed.
+
+Final automated command:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests_swambok
+```
+
+Result: **50 passed in 112.41 seconds** with exit code 0. Pytest emitted the known post-success Windows `pytest-current` temporary-directory cleanup warning. Python compilation and `git diff --check` passed.
+
+The current Docker image was rebuilt from the finalization tree. The container reached `healthy`, ran as `uid=100(swambok) gid=101(swambok)`, and remained loopback-only at `127.0.0.1:8092`. Health before and after `docker compose restart swambok` returned `{"status":"ok","database":"ok","schema":4,"mode":"demo","version":"0.2.0"}`.
+
+No live SAM.gov, Simpler.Grants.gov, or paid model call was made. Adapter behavior remains mocked in tests and the optional GPT-5.6 Sol boundary remains unexecuted. No public deployment, repository publication, external submission, or production modification occurred.

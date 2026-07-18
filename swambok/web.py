@@ -670,12 +670,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         verify_csrf(request, context)
         if not settings.demo_mode:
             raise HTTPException(404, "Presentation reset is available only in deterministic demo mode")
-        seed_demo(db, settings, reset=True)
-        user = repo.user_by_email("owner@swambok.demo")
-        token, _ = repo.create_session(user["id"])
-        response = JSONResponse({"ok": True, "next": "/?presentation=1"})
-        response.set_cookie("swambok_session", token, httponly=True, samesite="lax", secure=settings.cookie_secure, max_age=settings.session_hours * 3600)
-        return response
+        seed_demo(db, settings, reset=True, preserve_identity=True)
+        return JSONResponse({"ok": True, "next": "/?presentation=1"})
 
     @app.post("/api/admin/users/{user_id}/active")
     def api_user_active(request: Request, user_id: str, payload: StatusPayload):

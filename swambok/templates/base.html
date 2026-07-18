@@ -29,7 +29,7 @@
         {% if user.user_role == 'admin' %}<a href="/admin" {% if request.url.path == '/admin' %}aria-current="page"{% endif %}>Admin</a>{% endif %}
       </nav>
       <div class="sidebar-footer">
-        <div class="mode"><span class="status-dot"></span>{{ 'Deterministic demo' if demo_mode else 'Live sources' }}</div>
+        <div class="mode"><span class="status-dot"></span>{{ 'Deterministic demo' if demo_mode else 'External-source mode' }}</div>
         <div class="account"><strong>{{ user.display_name }}</strong><span>{{ user.organization_name or 'Independent professional' }}</span></div>
         <form action="/logout" method="post"><button class="text-button" type="submit">Sign out</button></form>
       </div>

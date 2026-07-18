@@ -19,7 +19,7 @@
       {% if item.evaluation %}<aside class="decision-brief">
         <div class="score-pair"><div><strong>{{ item.evaluation.fit_score }}</strong><span>Fit</span></div><div><strong>{{ item.evaluation.confidence_score }}</strong><span>Confidence</span></div></div>
         <span class="recommendation large {{ item.evaluation.recommendation.value|lower }}">{{ item.evaluation.recommendation.value }}</span>
-        <div class="signal positive-signal"><small>Top signal</small><p>{{ item.evaluation.positive_factors[0] if item.evaluation.positive_factors else 'No verified positive signal yet.' }}</p></div>
+        <div class="signal positive-signal"><small>Top signal</small><p>{{ item.evaluation.positive_factors[0] if item.evaluation.positive_factors else 'No evidence-backed positive signal yet.' }}</p></div>
         <div class="signal risk-signal"><small>Top risk or blocker</small><p>{{ item.evaluation.hard_blockers[0] if item.evaluation.hard_blockers else (item.evaluation.risks[0] if item.evaluation.risks else 'No blocking risk identified.') }}</p></div>
       </aside>{% endif %}
     </div>
