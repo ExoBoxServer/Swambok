@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ opportunity.title }} | Swambok{% endblock %}
+{% block body_class %}experience-system decision-structure-page{% endblock %}
+{% block page_archetype %}Decision Structure{% endblock %}
 {% block page_title %}{{ opportunity.title }}{% endblock %}
 {% block top_actions %}<a class="button secondary" href="{{ opportunity.source_url or '/opportunities' }}" {% if opportunity.source_url %}target="_blank" rel="noopener"{% endif %}>Confirm official source</a>{% endblock %}
 {% block content %}

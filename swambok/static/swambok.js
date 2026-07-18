@@ -1,4 +1,17 @@
 (() => {
+  const fieldEntry = document.querySelector("[data-field-entry]");
+  const entryCredentials = document.querySelector("[data-entry-credentials]");
+  if (fieldEntry && entryCredentials) {
+    const updateEntrySignal = () => {
+      const complete = [...entryCredentials.querySelectorAll("input")].filter((input) => input.value.trim()).length;
+      const state = complete === 2 ? "active" : complete === 1 ? "forming" : "dormant";
+      fieldEntry.dataset.signalState = state;
+      const label = fieldEntry.querySelector("[data-entry-state]");
+      if (label) label.textContent = state === "active" ? "Ready to authenticate" : state === "forming" ? "Signal forming" : "Dormant";
+    };
+    entryCredentials.addEventListener("input", updateEntrySignal);
+    updateEntrySignal();
+  }
   "use strict";
 
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";

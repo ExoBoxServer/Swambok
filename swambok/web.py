@@ -434,6 +434,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         context = require_user(request)
         return page(request, "analytics.html", {"analytics": operations.analytics(context), "preferences": operations.preference_profile(context)})
 
+    @app.get("/settings", response_class=HTMLResponse)
+    def settings_page(request: Request):
+        context = require_user(request)
+        profile = repo.organization_profile(context["organization_id"])
+        return page(request, "settings.html", {
+            "profile": profile,
+            "profile_visibility": repo.profile_visibility(context),
+            "preferences": operations.preference_profile(context),
+        })
+
     @app.get("/command", response_class=HTMLResponse)
     def command_search(request: Request, q: str = ""):
         context = require_user(request)

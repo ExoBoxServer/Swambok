@@ -1,28 +1,34 @@
 {% extends "base.html" %}
-{% block title %}Discover | Swambok{% endblock %}
-{% block page_title %}Discover opportunities{% endblock %}
-{% block top_actions %}<a class="button secondary" href="/deck">Switch to deck</a>{% endblock %}
+{% from "experience.html" import coordinate, state_glyph, signal_meter, empty_state %}
+{% block title %}Market Scan | Swambok{% endblock %}
+{% block body_class %}experience-system market-scan-page{% endblock %}
+{% block page_archetype %}Market Scan{% endblock %}
+{% block page_title %}{{ lane_catalog[filters.family].label }} market scan{% endblock %}
+{% block top_actions %}<a class="button secondary" href="/deck">Open decision deck</a>{% endblock %}
 {% block content %}
-<form class="filter-bar" method="get">
-  <label><span>Search</span><input type="search" name="keyword" value="{{ filters.keyword }}" placeholder="Title, agency, capability"></label>
-  <input type="hidden" name="family" value="{{ filters.family }}">
-  <label><span>Notice subtype</span><select name="kind"><option value="">All in lane</option><option value="contract" {% if filters.kind == 'contract' %}selected{% endif %}>Procurement notices</option><option value="grant" {% if filters.kind == 'grant' %}selected{% endif %}>Funding opportunities</option><option value="future" {% if filters.kind == 'future' %}selected{% endif %}>Programs</option><option value="teaming" {% if filters.kind == 'teaming' %}selected{% endif %}>Collaboration requests</option></select></label>
-  <label><span>Recommendation</span><select name="recommendation"><option value="">All recommendations</option>{% for value in ['PURSUE','TEAM','REVIEW','PASS'] %}<option value="{{ value }}" {% if filters.recommendation == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
-  <label><span>Decision</span><select name="decision"><option value="">Any state</option>{% for value in ['PASS','SAVE','REVIEW','PURSUE','TEAM_UP'] %}<option value="{{ value }}" {% if filters.decision == value %}selected{% endif %}>{{ value.replace('_',' ') }}</option>{% endfor %}</select></label>
-  <button class="button primary" type="submit">Apply filters</button>
-</form>
-<div class="result-line"><strong>{{ items|length }}</strong> results <span>{{ lane_catalog[filters.family].label }} lens / normalized taxonomy and lane-specific decision rules.</span></div>
-<section class="opportunity-grid">
-  {% for item in items %}
-  <article class="opportunity-card">
-    <div class="card-top"><span class="type-badge {{ item.opportunity.family.value|lower }}">{{ item.opportunity.subtype|replace('_',' ') }}</span>{% if item.decision %}<span class="decision-chip">{{ item.decision.action.replace('_',' ') }}</span>{% endif %}</div>
-    <h2><a href="/opportunities/{{ item.opportunity.id }}">{{ item.opportunity.title }}</a></h2>
-    <p class="agency">{{ item.opportunity.agency }}</p>
-    <div class="facts"><span>Closes <strong>{{ item.opportunity.close_date or 'unknown' }}</strong></span><span>{{ item.opportunity.set_aside or (item.opportunity.eligibility|join(', ')) or 'Eligibility not stated' }}</span></div>
-    {% if item.evaluation %}<div class="fit-summary"><div><span class="score-large">{{ item.evaluation.fit_score }}</span><small>fit</small></div><div><span class="score-large muted">{{ item.evaluation.confidence_score }}</span><small>confidence</small></div><span class="recommendation {{ item.evaluation.recommendation.value|lower }}">{{ item.evaluation.recommendation.value }}</span></div>
-    <p class="reason">{{ item.evaluation.positive_factors[0] if item.evaluation.positive_factors else (item.evaluation.unknowns[0] if item.evaluation.unknowns else 'Open the evidence review for details.') }}</p>{% endif %}
-    <a class="card-link" href="/opportunities/{{ item.opportunity.id }}">Inspect evidence and gaps <span aria-hidden="true">&rarr;</span></a>
-  </article>
-  {% else %}<div class="empty-state wide"><strong>No opportunities match.</strong><span>Clear one or more filters to restore the full catalog.</span></div>{% endfor %}
+<section class="archetype-frame market-scan" data-experience-archetype="market-scan">
+  <header class="archetype-header">
+    <div>{{ coordinate('Active analytical lens', lane_catalog[filters.family].short) }}<h2>Read the market as a field of relationships.</h2><p><span class="sr-only">Discover opportunities. </span>Results are ordered records, not isolated cards. Each signal carries its relationship to the active organization, evidence confidence, decision state, urgency, and next control.</p></div>
+    <div class="control-rail" aria-label="Current scan state"><span><small>Signals visible</small><strong>{{ items|length }}</strong></span><span><small>Source mode</small><strong>{{ 'Deterministic' if demo_mode else 'External' }}</strong></span><span><small>Lane</small><strong>{{ lane_catalog[filters.family].label }}</strong></span></div>
+  </header>
+  <form class="scan-console" method="get" aria-label="Market scan controls">
+    <label class="scan-query"><span>Signal query</span><input type="search" name="keyword" value="{{ filters.keyword }}" placeholder="Title, agency, capability"></label>
+    <input type="hidden" name="family" value="{{ filters.family }}">
+    <label><span>Notice family</span><select name="kind"><option value="">All in lane</option><option value="contract" {% if filters.kind == 'contract' %}selected{% endif %}>Procurement notices</option><option value="grant" {% if filters.kind == 'grant' %}selected{% endif %}>Funding opportunities</option><option value="future" {% if filters.kind == 'future' %}selected{% endif %}>Programs</option><option value="teaming" {% if filters.kind == 'teaming' %}selected{% endif %}>Collaboration requests</option></select></label>
+    <label><span>Evaluation state</span><select name="recommendation"><option value="">All recommendations</option>{% for value in ['PURSUE','TEAM','REVIEW','PASS'] %}<option value="{{ value }}" {% if filters.recommendation == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+    <label><span>Human state</span><select name="decision"><option value="">Any state</option>{% for value in ['PASS','SAVE','REVIEW','PURSUE','TEAM_UP'] %}<option value="{{ value }}" {% if filters.decision == value %}selected{% endif %}>{{ value.replace('_',' ') }}</option>{% endfor %}</select></label>
+    <button class="button accent" type="submit">Recalculate scan</button>
+  </form>
+  <div class="scan-key" aria-label="Market signal columns"><span>Opportunity signal</span><span>Relationship</span><span>Pressure</span><span>Decision control</span></div>
+  <div class="market-signal-list">
+    {% for item in items %}
+    <article class="market-signal-row family-{{ item.opportunity.family.value|lower }}{% if item.evaluation and item.evaluation.hard_blockers %} has-fracture{% endif %}" data-opportunity-family="{{ item.opportunity.family.value|lower }}">
+      <div class="signal-identity"><div>{{ coordinate(item.opportunity.subtype|replace('_',' '), item.opportunity.agency, item.opportunity.family.value|lower) }}{% if item.decision %}{{ state_glyph(item.decision.action, item.decision.action) }}{% endif %}</div><h2><a href="/opportunities/{{ item.opportunity.id }}">{{ item.opportunity.title }}</a></h2><small>{{ item.opportunity.solicitation_number or item.opportunity.source }} / {{ item.opportunity.freshness }}</small></div>
+      <div class="signal-relationship">{% if item.evaluation %}{{ signal_meter(item.evaluation.fit_score, 'Fit') }}{{ signal_meter(item.evaluation.confidence_score, 'Confidence', 'evidence') }}<span class="recommendation {{ item.evaluation.recommendation.value|lower }}">{{ item.evaluation.recommendation.value }}</span>{% else %}{{ state_glyph('unknown', 'Evaluation pending') }}{% endif %}</div>
+      <div class="signal-pressure"><span>Closes</span><strong>{{ item.opportunity.close_date or 'Unknown' }}</strong><small>{% if item.evaluation and item.evaluation.hard_blockers %}{{ item.evaluation.hard_blockers[0] }}{% elif item.evaluation and item.evaluation.unknowns %}Unknown: {{ item.evaluation.unknowns[0] }}{% else %}No current blocker signal{% endif %}</small></div>
+      <a class="signal-control" href="/opportunities/{{ item.opportunity.id }}"><span>Inspect structure</span><strong>Evidence and gaps</strong><i aria-hidden="true"></i></a>
+    </article>
+    {% else %}{{ empty_state('No opportunities match', 'No signals match this scan. The field is intact, but the current criteria exclude every available record. Clear one or more controls to restore the lane.', '/opportunities?family=' ~ filters.family, 'Clear scan criteria', 'no-signal') }}{% endfor %}
+  </div>
 </section>
 {% endblock %}

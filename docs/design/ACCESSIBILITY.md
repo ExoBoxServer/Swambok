@@ -1,5 +1,19 @@
 # Accessibility
 
+## Complete Experience Requirements
+
+- Semantic HTML and source order remain authoritative.
+- Credential fields preserve labels and autocomplete metadata.
+- All decisions, lane changes, connection actions, and calibration changes use native buttons, links, inputs, or selects.
+- Every geometric state has a text label.
+- Visible focus uses the high-contrast amber focus token.
+- Keyboard actions retain the established arrow and `1` through `5` controls, with complete button alternatives.
+- Opportunity Field retains a conventional list fallback.
+- Mobile converts complex structures to vertical signal rails and maintains a 320px minimum viewport without intended horizontal page overflow.
+- Reduced motion is honored in CSS.
+- Color never carries state alone.
+- Private state and fixture-backed state are named explicitly.
+
 - All interactive nodes are native buttons or links.
 - Field nodes expose recommendation, fit, confidence, type, and deadline in their accessible names.
 - Field relationships have a textual decision transcript alongside the SVG.

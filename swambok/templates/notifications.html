@@ -1,6 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Signals | Swambok{% endblock %}
-{% block page_title %}Monitoring signals{% endblock %}
+{% from "experience.html" import coordinate, state_glyph, empty_state %}
+{% block title %}Field Events | Swambok{% endblock %}
+{% block body_class %}experience-system field-events-page{% endblock %}
+{% block page_archetype %}Network Operations{% endblock %}
+{% block page_title %}Field events{% endblock %}
 {% block content %}
-<section class="section-block"><div class="section-heading"><div><p class="eyebrow">Internal watch system</p><h2>Evidence-backed changes requiring attention</h2></div><span>{{ notifications|selectattr('read_at','none')|list|length }} unread</span></div><div class="notification-list">{% for item in notifications %}<article class="{% if not item.read_at %}is-unread{% endif %}"><span>{{ item.event_type|replace('_',' ') }}</span><strong>{{ item.title }}</strong><p>{{ item.body }}</p><small>{{ item.created_at }}{% if item.fixture_backed %} / deterministic fixture{% endif %}</small>{% if not item.read_at %}<button type="button" class="button secondary" data-notification-read="{{ item.id }}">Mark read</button>{% endif %}</article>{% else %}<div class="empty-state">No monitoring signals.</div>{% endfor %}</div></section>
+<section class="archetype-frame field-events" data-experience-archetype="network-operations">
+  <header class="archetype-header"><div>{{ coordinate('Event monitor', 'Environment changes') }}<h2>See what changed the decision field.</h2><p>Events are classified by the part of the operating environment they affect. Unread events mark new pressure or evidence; reading them never changes the underlying opportunity or pursuit.</p></div><div class="control-rail"><span><small>Unread pressure</small><strong>{{ notifications|selectattr('read_at','none')|list|length }}</strong></span><span><small>Total events</small><strong>{{ notifications|length }}</strong></span><span><small>Mode</small><strong>{{ 'Fixture-backed' if demo_mode else 'Source-backed' }}</strong></span></div></header>
+  <nav class="event-domain-rail" aria-label="Field event domains"><span><i class="market"></i>Market</span><span><i class="match"></i>Match</span><span><i class="pursuit"></i>Pursuit</span><span><i class="source"></i>Source</span><span><i class="system"></i>System</span></nav>
+  <div class="field-event-list">
+  {% for item in notifications %}{% set event = item.event_type|lower %}{% set domain = 'match' if 'match' in event or 'connection' in event or 'team' in event else ('pursuit' if 'pursuit' in event or 'task' in event or 'checkpoint' in event or 'requirement' in event else ('source' if 'source' in event or 'amend' in event or 'ingest' in event else ('system' if 'system' in event or 'session' in event else 'market'))) %}
+    <article class="field-event event-{{ domain }}{% if not item.read_at %} is-unread{% endif %}" data-event-domain="{{ domain }}"><div class="event-coordinate"><i aria-hidden="true"></i><span>{{ domain }}</span><small>{{ item.created_at }}</small></div><div class="event-body"><span>{{ item.event_type|replace('_',' ') }}</span><h2>{{ item.title }}</h2><p>{{ item.body }}</p><small>{% if item.fixture_backed %}Deterministic fixture / {% endif %}Decision confidence changes only after an explicit evaluation.</small></div><div class="event-control">{{ state_glyph('unread' if not item.read_at else 'read', 'Requires attention' if not item.read_at else 'Acknowledged') }}{% if not item.read_at %}<button type="button" class="button secondary" data-notification-read="{{ item.id }}">Acknowledge event</button>{% endif %}</div></article>
+  {% else %}{{ empty_state('No field events', 'The event monitor is healthy and no market, match, pursuit, source, or system changes currently require attention.', '/', 'Return to Opportunity Field', 'clear') }}{% endfor %}
+  </div>
+</section>
 {% endblock %}

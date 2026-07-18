@@ -194,3 +194,40 @@ Sixteen final viewport screenshots are stored in `screenshots/integrated-platfor
 No live SAM.gov, Simpler.Grants.gov, SBA, or paid GPT-5.6 request was made in this integration pass. Core evaluation and matching validation used deterministic rules and fixtures.
 
 Licensing review found no existing repository-wide license. Installed dependency metadata was recorded in `THIRD_PARTY_NOTICES.md`; selecting Swambok's own public license remains an explicit human action before publication.
+
+## Complete Experience Validation
+
+Branch preservation:
+
+- Created `build-week-complete-experience` directly from `e1627b6`.
+- Existing validated branches, `main`, and tags were not moved or rewritten.
+- No command targeted `P:\docker\ctg_scanner`.
+
+Focused validation:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests_swambok\test_integrated_platform.py tests_swambok\test_field_experience.py -q
+.\.venv\Scripts\python.exe -m pytest tests_swambok\test_complete_experience.py -q
+```
+
+Results: 16 existing integration/field tests passed and 8 new complete-experience tests passed. The first complete-suite run produced 63 passes and five failures, all established text-marker contracts. Those labels were restored in contextual or screen-reader text. The concluding suite passed **68 tests in 194.89 seconds**. Pytest again emitted only the known post-success Windows `pytest-current` cleanup warning after exit code 0.
+
+The loopback development server at `127.0.0.1:8193` returned:
+
+```json
+{"status":"ok","database":"ok","schema":5,"mode":"demo","version":"0.2.0"}
+```
+
+The in-app browser runtime could not attach because its local Node kernel was denied access while resolving the desktop runtime path (`EPERM`, `C:\Users\eclip\AppData`). Browser screenshots, console inspection, collision inspection, and media emulation are therefore not claimed. Automated HTML route tests, CSP-preserving external script structure, semantic controls, mobile CSS contracts, keyboard logic, reduced-motion rules, and fallback presence passed.
+
+Additional validation:
+
+- Python compilation passed.
+- JavaScript syntax validation passed.
+- `git diff --check` passed with line-ending notices only.
+- Tracked-file private-key, OpenAI-key, AWS-key, and populated SAM-key scan passed.
+- Login returned HTTP 200 with the existing strict CSP and no inline script.
+- A fresh database applied migrations 1 through 5.
+- Two consecutive deterministic resets each produced 4 users, 4 organizations, 5 profiles, and 12 opportunities; final lane counts were 12 organization lanes and 11 profile lane extensions.
+- Image `swambok-complete-experience-validation:local` built successfully.
+- Container `swambok-complete-experience-validation` ran as `uid=100(swambok) gid=101(swambok)`, with `no-new-privileges`, loopback-only `127.0.0.1:8194`, and schema-5 healthy status before and after restart. The first post-restart request at four seconds hit startup; bounded health polling reached `healthy` and the endpoint returned valid JSON.

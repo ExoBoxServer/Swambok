@@ -1,4 +1,7 @@
 {% extends "base.html" %}
+{% from "experience.html" import empty_state %}
 {% block title %}{{ status }} | Swambok{% endblock %}
-{% block page_title %}We could not open that workspace{% endblock %}
-{% block content %}<div class="empty-state wide"><strong>{{ status }}</strong><span>{{ message }}</span><a class="button secondary" href="/">Return to overview</a></div>{% endblock %}
+{% block body_class %}experience-system blocked-state-page{% endblock %}
+{% block page_archetype %}Decision Structure{% endblock %}
+{% block page_title %}Field access interrupted{% endblock %}
+{% block content %}<div class="archetype-frame error-frame" data-experience-archetype="decision-structure">{{ empty_state('The requested coordinate is unavailable', message, '/', 'Return to Opportunity Field', 'unauthorized' if status in [401,403] else ('missing' if status == 404 else 'error')) }}<div class="error-confidence"><strong>What is known</strong><span>HTTP {{ status }} was returned for this request.</span><strong>Decision impact</strong><span>No opportunity, profile, or pursuit data was changed.</span><strong>Next control</strong><span>Return to the field or authenticate again if the session expired.</span></div></div>{% endblock %}

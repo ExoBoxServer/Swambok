@@ -1,0 +1,18 @@
+{% macro coordinate(label, value='', tone='signal') -%}
+<span class="coordinate-label coordinate-{{ tone }}"><i aria-hidden="true"></i>{{ label }}{% if value %}<strong>{{ value }}</strong>{% endif %}</span>
+{%- endmacro %}
+
+{% macro state_glyph(state, label='') -%}
+<span class="state-glyph state-{{ state|lower|replace(' ', '-') }}"><i aria-hidden="true"></i>{{ label or state|replace('_', ' ') }}</span>
+{%- endmacro %}
+
+{% macro empty_state(title, detail, action_href='', action_label='', state='unknown') -%}
+<section class="field-state field-state-{{ state }}" role="status">
+  <div class="field-state-geometry" aria-hidden="true"><i></i><i></i><span></span></div>
+  <div><span class="coordinate-label"><i aria-hidden="true"></i>{{ state|replace('-', ' ') }}</span><h2>{{ title }}</h2><p>{{ detail }}</p>{% if action_href %}<a class="button secondary" href="{{ action_href }}">{{ action_label }}</a>{% endif %}</div>
+</section>
+{%- endmacro %}
+
+{% macro signal_meter(value, label, tone='relationship') -%}
+<span class="signal-strength signal-{{ tone }}"><span>{{ label }}</span><progress max="100" value="{{ value }}" aria-label="{{ label }}: {{ value }} percent">{{ value }}%</progress><strong>{{ value }}</strong></span>
+{%- endmacro %}

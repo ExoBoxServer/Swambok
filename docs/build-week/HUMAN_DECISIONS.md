@@ -21,3 +21,9 @@
 - Sensitive SBA and eligibility facts are private by default and are excluded from public collaborator projections.
 - Workflow state and human authority are separate but equivalent terminal human decisions remain synchronized to avoid contradictory UI state.
 - The validated Opportunity OS state at `d7ddb7a` and tag `swambok-opportunity-os-validated-2026-07-17` remain unchanged; integration work belongs only to `build-week-integrated-platform`.
+- The validated integrated state at `e1627b6` and tag `swambok-integrated-platform-validated-2026-07-17` remain unchanged; complete-experience work belongs only to `build-week-complete-experience`.
+- The Opportunity Field identity is a data language, not a background treatment. Geometry must communicate evidence, uncertainty, capability, relationship, pressure, or authority.
+- Familiar controls are retained for credentials, forms, privacy, tables, and administrator operations. Novel interaction must not reduce task clarity.
+- Public self-registration is not added during feature freeze. Existing authenticated profile initialization is expressed as Signal Construction without inventing an unsupported account workflow.
+- Settings is an orchestration of existing controls, not a new configuration domain.
+- Visual evidence is never claimed when the authorized browser surface cannot attach.

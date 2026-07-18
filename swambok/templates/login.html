@@ -1,33 +1,39 @@
 {% extends "base.html" %}
 {% block title %}Sign in | Swambok{% endblock %}
+{% block body_class %}field-entry-page{% endblock %}
 {% block auth_content %}
-<section class="login-layout">
-  <div class="login-story">
-    <div class="auth-field" aria-hidden="true"><i class="auth-orbit one"></i><i class="auth-orbit two"></i><span class="auth-core">S</span><span class="auth-node contract">Contract</span><span class="auth-node grant">Grant</span><span class="auth-node sba">SBA</span><span class="auth-node collaboration">Partner</span></div>
-    <div class="brand large"><span class="brand-mark">S</span><span><strong>Swambok</strong><small>Find the work. Find the team. Make the pursuit.</small></span></div>
-    <h1>Opportunity decisions, with the evidence attached.</h1>
-    <p>Discover government work, see fit and uncertainty, close capability gaps with the right collaborator, and carry the decision into a human-led pursuit.</p>
-    <div class="journey-strip" aria-label="Swambok workflow">
-      <span>Profile</span><span>Discover</span><span>Match</span><span>Pursue</span>
-    </div>
+<section class="field-entry" data-field-entry data-signal-state="dormant" aria-labelledby="entry-title">
+  <header class="field-entry-identity">
+    <a class="entry-brand" href="/login" aria-label="Swambok sign in"><span class="entry-mark">S</span><span><strong>Swambok</strong><small>Opportunity operating system</small></span></a>
+    <span class="entry-governance"><i aria-hidden="true"></i> Human-governed decision environment</span>
+  </header>
+  <div class="entry-environment" aria-hidden="true">
+    <span class="entry-axis entry-axis-fit">relationship strength</span><span class="entry-axis entry-axis-pressure">deadline pressure</span>
+    <i class="entry-range range-one"></i><i class="entry-range range-two"></i>
+    <span class="entry-lane lane-contract"><i></i>Contracts</span><span class="entry-lane lane-grant"><i></i>Grants</span><span class="entry-lane lane-sba"><i></i>SBA</span><span class="entry-lane lane-collaboration"><i></i>Collaboration</span>
+    <span class="entry-organization"><i></i><strong>Organization signal</strong><small data-entry-state>Dormant</small></span>
   </div>
-  <div class="login-panel">
-    <p class="eyebrow">Secure workspace</p>
-    <h2>Sign in to Swambok</h2>
+  <div class="field-entry-proposition">
+    <p class="coordinate-label"><i aria-hidden="true"></i> Field entry / identity required</p>
+    <h1 id="entry-title">Find the work. Find the team. Make the pursuit.</h1>
+    <p>Swambok connects opportunity evidence, organizational capability, missing coverage, and human authority in one inspectable decision field.</p>
+    <div class="entry-trust-rail" aria-label="Decision environment safeguards"><span>Private by default</span><i></i><span>Evidence attached</span><i></i><span>Human final control</span></div>
+  </div>
+  <section class="entry-control" aria-labelledby="access-title">
+    <div class="control-heading"><span>Access coordinate / 01</span><h2 id="access-title">Initialize your field</h2><p><span class="sr-only">Sign in to Swambok. </span>Authenticate to activate your organization signal. Password managers and keyboard navigation are fully supported.</p></div>
     {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
-    <form action="/login" method="post" class="form-stack">
-      <label>Email<input type="email" name="email" autocomplete="username" required></label>
-      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
-      <button class="button primary full" type="submit">Sign in</button>
+    <form action="/login" method="post" class="entry-credentials" data-entry-credentials>
+      <label><span>Email</span><input type="email" name="email" autocomplete="username" inputmode="email" required><i aria-hidden="true"></i></label>
+      <label><span>Password</span><input type="password" name="password" autocomplete="current-password" required><i aria-hidden="true"></i></label>
+      <button class="button accent" type="submit">Activate field</button>
     </form>
     {% if demo_mode %}
-    <div class="demo-access">
-      <div><strong>Judge-ready demo</strong><span>Uses local fixtures. No API keys required.</span></div>
-      <form action="/demo-login/owner" method="post"><button class="button accent full" type="submit">Enter as business owner</button></form>
-      <form action="/demo-login/developer" method="post"><button class="button secondary full" type="submit">Enter as independent professional</button></form>
-      <form action="/demo-login/admin" method="post"><button class="button secondary full" type="submit">Enter as administrator</button></form>
+    <div class="demo-entry">
+      <div><span>Deterministic field</span><strong>Enter without external services</strong><small>Local fixtures are labeled in diagnostics. No API key is used.</small></div>
+      <div class="demo-entry-actions"><form action="/demo-login/owner" method="post"><button class="button primary" type="submit">Enter as business owner</button></form><form action="/demo-login/developer" method="post"><button class="button secondary" type="submit">Professional signal</button></form><form action="/demo-login/admin" method="post"><button class="button secondary" type="submit">Network control</button></form></div>
     </div>
     {% endif %}
-  </div>
+    <p class="entry-security">Credentials remain local to this environment. Swambok does not expose private pursuit or profile data across organizations.</p>
+  </section>
 </section>
 {% endblock %}

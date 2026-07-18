@@ -67,3 +67,18 @@
 - Expanded deterministic fixtures from 8 to 12 opportunities and added a 20-case integration evaluation catalog.
 - Repaired browser-discovered desktop header overflow and synchronized formal `GO`/`NO_GO` workflow transitions with the human status control.
 - Captured 16 integrated-platform screenshots and completed schema-5 non-root Docker build, health, and restart validation.
+
+## 2026-07-18 - Complete Experience Identity
+
+- Preserved integrated-platform commit `e1627b6` and tag `swambok-integrated-platform-validated-2026-07-17`; created `build-week-complete-experience` directly from that commit.
+- Added centralized Jinja experience primitives and a shared token/component layer without changing matching, evaluation, source, workflow, or tenant semantics.
+- Rebuilt login as Field Entry with semantic credentials, deterministic entry, governed-environment language, and a dormant/forming/ready organization signal.
+- Reinterpreted organization onboarding as Signal Construction, organization profile as a Signal Map, and professional/public collaborator profiles as Capability Signatures.
+- Replaced discovery card grids with Market Scan relationship rows and replaced marketplace cards with contribution-oriented bridge records.
+- Reframed connections as Relationship Channels, notifications as Field Events, analytics as Opportunity Telemetry, settings as System Calibration, and administration as Network Control.
+- Added a `/settings` orchestration route using existing lane, preference, privacy, accessibility, data, and security controls; no new product domain was introduced.
+- Added eight complete-experience tests covering public entry, authenticated route archetypes, accessibility contracts, mobile rules, reduced motion, blocked states, and fallbacks.
+- Preserved established user-facing compatibility labels after the first full suite identified five text-contract regressions.
+- Started a loopback-only development server at `127.0.0.1:8193`; health reported schema 5, deterministic demo mode, and application 0.2.0.
+- Browser attachment was blocked by the desktop sandbox before session creation. No after screenshots or browser-console claims were fabricated.
+- No command targeted `P:\docker\ctg_scanner`; no external deployment, publication, paid model call, or production promotion occurred.
