@@ -1,0 +1,36 @@
+<header class="global-header" data-global-header>
+  <div class="identity-ribbon">
+    <a class="ribbon-brand" href="{{ '/' if user else '/login' }}" aria-label="Swambok Opportunity Operating System home">
+      <span class="ribbon-mark" aria-hidden="true">S</span>
+      <span><strong>Swambok</strong><small>Opportunity operating system</small>{% if user and user.organization_id %}<em class="mobile-organization">{{ user.organization_name }}</em>{% endif %}</span>
+    </a>
+    {% if user %}
+      {% if user.organization_id %}
+      <div class="ribbon-organization">
+        <span>Organization</span>
+        {% if user_organizations|length > 1 %}<select id="organization-switcher" data-organization-select aria-label="Current organization">{% for organization in user_organizations %}<option value="{{ organization.id }}" {% if organization.id == user.organization_id %}selected{% endif %}>{{ organization.name }}</option>{% endfor %}</select>{% else %}<strong>{{ user.organization_name }}</strong>{% endif %}
+      </div>
+      <div class="ribbon-lanes" role="group" aria-label="Opportunity Lane switcher">
+        <span>Opportunity Lane</span>
+        <div>{% for item in active_lanes %}{% set meta=lane_catalog[item.lane] %}<button type="button" data-lane-select="{{ item.lane }}" aria-pressed="{{ 'true' if active_lane == item.lane else 'false' }}" aria-label="Use {{ meta.label }} lane"><i class="lane-signal {{ meta.tone }}" aria-hidden="true"></i><b>{{ meta.short }}</b></button>{% endfor %}</div>
+      </div>
+      {% endif %}
+      <div class="ribbon-system-state"><span class="status-dot" aria-hidden="true"></span><span>{{ 'Deterministic demo' if demo_mode else 'Live source mode' }}</span></div>
+      {% if user.organization_id %}<a class="ribbon-notifications" href="/notifications" aria-label="Notifications, {{ unread_notifications }} unread"><span>Signals</span><strong>{{ unread_notifications }}</strong></a>{% endif %}
+      <details class="account-menu">
+        <summary aria-label="Account menu for {{ user.display_name }}"><span><b class="account-initial" aria-hidden="true">{{ user.display_name[:1] }}</b><em class="account-name">{{ user.display_name }}</em></span><small>{{ user.organization_name or 'Independent professional' }}</small></summary>
+        <div><a href="/my-profile" {% if request.url.path == '/my-profile' %}aria-current="page"{% endif %}>{{ 'Signal Map' if user.organization_id else 'Capability Signature' }}</a>{% if user.organization_id %}<a href="/settings" {% if request.url.path == '/settings' %}aria-current="page"{% endif %}>Settings</a>{% endif %}<form action="/logout" method="post"><button type="submit">Sign out</button></form></div>
+      </details>
+    {% else %}
+      <div class="ribbon-public-state"><span class="status-dot" aria-hidden="true"></span><strong>{{ 'Deterministic demonstration' if demo_mode else 'Secure workspace' }}</strong><span class="entry-governance">Human-governed decision environment</span></div>
+    {% endif %}
+  </div>
+  <div class="operating-ribbon">
+    {% if user %}
+    <nav class="primary-navigation" aria-label="Primary operating areas">{% for item in primary_navigation %}<a href="{{ item.href }}" {% if item.current %}aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}</nav>
+    {% if secondary_navigation %}<details class="more-navigation{% if secondary_navigation|selectattr('current')|list %} has-current{% endif %}"><summary>More</summary><nav aria-label="Secondary operating areas">{% for item in secondary_navigation %}<a href="{{ item.href }}" {% if item.current %}aria-current="page"{% endif %}>{{ item.label }}{% if item.label == 'Signals' and unread_notifications %}<strong>{{ unread_notifications }}</strong>{% endif %}</a>{% endfor %}</nav></details>{% endif %}
+    {% else %}
+    <nav class="public-journey" aria-label="Swambok operating sequence"><span>Discover</span><i></i><span>Decide</span><i></i><span>Team</span><i></i><span>Pursue</span></nav>
+    {% endif %}
+  </div>
+</header>

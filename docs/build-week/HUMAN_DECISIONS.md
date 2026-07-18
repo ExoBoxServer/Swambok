@@ -27,3 +27,6 @@
 - Public self-registration is not added during feature freeze. Existing authenticated profile initialization is expressed as Signal Construction without inventing an unsupported account workflow.
 - Settings is an orchestration of existing controls, not a new configuration domain.
 - Visual evidence is never claimed when the authorized browser surface cannot attach.
+- Swambok has one global navigation architecture. Page archetypes may change content structure, but they may not reposition or replace the two global ribbons.
+- Primary navigation follows the pursuit journey; secondary and role-specific tools live in a controlled More disclosure.
+- Mobile retains the same architecture through horizontal rails and temporary disclosures, not a persistent sidebar.

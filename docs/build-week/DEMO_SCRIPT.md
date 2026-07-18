@@ -6,6 +6,8 @@ Target runtime: 2 minutes 50 seconds. Start at `/presentation`, which resets det
 
 Open `http://127.0.0.1:8092`. Show the dormant organization signal and four lane coordinates, then choose **Enter as business owner**. Say: "Swambok begins as a governed decision environment. Authentication activates an organization signal; it does not open a generic AI dashboard."
 
+Point out that the same identity and operating ribbons persist after authentication. The informational Discover, Decide, Team, Pursue sequence becomes the live Opportunity Field, Discover, Decision Deck, Collaborators, Connections, and Pursuits workflow without changing orientation.
+
 ## 0:25-0:40 - Signal Map
 
 Open **Signal Map** briefly. Show shared organization identity, lane readiness, provenance states, capability clusters, and private disclosure controls. Say: "Every market relationship begins with inspectable profile facts, and missing evidence stays missing."

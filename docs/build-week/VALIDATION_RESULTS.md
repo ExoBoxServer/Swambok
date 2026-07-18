@@ -231,3 +231,48 @@ Additional validation:
 - Two consecutive deterministic resets each produced 4 users, 4 organizations, 5 profiles, and 12 opportunities; final lane counts were 12 organization lanes and 11 profile lane extensions.
 - Image `swambok-complete-experience-validation:local` built successfully.
 - Container `swambok-complete-experience-validation` ran as `uid=100(swambok) gid=101(swambok)`, with `no-new-privileges`, loopback-only `127.0.0.1:8194`, and schema-5 healthy status before and after restart. The first post-restart request at four seconds hit startup; bounded health polling reached `healthy` and the endpoint returned valid JSON.
+
+## Unified Navigation Validation
+
+Preservation and scope:
+
+- Branch `build-week-unified-navigation` was created directly from protected commit `b455abb`.
+- No backend decision, matching, workflow, source, authorization, tenant, or fixture semantics changed.
+- No command targeted `P:\docker\ctg_scanner`.
+
+Automated results:
+
+- **75 tests passed in 205.51 seconds**.
+- The seven added tests cover public/authenticated headers, active route, role-gated destinations, organization and lane state, environment state, notifications, account/sign-out controls, professional authorization, representative routes, mobile contracts, focus contracts, and absence of the permanent sidebar.
+- Python compilation, JavaScript syntax, `git diff --check`, and tracked-file secret scanning passed.
+- Pytest emitted only the known post-success Windows `pytest-current` cleanup warning after exit code 0.
+
+Fresh deterministic setup:
+
+- Migrations 1 through 5 applied to an isolated database.
+- Two consecutive resets each produced 4 users, 4 organizations, 5 profiles, and 12 opportunities.
+- Final counts included 12 organization lanes and 11 profile lane extensions.
+
+Browser validation:
+
+- Desktop viewport: one 64px identity ribbon plus one 46px operating ribbon; `main` began exactly at the 110px header boundary.
+- Mobile viewport: 58px identity ribbon and controlled operating rail; document width equaled client width.
+- Tablet viewport: both ribbons remained visible with no document overflow.
+- Every sampled route had one global header and zero `.sidebar` elements.
+- Active primary and More-menu routes were correct.
+- Mobile direct navigation to Collaborators centered the active route inside the scroll rail.
+- The closed More menu exposed no child content; the open menu remained inside the viewport.
+- Browser console warnings and errors were empty.
+- Browser keyboard focus dispatch did not advance through the in-app controller; semantic native controls, focus CSS, and automated keyboard contracts passed, but successful manual Tab traversal is not claimed.
+
+Docker validation:
+
+- Image: `swambok-unified-navigation-validation:local`.
+- Container: `swambok-unified-navigation-validation`.
+- Runtime user: `uid=100(swambok) gid=101(swambok)`.
+- Security: `no-new-privileges:true`.
+- Binding: `127.0.0.1:8196`.
+- Health before and after restart: schema 5, deterministic demo mode, version 0.2.0.
+- Docker-rendered login had two ribbons, no sidebar, no inline scripts, no overflow, and no console errors.
+
+Screenshots are stored under `screenshots/unified-navigation/` and listed in `docs/design/COMPLETE_EXPERIENCE_CONTACT_SHEET.md`.

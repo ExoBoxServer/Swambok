@@ -10,30 +10,9 @@
 </head>
 <body class="{% block body_class %}experience-system{% endblock %}">
   <a class="skip-link" href="#main">Skip to content</a>
-  {% if user %}
-  <div class="app-shell unified-shell{% if field_mode %} field-shell{% endif %}" data-active-lane="{{ active_lane|lower }}">
-    <aside class="sidebar field-nav" aria-label="Primary navigation">
-      <a class="brand" href="/" aria-label="Swambok Opportunity Operating System home">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <span><strong>Swambok</strong><small>Opportunity operating system</small></span>
-      </a>
-      <nav class="primary-rail">
-        {% if user.organization_id %}<a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Opportunity Field</a>
-        <a href="/opportunities" {% if request.url.path.startswith('/opportunities') %}aria-current="page"{% endif %}>Market Scan</a>
-        <a href="/marketplace" {% if request.url.path.startswith('/marketplace') or request.url.path.startswith('/collaborators') %}aria-current="page"{% endif %}>Capability Bridge</a>
-        <a href="/connections" {% if request.url.path == '/connections' %}aria-current="page"{% endif %}>Relationship Channels</a>
-        <a href="/pursuits" {% if request.url.path.startswith('/pursuits') %}aria-current="page"{% endif %}>Pursuit Control</a>
-        <a href="/my-profile" {% if request.url.path == '/my-profile' %}aria-current="page"{% endif %}>Signal Map</a>{% else %}<a href="/marketplace" {% if request.url.path.startswith('/marketplace') %}aria-current="page"{% endif %}>Capability Bridge</a><a href="/my-profile" {% if request.url.path == '/my-profile' %}aria-current="page"{% endif %}>Capability Signature</a>{% endif %}
-      </nav>
-      {% if user.organization_id %}<nav class="secondary-rail" aria-label="Network operations"><a href="/deck">Decision deck</a><a href="/command">Field search</a><a href="/notifications">Field events</a><a href="/analytics">Opportunity telemetry</a><a href="/settings">System calibration</a>{% if user.user_role == 'admin' %}<a href="/admin">Network control</a>{% endif %}</nav>{% endif %}
-      <div class="sidebar-footer">
-        {% if user.organization_id %}<div class="lane-switcher" role="group" aria-label="Opportunity lane"><span>Field lens</span>{% for item in active_lanes %}{% set meta=lane_catalog[item.lane] %}<button type="button" data-lane-select="{{ item.lane }}" aria-pressed="{{ 'true' if active_lane == item.lane else 'false' }}"><i class="lane-signal {{ meta.tone }}" aria-hidden="true"></i>{{ meta.label }}</button>{% endfor %}</div>{% endif %}
-        <div class="mode"><span class="status-dot"></span>{{ 'Deterministic demo' if demo_mode else 'External-source mode' }}</div>
-        {% if user.organization_id %}<div class="organization-signal"><label for="organization-switcher">Organization</label>{% if user_organizations|length > 1 %}<select id="organization-switcher" data-organization-select aria-label="Active organization">{% for organization in user_organizations %}<option value="{{ organization.id }}" {% if organization.id == user.organization_id %}selected{% endif %}>{{ organization.name }}</option>{% endfor %}</select>{% else %}<strong>{{ user.organization_name }}</strong>{% endif %}<small>Shared profile / {{ active_lanes|length }} active lanes</small></div>{% endif %}
-        <div class="account"><strong>{{ user.display_name }}</strong><span>{{ user.organization_name or 'Independent professional' }}</span></div>
-        <form action="/logout" method="post"><button class="text-button" type="submit">Sign out</button></form>
-      </div>
-    </aside>
+  <div class="app-shell ribbon-shell{% if field_mode %} field-shell{% endif %}" data-active-lane="{{ active_lane|lower }}">
+    {% include "app_header.html" %}
+    {% if user %}
     <main id="main" class="main-content{% if field_mode %} field-main{% endif %}">
       {% if not field_mode %}
       <header class="topbar">
@@ -47,10 +26,10 @@
       {% block content %}{% endblock %}
       <footer class="legal-note">Swambok is not affiliated with SAM.gov, Grants.gov, GSA, or any government agency. Confirm source information against the official notice. Recommendations are decision support, not legal advice or a guarantee of eligibility, award, funding, or success. Swambok does not submit bids or grant applications.</footer>
     </main>
+    {% else %}
+    <main id="main" class="auth-main field-entry-main">{% block auth_content %}{% endblock %}</main>
+    {% endif %}
   </div>
-  {% else %}
-  <main id="main" class="auth-main field-entry-main">{% block auth_content %}{% endblock %}</main>
-  {% endif %}
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

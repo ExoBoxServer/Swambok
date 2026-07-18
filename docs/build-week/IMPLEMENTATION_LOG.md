@@ -82,3 +82,17 @@
 - Started a loopback-only development server at `127.0.0.1:8193`; health reported schema 5, deterministic demo mode, and application 0.2.0.
 - Browser attachment was blocked by the desktop sandbox before session creation. No after screenshots or browser-console claims were fabricated.
 - No command targeted `P:\docker\ctg_scanner`; no external deployment, publication, paid model call, or production promotion occurred.
+
+## 2026-07-18 - Unified Two-Ribbon Navigation
+
+- Preserved complete-experience commit `b455abb` and created `build-week-unified-navigation` directly from it.
+- Replaced the inherited sidebar markup with one shared `app_header.html` include used by every public and authenticated route.
+- Centralized primary and secondary navigation definitions, authorization gates, active-route state, unread events, organization state, and lane state in the common page context.
+- Added persistent identity and operating ribbons with organization, lane, environment, notifications, account, sign-out, primary workflow, More menu, and administrator gating.
+- Aligned Field Entry to the same ribbon geometry while retaining semantic credentials and deterministic entry.
+- Restored the full horizontal content area on every supporting route; no authenticated page renders the old permanent sidebar.
+- Added motion-free mobile active-route alignment after browser inspection found Collaborators partially obscured by More.
+- Repaired a mobile account wrap and a closed-details menu leak found during browser validation.
+- Added seven navigation tests while preserving the prior 68 tests; final suite result is 75 passing tests.
+- Captured nine desktop/mobile navigation screenshots and validated desktop, tablet, mobile, Docker, console, overflow, active state, and role-gated navigation.
+- No matching, evaluation, workflow, authorization, tenant, source, or deterministic data semantics changed.

@@ -1,4 +1,14 @@
 (() => {
+  const primaryNavigation = document.querySelector(".primary-navigation");
+  const activeNavigationItem = primaryNavigation?.querySelector('[aria-current="page"]');
+  if (primaryNavigation && activeNavigationItem) {
+    const left = activeNavigationItem.offsetLeft;
+    const right = left + activeNavigationItem.offsetWidth;
+    if (left < primaryNavigation.scrollLeft || right > primaryNavigation.scrollLeft + primaryNavigation.clientWidth) {
+      primaryNavigation.scrollLeft = Math.max(0, left - (primaryNavigation.clientWidth - activeNavigationItem.offsetWidth) / 2);
+    }
+  }
+
   const fieldEntry = document.querySelector("[data-field-entry]");
   const entryCredentials = document.querySelector("[data-entry-credentials]");
   if (fieldEntry && entryCredentials) {

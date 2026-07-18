@@ -22,3 +22,13 @@
 - `.field-state`: empty, blocked, unauthorized, stale, or missing state.
 
 All components include text equivalents. Buttons remain buttons, progress uses `progress`, forms retain labels, and no state depends only on color.
+
+## Global Navigation
+
+- `.global-header`: sticky shared application header.
+- `.identity-ribbon`: product, organization, lane, environment, event, and account state.
+- `.operating-ribbon`: persistent workflow navigation.
+- `.primary-navigation`: horizontally resilient primary route rail.
+- `.more-navigation`: authorization-aware secondary route disclosure.
+- `.account-menu`: profile, settings, and sign-out disclosure.
+- `.public-journey`: unauthenticated Discover, Decide, Team, Pursue continuity rail.

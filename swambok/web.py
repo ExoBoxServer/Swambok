@@ -220,6 +220,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         user = session_context(request)
         active_lanes = repo.organization_lanes(user["organization_id"]) if user and user.get("organization_id") else []
         active_lane = user.get("active_lane", "COLLABORATION" if user and not user.get("organization_id") else "PROCUREMENT") if user else ""
+        path = request.url.path
+        has_organization = bool(user and user.get("organization_id"))
+        primary_navigation = []
+        secondary_navigation = []
+        if user:
+            primary_navigation = [
+                {"label": "Opportunity Field", "href": "/", "current": path == "/"},
+                {"label": "Discover", "href": "/opportunities", "current": path.startswith("/opportunities")},
+                {"label": "Decision Deck", "href": "/deck", "current": path == "/deck"},
+                {"label": "Collaborators", "href": "/marketplace", "current": path.startswith(("/marketplace", "/collaborators"))},
+                {"label": "Connections", "href": "/connections", "current": path == "/connections"},
+                {"label": "Pursuits", "href": "/pursuits", "current": path.startswith("/pursuits")},
+            ] if has_organization else [
+                {"label": "Collaborators", "href": "/marketplace", "current": path.startswith(("/marketplace", "/collaborators"))},
+            ]
+            if has_organization:
+                secondary_navigation = [
+                    {"label": "Signals", "href": "/notifications", "current": path == "/notifications"},
+                    {"label": "Operations", "href": "/command", "current": path in {"/command", "/compare"}},
+                    {"label": "Analytics", "href": "/analytics", "current": path == "/analytics"},
+                    {"label": "Settings", "href": "/settings", "current": path == "/settings"},
+                ]
+                if user.get("user_role") == "admin":
+                    secondary_navigation.append({"label": "Administration", "href": "/admin", "current": path == "/admin"})
+        unread_notifications = len(repo.notifications(user, unread_only=True)) if has_organization else 0
         common = {
             "request": request,
             "app_name": APP_NAME,
@@ -232,6 +257,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "active_lanes": active_lanes,
             "active_lane": active_lane,
             "user_organizations": repo.organizations_for_user(user["user_id"]) if user else [],
+            "primary_navigation": primary_navigation,
+            "secondary_navigation": secondary_navigation,
+            "unread_notifications": unread_notifications,
         }
         return templates.TemplateResponse(request, template, {**common, **context}, status_code=status_code)
 
