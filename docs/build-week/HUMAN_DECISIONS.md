@@ -16,3 +16,8 @@
 - Opportunity Operating System depth means requirement provenance, separate decision dimensions, bounded team optimization, and governed execution rather than disconnected feature volume.
 - Self-declared fixture claims use `demo-confirmed`, never language that implies external verification.
 - Preference learning remains transparent and non-scoring until enough evidence and human approval justify influence.
+- Opportunity categories are configurable lanes, not mutually exclusive organization types; one canonical profile feeds all active lanes.
+- Matching must demonstrate incremental gap closure. Superficial similarity and redundant capability are explicit `NO_MATCH` outcomes.
+- Sensitive SBA and eligibility facts are private by default and are excluded from public collaborator projections.
+- Workflow state and human authority are separate but equivalent terminal human decisions remain synchronized to avoid contradictory UI state.
+- The validated Opportunity OS state at `d7ddb7a` and tag `swambok-opportunity-os-validated-2026-07-17` remain unchanged; integration work belongs only to `build-week-integrated-platform`.

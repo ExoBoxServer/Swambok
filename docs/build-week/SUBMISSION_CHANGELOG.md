@@ -49,3 +49,13 @@ Inherited scanner code is preserved in baseline commit `fc31ac5` and documented 
 - Added onboarding candidate extraction/confirmation, audited profile visibility, complete connection lifecycle, watches, in-app notifications, transparent preferences, controlled command search, operational analytics, feature flags, and presentation reset.
 - Added login throttling, bounded mutation rate limiting, safe URL checks, raw-payload provenance, and hash-linked audit events.
 - Added architecture, domain, engine, ontology, ingestion, team, pursuit, AI-governance, feature-evidence, and limitations documentation.
+
+## Integrated Multi-Lane Platform
+
+- Added normalized procurement, grant, SBA-program, and collaboration families with source-preserving subtypes.
+- Added configurable Opportunity Lanes, a membership-scoped organization switcher, and public/private lane profile extensions around one canonical organization profile.
+- Added Matching Engine 3.0 with deterministic incremental contribution, combined evaluation, availability, strategy, trust, conflicts, versioned persistence, and audited user corrections.
+- Added formal connection, pursuit, requirement, and SBA state machines with database constraints and accepted-connection enforcement.
+- Added lane-specific evaluation evidence, decision anatomy, pursuit templates, and a unified Opportunity Field visual system from sign-in through pursuit.
+- Expanded deterministic fixtures to 12 multi-lane opportunities and added a 20-case integration catalog.
+- Added schema-5 fresh/upgrade coverage, 60 passing tests, non-root Docker validation, 16 visual evidence screenshots, and integrated architecture/identity/accessibility documentation.

@@ -1,0 +1,22 @@
+[
+  {"id":"01-procurement-ready","category":"evaluation","label":"Strong procurement fit with no collaborator required","expected":{"recommendation":"PURSUE","eligibility":"eligible"}},
+  {"id":"02-procurement-partner","category":"evaluation","label":"Strong procurement fit requiring one technical partner","expected":{"recommendation":"TEAM","missing":"Zero Trust engineering"}},
+  {"id":"03-set-aside-failure","category":"evaluation","label":"Procurement hard failure due to set-aside","expected":{"recommendation":"PASS","eligibility":"ineligible"}},
+  {"id":"04-mandatory-unclear","category":"evaluation","label":"Procurement review due to unclear mandatory requirement","expected":{"recommendation":"REVIEW","confidence_max":50}},
+  {"id":"05-grant-success","category":"evaluation","label":"Grant success based on applicant type and mission alignment","expected":{"recommendation":"PURSUE","evidence_rule":"GRANT-MISSION-001"}},
+  {"id":"06-grant-ineligible","category":"evaluation","label":"Grant failure due to applicant ineligibility","expected":{"recommendation":"PASS","eligibility":"ineligible"}},
+  {"id":"07-grant-partner","category":"evaluation","label":"Grant requires a nonprofit or local-government partner","expected":{"recommendation":"TEAM","missing":"Nonprofit or local-government co-lead"}},
+  {"id":"08-sba-cert-docs","category":"evaluation","label":"SBA certification candidate with missing documentation","expected":{"recommendation":"REVIEW","unknown_contains":"documentation"}},
+  {"id":"09-sba-finance-unknown","category":"evaluation","label":"SBA financing candidate with unknown financial readiness","expected":{"recommendation":"REVIEW","unknown_contains":"Financial readiness"}},
+  {"id":"10-developer-exact-gap","category":"matching","label":"Developer closes one exact technical gap","expected":{"recommendation":"STRONG_MATCH","adds":"API integration"}},
+  {"id":"11-keyword-false-positive","category":"matching","label":"Superficial keyword overlap does not close a normalized gap","expected":{"recommendation":"NO_MATCH","adds_count":0}},
+  {"id":"12-redundant-business","category":"matching","label":"Redundant business capability has no incremental value","expected":{"recommendation":"NO_MATCH","adds_count":0}},
+  {"id":"13-unavailable-collaborator","category":"matching","label":"Collaborator closes the gap but fails availability","expected":{"recommendation":"REVIEW","timing":true}},
+  {"id":"14-multi-party-team","category":"team","label":"Multi-party team closes all mandatory gaps","expected":{"remaining_count":0,"member_count":2}},
+  {"id":"15-team-blocker-remains","category":"team","label":"Team raises capability fit while an eligibility blocker remains","expected":{"recommendation":"PASS","eligibility":"ineligible"}},
+  {"id":"16-cross-tenant-private","category":"security","label":"Cross-tenant pursuit access is denied","expected":{"status":404}},
+  {"id":"17-private-profile-leakage","category":"security","label":"Public collaborator payload excludes private lane facts","expected":{"private_visible":false}},
+  {"id":"18-expired-opportunity","category":"evaluation","label":"Expired opportunity is rejected","expected":{"recommendation":"PASS","eligibility":"ineligible"}},
+  {"id":"19-amendment-stale","category":"persistence","label":"Amendment marks the prior evaluation stale","expected":{"stale":true}},
+  {"id":"20-low-confidence-review","category":"evaluation","label":"Low-confidence source data requires human review","expected":{"recommendation":"REVIEW","confidence_max":50}}
+]

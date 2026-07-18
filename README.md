@@ -2,7 +2,7 @@
 
 **Find the work. Find the team. Make the pursuit.**
 
-Swambok is a small-business Opportunity Operating System. It normalizes contracts and grants, extracts source-backed requirements, separates eligibility, fit, confidence, and readiness, identifies capability gaps, proposes opportunity-specific teams, and governs a human-led pursuit.
+Swambok is a small-business Opportunity Operating System. One shared organization profile can activate Contracts, Grants, SBA Programs, and Partner Marketplace lanes. Swambok normalizes each opportunity, extracts source-backed requirements, separates eligibility, fit, confidence, and readiness, identifies capability gaps, explains incremental collaborator value, and governs a human-led pursuit.
 
 Swambok does not write or submit bids automatically. Humans retain team membership and go/no-go authority.
 
@@ -41,6 +41,14 @@ Compose binds only to `127.0.0.1:8092`.
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [Integrated portal architecture](docs/PORTAL_ARCHITECTURE.md)
+- [Opportunity taxonomy](docs/OPPORTUNITY_TAXONOMY.md)
+- [Shared profile model](docs/PROFILE_MODEL.md)
+- [Matching Engine 3.0](docs/MATCHING_ENGINE.md)
+- [Workflow state machines](docs/WORKFLOW_STATE_MACHINES.md)
+- [Visual identity and design system](docs/VISUAL_IDENTITY.md)
+- [Accessibility](docs/ACCESSIBILITY.md)
+- [End-to-end journeys](docs/END_TO_END_JOURNEYS.md)
 - [Domain model](docs/DOMAIN_MODEL.md)
 - [Decision Engine 2.0](docs/DECISION_ENGINE.md)
 - [Capability ontology](docs/CAPABILITY_ONTOLOGY.md)
@@ -53,6 +61,7 @@ Compose binds only to `127.0.0.1:8092`.
 - [Security](docs/SECURITY.md)
 - [API integrations](docs/API_INTEGRATIONS.md)
 - [Judge demo accounts](docs/DEMO_ACCOUNTS.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [Build Week provenance](docs/build-week/PRE_EXISTING_BASELINE.md)
 - [Feature evidence matrix](docs/build-week/FEATURE_MATRIX.md)
 - [Known limitations](docs/build-week/KNOWN_LIMITATIONS.md)
@@ -62,3 +71,7 @@ Compose binds only to `127.0.0.1:8092`.
 ## Legal Boundary
 
 Swambok is not affiliated with SAM.gov, Grants.gov, GSA, or any government agency. Source information must be confirmed against the official notice. Recommendations are decision support, not legal advice, and do not guarantee eligibility, award, funding, or success. Users remain responsible for solicitation compliance.
+
+## Licensing Status
+
+Dependency attribution is recorded in `THIRD_PARTY_NOTICES.md`. A repository-wide Swambok license has not yet been selected and must be added by the project owner before public publication.

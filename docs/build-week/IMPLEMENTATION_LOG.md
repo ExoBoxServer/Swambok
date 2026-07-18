@@ -52,3 +52,18 @@
 - Added 13 focused Opportunity Operating System tests while preserving the earlier 36 tests; the final suite contains 49 passing tests.
 - Rebuilt and restart-tested the non-root Docker runtime at schema 4/application 0.2.0, then completed desktop/mobile browser rehearsal.
 - Corrected a browser-discovered governance defect by requiring accepted opportunity-specific connections before any external profile can join a team.
+
+## 2026-07-17 - Integrated Platform Branch
+
+- Confirmed a clean worktree and preserved Opportunity OS commit `d7ddb7a` with its existing annotated tag.
+- Created `build-week-integrated-platform` directly from `d7ddb7a`; `main`, submission-final, and prior validated branches remain unchanged.
+- Began schema-5 integration around normalized opportunity families, configurable organization lanes, shared profile extensions, Matching Engine 3.0 records, and formal workflow transitions.
+- Added deterministic family/subtype classification for procurement, grant, SBA-program, and collaboration opportunities while preserving source notice types.
+- Added session-scoped organization and lane selection, organization lane activation, public/private lane extensions, lane-specific anatomy, and pursuit task templates.
+- Replaced tag-only collaborator ranking with Matching Engine 3.0 incremental contribution, combined evaluation, availability, remote/location, strategy, trust, conflict, evidence, and version outputs.
+- Added persisted match records and audited correction feedback without overwriting verified facts.
+- Formalized connection, pursuit, requirement, and SBA workflow transitions in domain rules and database constraints; external team members require accepted opportunity-specific connections.
+- Unified sign-in, navigation, profiles, discovery, matching, connections, and pursuits around the Opportunity Field visual grammar.
+- Expanded deterministic fixtures from 8 to 12 opportunities and added a 20-case integration evaluation catalog.
+- Repaired browser-discovered desktop header overflow and synchronized formal `GO`/`NO_GO` workflow transitions with the human status control.
+- Captured 16 integrated-platform screenshots and completed schema-5 non-root Docker build, health, and restart validation.

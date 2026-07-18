@@ -11,29 +11,29 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   {% if user %}
-  <div class="app-shell{% if field_mode %} field-shell{% endif %}">
-    {% if field_mode %}<header class="sidebar field-nav" aria-label="Primary navigation">{% else %}<aside class="sidebar" aria-label="Primary navigation">{% endif %}
+  <div class="app-shell unified-shell{% if field_mode %} field-shell{% endif %}" data-active-lane="{{ active_lane|lower }}">
+    <aside class="sidebar field-nav" aria-label="Primary navigation">
       <a class="brand" href="/" aria-label="Swambok home">
         <span class="brand-mark" aria-hidden="true">S</span>
         <span><strong>Swambok</strong><small>Opportunity intelligence</small></span>
       </a>
-      <nav>
-        <a href="/my-profile" {% if request.url.path == '/my-profile' %}aria-current="page"{% endif %}>My profile</a>
-        {% if user.organization_id %}<a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>{{ 'Opportunity Field' if field_mode else 'Overview' }}</a>
-        <a href="/opportunities" {% if request.url.path.startswith('/opportunities') %}aria-current="page"{% endif %}>Search</a>
-        <a href="/deck" {% if request.url.path == '/deck' %}aria-current="page"{% endif %}>Decision deck</a>
-        <a href="/marketplace" {% if request.url.path.startswith('/marketplace') or request.url.path.startswith('/collaborators') %}aria-current="page"{% endif %}>Collaborators</a>
+      <nav class="primary-rail">
+        {% if user.organization_id %}<a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Field</a>
+        <a href="/opportunities" {% if request.url.path.startswith('/opportunities') %}aria-current="page"{% endif %}>Discover</a>
+        <a href="/marketplace" {% if request.url.path.startswith('/marketplace') or request.url.path.startswith('/collaborators') %}aria-current="page"{% endif %}>Matches</a>
         <a href="/connections" {% if request.url.path == '/connections' %}aria-current="page"{% endif %}>Connections</a>
         <a href="/pursuits" {% if request.url.path.startswith('/pursuits') %}aria-current="page"{% endif %}>Pursuits</a>
-        {% if not field_mode %}<a href="/command" {% if request.url.path == '/command' %}aria-current="page"{% endif %}>Command search</a><a href="/compare" {% if request.url.path == '/compare' %}aria-current="page"{% endif %}>Compare</a><a href="/analytics" {% if request.url.path == '/analytics' %}aria-current="page"{% endif %}>Operations</a><a href="/notifications" {% if request.url.path == '/notifications' %}aria-current="page"{% endif %}>Signals</a>{% endif %}{% else %}<a href="/marketplace" {% if request.url.path.startswith('/marketplace') %}aria-current="page"{% endif %}>Collaborators</a>{% endif %}
-        {% if user.user_role == 'admin' %}<a href="/admin" {% if request.url.path == '/admin' %}aria-current="page"{% endif %}>Admin</a>{% endif %}
+        <a href="/my-profile" {% if request.url.path == '/my-profile' %}aria-current="page"{% endif %}>Profile</a>{% else %}<a href="/marketplace" {% if request.url.path.startswith('/marketplace') %}aria-current="page"{% endif %}>Matches</a><a href="/my-profile" {% if request.url.path == '/my-profile' %}aria-current="page"{% endif %}>Profile</a>{% endif %}
       </nav>
+      {% if user.organization_id %}<nav class="secondary-rail" aria-label="Secondary tools"><a href="/deck">Decision deck</a><a href="/command">Search</a><a href="/notifications">Notifications</a><a href="/analytics">Analytics</a>{% if user.user_role == 'admin' %}<a href="/admin">Administration</a>{% endif %}</nav>{% endif %}
       <div class="sidebar-footer">
-        <div class="mode"><span class="status-dot"></span>{{ 'Deterministic demo' if demo_mode else 'Live sources' }}</div>
+        {% if user.organization_id %}<div class="lane-switcher" role="group" aria-label="Opportunity lane"><span>Field lens</span>{% for item in active_lanes %}{% set meta=lane_catalog[item.lane] %}<button type="button" data-lane-select="{{ item.lane }}" aria-pressed="{{ 'true' if active_lane == item.lane else 'false' }}"><i class="lane-signal {{ meta.tone }}" aria-hidden="true"></i>{{ meta.label }}</button>{% endfor %}</div>{% endif %}
+        <div class="mode"><span class="status-dot"></span>{{ 'Deterministic demo' if demo_mode else 'External-source mode' }}</div>
+        {% if user.organization_id %}<div class="organization-signal"><label for="organization-switcher">Organization</label>{% if user_organizations|length > 1 %}<select id="organization-switcher" data-organization-select aria-label="Active organization">{% for organization in user_organizations %}<option value="{{ organization.id }}" {% if organization.id == user.organization_id %}selected{% endif %}>{{ organization.name }}</option>{% endfor %}</select>{% else %}<strong>{{ user.organization_name }}</strong>{% endif %}<small>Shared profile / {{ active_lanes|length }} active lanes</small></div>{% endif %}
         <div class="account"><strong>{{ user.display_name }}</strong><span>{{ user.organization_name or 'Independent professional' }}</span></div>
         <form action="/logout" method="post"><button class="text-button" type="submit">Sign out</button></form>
       </div>
-    {% if field_mode %}</header>{% else %}</aside>{% endif %}
+    </aside>
     <main id="main" class="main-content{% if field_mode %} field-main{% endif %}">
       {% if not field_mode %}
       <header class="topbar">

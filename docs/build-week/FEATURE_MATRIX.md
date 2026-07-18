@@ -9,7 +9,7 @@
 | Capability ontology | Completed | 20 concepts, 36 aliases, no fuzzy matching |
 | SAM.gov adapter | Mocked transport | Request/normalization tests; not live-tested here |
 | Simpler.Grants.gov adapter | Mocked transport | Request/normalization tests; not live-tested here |
-| Deterministic fixture source | Live-tested locally | Eight curated records plus volume tests |
+| Deterministic fixture source | Live-tested locally | Twelve curated multi-lane records plus volume tests |
 | Requirement intelligence/amendments | Completed | Source passages, versions, stale evaluation tests |
 | Decision Engine 2.0 | Completed | Eligibility, fit, confidence, readiness, sensitivity |
 | Preference profile | Partially completed | Inspectable/resettable; intentionally no score influence |
@@ -24,3 +24,10 @@
 | Optional GPT enrichment | Implemented, unvalidated live | Deterministic fallback used; no paid call |
 | Email/SMS/webhooks | Deferred | Documented extension point only |
 | Public deployment | Out of scope | Loopback local deployment only |
+| Opportunity taxonomy and lanes | Completed | Four families, normalized subtypes, shared account/profile, browser-tested lens switch |
+| Lane-specific profile extensions | Completed | Public/private separation, persistence, ownership tests |
+| Matching Engine 3.0 | Completed | Deterministic contribution, availability, strategy, trust, conflicts, versions, feedback |
+| Integration evaluation catalog | Completed | 20 expected scenarios across evaluation, matching, teams, security, and persistence |
+| Formal workflow state machines | Completed | Domain validation plus database triggers and audited transitions |
+| Organization switcher | Completed | Session-scoped and restricted to actual memberships |
+| Unified Opportunity Field identity | Completed | Sign-in through pursuit; 16 desktop/mobile evidence images |

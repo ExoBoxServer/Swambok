@@ -61,10 +61,10 @@ def test_requirements_raw_payloads_amendments_and_stale_evaluation(sw_db, sw_set
 def test_ingestion_duplicate_metrics_and_source_health(sw_db, sw_settings):
     service = IngestionService(sw_db, sw_settings)
     result = service.ingest("fixtures")[0]
-    assert len(result.opportunities) == 8
+    assert len(result.opportunities) == 12
     run = sw_db.one("SELECT * FROM source_runs WHERE id!='run-demo-fixtures' ORDER BY started_at DESC LIMIT 1")
-    assert run["records_received"] == 8
-    assert run["duplicate_count"] == 8
+    assert run["records_received"] == 12
+    assert run["duplicate_count"] == 12
     assert run["records_accepted"] == 0
     health = Repository(sw_db, sw_settings).source_health()
     assert any(item["source"] == "fixture-catalog" and item["last_successful_sync"] for item in health)
@@ -224,7 +224,7 @@ def test_profile_visibility_and_complete_connection_lifecycle(client, sw_db, sw_
     }, headers={"X-CSRF-Token": csrf})
     assert team.status_code == 200
     converted = sw_db.one("SELECT status,converted_team_id FROM connection_requests WHERE id=?", (second_id,))
-    assert converted["status"] == "converted" and converted["converted_team_id"] == team.json()["team_id"]
+    assert converted["status"] == "converted-to-pursuit" and converted["converted_team_id"] == team.json()["team_id"]
 
 
 def test_team_api_requires_collaborator_acceptance(logged_client):

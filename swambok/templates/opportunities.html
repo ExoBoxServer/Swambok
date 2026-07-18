@@ -5,16 +5,17 @@
 {% block content %}
 <form class="filter-bar" method="get">
   <label><span>Search</span><input type="search" name="keyword" value="{{ filters.keyword }}" placeholder="Title, agency, capability"></label>
-  <label><span>Type</span><select name="kind"><option value="">All types</option><option value="contract" {% if filters.kind == 'contract' %}selected{% endif %}>Contracts</option><option value="grant" {% if filters.kind == 'grant' %}selected{% endif %}>Grants</option><option value="teaming" {% if filters.kind == 'teaming' %}selected{% endif %}>Teaming notices</option></select></label>
+  <input type="hidden" name="family" value="{{ filters.family }}">
+  <label><span>Notice subtype</span><select name="kind"><option value="">All in lane</option><option value="contract" {% if filters.kind == 'contract' %}selected{% endif %}>Procurement notices</option><option value="grant" {% if filters.kind == 'grant' %}selected{% endif %}>Funding opportunities</option><option value="future" {% if filters.kind == 'future' %}selected{% endif %}>Programs</option><option value="teaming" {% if filters.kind == 'teaming' %}selected{% endif %}>Collaboration requests</option></select></label>
   <label><span>Recommendation</span><select name="recommendation"><option value="">All recommendations</option>{% for value in ['PURSUE','TEAM','REVIEW','PASS'] %}<option value="{{ value }}" {% if filters.recommendation == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
   <label><span>Decision</span><select name="decision"><option value="">Any state</option>{% for value in ['PASS','SAVE','REVIEW','PURSUE','TEAM_UP'] %}<option value="{{ value }}" {% if filters.decision == value %}selected{% endif %}>{{ value.replace('_',' ') }}</option>{% endfor %}</select></label>
   <button class="button primary" type="submit">Apply filters</button>
 </form>
-<div class="result-line"><strong>{{ items|length }}</strong> results <span>Contracts, grants, and teaming notices use one normalized decision model.</span></div>
+<div class="result-line"><strong>{{ items|length }}</strong> results <span>{{ lane_catalog[filters.family].label }} lens / normalized taxonomy and lane-specific decision rules.</span></div>
 <section class="opportunity-grid">
   {% for item in items %}
   <article class="opportunity-card">
-    <div class="card-top"><span class="type-badge {{ item.opportunity.kind.value }}">{{ item.opportunity.kind.value }}</span>{% if item.decision %}<span class="decision-chip">{{ item.decision.action.replace('_',' ') }}</span>{% endif %}</div>
+    <div class="card-top"><span class="type-badge {{ item.opportunity.family.value|lower }}">{{ item.opportunity.subtype|replace('_',' ') }}</span>{% if item.decision %}<span class="decision-chip">{{ item.decision.action.replace('_',' ') }}</span>{% endif %}</div>
     <h2><a href="/opportunities/{{ item.opportunity.id }}">{{ item.opportunity.title }}</a></h2>
     <p class="agency">{{ item.opportunity.agency }}</p>
     <div class="facts"><span>Closes <strong>{{ item.opportunity.close_date or 'unknown' }}</strong></span><span>{{ item.opportunity.set_aside or (item.opportunity.eligibility|join(', ')) or 'Eligibility not stated' }}</span></div>

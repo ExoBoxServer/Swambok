@@ -16,7 +16,7 @@ from . import APP_NAME, APP_VERSION, TAGLINE
 from .config import Settings, load_settings
 from .db import Database, new_id, utc_now
 from .evaluation import DecisionEngine, merge_profiles
-from .field import FIELD_MODES, build_field_nodes, select_field_items, select_field_signal
+from .field import build_field_nodes, field_modes_for_lane, select_field_items, select_field_signal
 from .matching import CollaboratorMatcher
 from .models import DecisionAction
 from .operations import OpportunityOperations
@@ -24,6 +24,8 @@ from .repository import Repository
 from .security import verify_password
 from .seed import seed_demo
 from .team_assembly import TeamAssemblyEngine
+from .taxonomy import LANES
+from .workflows import PURSUIT_TRANSITIONS
 
 
 class DecisionPayload(BaseModel):
@@ -128,6 +130,27 @@ class VisibilityPayload(BaseModel):
     visibility: str = Field(min_length=1, max_length=40)
 
 
+class LanePayload(BaseModel):
+    lane: str
+    active: bool = True
+
+
+class OrganizationPayload(BaseModel):
+    organization_id: str
+
+
+class LaneExtensionPayload(BaseModel):
+    lane: str
+    public_details: dict[str, Any] = Field(default_factory=dict)
+    private_details: dict[str, Any] = Field(default_factory=dict)
+
+
+class MatchFeedbackPayload(BaseModel):
+    feedback_type: str
+    reason: str = Field(min_length=3, max_length=1000)
+    proposed_fact: dict[str, Any] = Field(default_factory=dict)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
     db = Database(settings.database_path, settings.migrations_dir)
@@ -195,6 +218,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     def page(request: Request, template: str, context: dict[str, Any], status_code: int = 200):
         user = session_context(request)
+        active_lanes = repo.organization_lanes(user["organization_id"]) if user and user.get("organization_id") else []
+        active_lane = user.get("active_lane", "COLLABORATION" if user and not user.get("organization_id") else "PROCUREMENT") if user else ""
         common = {
             "request": request,
             "app_name": APP_NAME,
@@ -203,6 +228,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "user": user,
             "demo_mode": settings.demo_mode,
             "csrf_token": user["csrf_token"] if user else "",
+            "lane_catalog": LANES,
+            "active_lanes": active_lanes,
+            "active_lane": active_lane,
+            "user_organizations": repo.organizations_for_user(user["user_id"]) if user else [],
         }
         return templates.TemplateResponse(request, template, {**common, **context}, status_code=status_code)
 
@@ -268,7 +297,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         context = require_session(request)
         if not context.get("organization_id"):
             return RedirectResponse("/my-profile", status_code=303)
-        items = repo.list_opportunities(context["organization_id"])
+        active_lane = context.get("active_lane") or "PROCUREMENT"
+        all_items = repo.list_opportunities(context["organization_id"])
+        items = [item for item in all_items if item["opportunity"].family.value == active_lane]
         metrics = {"total": len(items), "pursue": 0, "team": 0, "review": 0, "pass": 0}
         for item in items:
             if item["evaluation"]:
@@ -280,7 +311,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         candidates = repo.list_profiles(exclude_organization_id=context["organization_id"])
         pursuits_by_opportunity = {item["opportunity_id"] for item in pursuits}
         changed_ids = {row["opportunity_id"] for row in db.all("SELECT DISTINCT opportunity_id FROM opportunity_amendments")}
-        visible_items = select_field_items(items, mode, changed_ids=changed_ids, pursuit_ids=pursuits_by_opportunity)
+        cross_lane = items + [item for item in all_items if item["opportunity"].family.value != active_lane]
+        visible_items = select_field_items(cross_lane, mode, changed_ids=changed_ids, pursuit_ids=pursuits_by_opportunity)
         field_nodes = build_field_nodes(visible_items)
         for node in field_nodes:
             evaluation = node.get("evaluation")
@@ -289,21 +321,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return page(request, "dashboard.html", {
             "metrics": metrics, "priority": priority, "pursuits": pursuits, "decision_count": len(decisions),
             "profile": primary, "field_nodes": field_nodes, "fallback_items": items, "signal": signal, "field_mode": True,
-            "field_modes": FIELD_MODES, "active_mode": mode if mode in dict(FIELD_MODES) else "best-fit",
+            "field_modes": field_modes_for_lane(active_lane), "active_mode": mode if mode in dict(field_modes_for_lane(active_lane)) else "best-fit",
             "presentation_mode": bool(presentation and settings.demo_mode), "notifications": repo.notifications(context, unread_only=True)[:3],
+            "lane": LANES[active_lane],
         })
 
     @app.get("/opportunities", response_class=HTMLResponse)
-    def opportunities(request: Request, keyword: str = "", kind: str = "", agency: str = "", recommendation: str = "", decision: str = ""):
+    def opportunities(request: Request, keyword: str = "", kind: str = "", family: str = "", agency: str = "", recommendation: str = "", decision: str = ""):
         context = require_user(request)
-        filters = {"keyword": keyword, "kind": kind, "agency": agency, "recommendation": recommendation, "decision": decision}
+        filters = {"keyword": keyword, "kind": kind, "family": family or context.get("active_lane", "PROCUREMENT"), "agency": agency, "recommendation": recommendation, "decision": decision}
         items = repo.list_opportunities(context["organization_id"], **filters)
         return page(request, "opportunities.html", {"items": items, "filters": filters})
 
     @app.get("/deck", response_class=HTMLResponse)
     def deck(request: Request, kind: str = ""):
         context = require_user(request)
-        items = repo.list_opportunities(context["organization_id"], kind=kind)
+        items = repo.list_opportunities(context["organization_id"], kind=kind, family=context.get("active_lane", "PROCUREMENT"))
         undecided = [item for item in items if not item["decision"]]
         return page(request, "deck.html", {"items": undecided or items, "kind": kind})
 
@@ -317,6 +350,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         primary = repo.organization_profile(context["organization_id"])
         candidates = repo.list_profiles(exclude_organization_id=context["organization_id"])
         matches = matcher.match(opportunity, primary, evaluation, candidates) if evaluation else []
+        repo.save_match_records(context["organization_id"], opportunity, primary, matches)
         connections = repo.list_connections(context)
         related = [item for item in connections if item.get("opportunity_id") == opportunity_id]
         proposals = team_assembly.propose(opportunity, primary, evaluation, candidates, objective=objective) if evaluation else []
@@ -339,7 +373,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         candidates = repo.profile_fact_candidates(context)
         completeness_fields = ["description", "location", "capabilities", "technologies", "certifications", "availability"]
         completeness = round(100 * sum(bool(getattr(profile, field, None)) for field in completeness_fields) / len(completeness_fields)) if profile else 0
-        return page(request, "my_profile.html", {"profile": profile, "fact_candidates": candidates, "profile_completeness": completeness, "ontology": repo.ontology.concepts, "profile_visibility": repo.profile_visibility(context)})
+        return page(request, "my_profile.html", {"profile": profile, "fact_candidates": candidates, "profile_completeness": completeness, "ontology": repo.ontology.concepts, "profile_visibility": repo.profile_visibility(context), "lane_extensions": profile.lane_extensions if profile else {}})
 
     @app.get("/collaborators/{profile_id}", response_class=HTMLResponse)
     def collaborator(request: Request, profile_id: str, opportunity_id: str = ""):
@@ -349,13 +383,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(404, "Collaborator profile not found")
         opportunity = repo.opportunity(opportunity_id) if opportunity_id else None
         match = None
+        match_record_id = None
         if opportunity:
             primary = repo.organization_profile(context["organization_id"])
             evaluation = repo.latest_evaluation(context["organization_id"], opportunity_id)
             if evaluation:
                 matches = matcher.match(opportunity, primary, evaluation, [profile])
                 match = matches[0] if matches else None
-        return page(request, "collaborator.html", {"profile": profile, "opportunity": opportunity, "match": match})
+                if match:
+                    repo.save_match_records(context["organization_id"], opportunity, primary, [match])
+                    match_record_id = repo.match_record_id(context["organization_id"], opportunity.id, primary.id, profile.id, match.input_hash)
+        return page(request, "collaborator.html", {"profile": profile, "opportunity": opportunity, "match": match, "match_record_id": match_record_id})
 
     @app.get("/connections", response_class=HTMLResponse)
     def connections(request: Request):
@@ -376,7 +414,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         repo.ensure_pursuit_governance(context, pursuit_id)
         pursuit = repo.pursuit(context, pursuit_id)
         team = repo.team(context, pursuit["team_id"]) if pursuit.get("team_id") else None
-        return page(request, "pursuit.html", {"pursuit": pursuit, "team": team, "field_mode": True})
+        return page(request, "pursuit.html", {"pursuit": pursuit, "team": team, "field_mode": True, "workflow_next": sorted(PURSUIT_TRANSITIONS.get(pursuit["workflow_state"], set()))})
 
     @app.get("/compare", response_class=HTMLResponse)
     def compare(request: Request, ids: str = ""):
@@ -468,6 +506,60 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(400, str(exc)) from exc
         return {"ok": True, "field_name": payload.field_name, "visibility": payload.visibility}
 
+    @app.post("/api/lanes/select")
+    def api_lane_select(request: Request, payload: LanePayload):
+        context = require_user(request)
+        verify_csrf(request, context)
+        try:
+            repo.set_active_lane(context, payload.lane)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return {"ok": True, "lane": payload.lane.upper(), "next": "/"}
+
+    @app.post("/api/lanes/activation")
+    def api_lane_activation(request: Request, payload: LanePayload):
+        context = require_user(request)
+        verify_csrf(request, context)
+        try:
+            repo.activate_lane(context, payload.lane, active=payload.active)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return {"ok": True, "lane": payload.lane.upper(), "active": payload.active}
+
+    @app.post("/api/organizations/select")
+    def api_organization_select(request: Request, payload: OrganizationPayload):
+        context = require_session(request)
+        verify_csrf(request, context)
+        try:
+            repo.set_active_organization(context, payload.organization_id)
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        return {"ok": True, "organization_id": payload.organization_id, "next": "/"}
+
+    @app.post("/api/profile/lane-extension")
+    def api_lane_extension(request: Request, payload: LaneExtensionPayload):
+        context = require_user(request)
+        verify_csrf(request, context)
+        try:
+            repo.update_lane_extension(context, payload.lane, payload.public_details, payload.private_details)
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return {"ok": True, "lane": payload.lane.upper()}
+
+    @app.post("/api/matches/{match_record_id}/feedback")
+    def api_match_feedback(request: Request, match_record_id: str, payload: MatchFeedbackPayload):
+        context = require_user(request)
+        verify_csrf(request, context)
+        try:
+            feedback_id = repo.record_match_feedback(context, match_record_id, payload.feedback_type, payload.reason, payload.proposed_fact)
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return {"ok": True, "feedback_id": feedback_id}
+
     @app.post("/api/connections")
     def api_connection(request: Request, payload: ConnectionPayload):
         context = require_user(request)
@@ -551,6 +643,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except (PermissionError, ValueError) as exc:
             raise HTTPException(403 if isinstance(exc, PermissionError) else 400, str(exc)) from exc
         return {"ok": True, "status": payload.status}
+
+    @app.post("/api/pursuits/{pursuit_id}/workflow")
+    def api_pursuit_workflow(request: Request, pursuit_id: str, payload: StatusPayload):
+        context = require_user(request)
+        verify_csrf(request, context)
+        try:
+            repo.transition_pursuit(context, pursuit_id, payload.status)
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return {"ok": True, "workflow_state": payload.status.upper()}
+
+    @app.post("/api/sba-engagements/{engagement_id}/workflow")
+    def api_sba_workflow(request: Request, engagement_id: str, payload: StatusPayload):
+        context = require_user(request)
+        verify_csrf(request, context)
+        try:
+            repo.transition_sba_engagement(context, engagement_id, payload.status)
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return {"ok": True, "status": payload.status.upper()}
 
     @app.post("/api/pursuits/{pursuit_id}/tasks/{task_id}")
     def api_task(request: Request, pursuit_id: str, task_id: str):

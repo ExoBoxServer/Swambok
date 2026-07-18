@@ -40,13 +40,14 @@ def _read(path: Path):
 
 def reset_demo(db: Database) -> None:
     tables = [
+        "workflow_transition_events", "match_feedback", "match_records", "sba_program_engagements",
         "capture_briefs", "notifications", "watches", "pursuit_questions", "pursuit_contacts",
         "pursuit_checkpoints", "pursuit_risks", "pursuit_requirements", "audit_events", "pursuit_notes",
         "pursuit_tasks", "pursuits", "team_members", "teams",
         "connection_requests", "saved_searches", "decisions", "evaluations", "profile_fact_candidates",
         "profile_capabilities", "profile_field_visibility", "reported_profiles", "opportunity_requirements", "source_documents", "opportunity_raw_payloads", "opportunity_amendments",
         "source_runs", "opportunities", "preference_profiles", "feature_flags", "login_attempts",
-        "profiles", "sessions", "memberships", "users", "organizations", "capability_aliases", "capability_concepts",
+        "profile_lane_extensions", "organization_lanes", "profiles", "sessions", "memberships", "users", "organizations", "capability_aliases", "capability_concepts",
     ]
     with db.connect() as conn:
         for table in tables:
@@ -80,6 +81,22 @@ def seed_demo(db: Database, settings: Settings, *, reset: bool = False) -> dict[
             (profile.id, profile.profile_type, organization_id, user_id, profile.display_name, json_text(profile.model_dump(mode="json")), json_text({"contact": "Available after accepted connection"}), profile.verification_state, now, now),
         )
         profile_count += 1
+        if organization_id:
+            for lane in profile.active_lanes:
+                db.execute(
+                    """INSERT OR REPLACE INTO organization_lanes(organization_id,lane,active,settings_json,activated_by_user_id,activated_at,updated_at)
+                       VALUES(?,?,1,'{}',NULL,?,?)""",
+                    (organization_id, lane, now, now),
+                )
+        for lane, details in profile.lane_extensions.items():
+            public_details = {key: value for key, value in details.items() if key not in {"private", "completeness"}}
+            private_details = details.get("private", {}) if isinstance(details, dict) else {}
+            populated = sum(value not in (None, "", [], {}) for value in public_details.values())
+            db.execute(
+                """INSERT OR REPLACE INTO profile_lane_extensions(profile_id,lane,public_details_json,private_details_json,completeness,updated_by_user_id,updated_at)
+                   VALUES(?,?,?,?,?,NULL,?)""",
+                (profile.id, lane, json_text(public_details), json_text(private_details), min(100, populated * 12), now),
+            )
         repo.sync_profile_capabilities(profile, fact_status="source-derived")
         for field_name, visibility in [("display_name", "public"), ("description", "public"), ("capabilities", "public"), ("technologies", "public"), ("certifications", "public"), ("government_experience", "public"), ("availability", "connected"), ("portfolio_links", "public"), ("uei", "organization-only"), ("cage_code", "connected")]:
             db.execute("INSERT OR REPLACE INTO profile_field_visibility(profile_id,field_name,visibility,updated_at) VALUES(?,?,?,?)", (profile.id, field_name, visibility, now))

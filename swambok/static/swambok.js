@@ -111,6 +111,29 @@
   }
 
   document.addEventListener("click", async (event) => {
+    const laneSelect = event.target.closest("[data-lane-select]");
+    if (laneSelect) {
+      laneSelect.disabled = true;
+      try {
+        const result = await api("/api/lanes/select", { lane: laneSelect.dataset.laneSelect });
+        document.querySelectorAll("[data-lane-select]").forEach(button => button.setAttribute("aria-pressed", button === laneSelect ? "true" : "false"));
+        notify(`${laneSelect.textContent.trim() || "Opportunity lane"} selected`);
+        window.setTimeout(() => { window.location.href = result.next; }, 180);
+      } catch (error) { notify(error.message, true); laneSelect.disabled = false; }
+      return;
+    }
+
+    const laneActivate = event.target.closest("[data-lane-activate]");
+    if (laneActivate) {
+      laneActivate.disabled = true;
+      try {
+        await api("/api/lanes/activation", { lane: laneActivate.dataset.laneActivate, active: true });
+        notify("Opportunity lane activated");
+        window.location.reload();
+      } catch (error) { notify(error.message, true); laneActivate.disabled = false; }
+      return;
+    }
+
     const decision = event.target.closest("[data-decision]");
     if (decision) { event.preventDefault(); await decide(decision); return; }
 
@@ -233,6 +256,17 @@
       return;
     }
 
+    const workflow = event.target.closest("[data-pursuit-workflow]");
+    if (workflow) {
+      workflow.disabled = true;
+      try {
+        await api(`/api/pursuits/${workflow.dataset.pursuitId}/workflow`, { status: workflow.dataset.pursuitWorkflow });
+        notify(`Workflow advanced to ${workflow.dataset.pursuitWorkflow.replaceAll("_", " ")}`);
+        window.location.reload();
+      } catch (error) { notify(error.message, true); workflow.disabled = false; }
+      return;
+    }
+
     const reset = event.target.closest("[data-reset-preferences]");
     if (reset) {
       try { await api("/api/preferences/reset"); notify("Preference signals reset"); window.location.reload(); }
@@ -295,6 +329,18 @@
     }
   });
 
+  document.querySelector("[data-organization-select]")?.addEventListener("change", async (event) => {
+    const select = event.currentTarget;
+    select.disabled = true;
+    try {
+      const result = await api("/api/organizations/select", { organization_id: select.value });
+      window.location.href = result.next;
+    } catch (error) {
+      notify(error.message, true);
+      select.disabled = false;
+    }
+  });
+
   document.addEventListener("change", async (event) => {
     const visibility = event.target.closest("[data-profile-visibility]");
     if (visibility) {
@@ -330,6 +376,45 @@
   });
 
   document.addEventListener("submit", async (event) => {
+    const matchFeedback = event.target.closest("[data-match-feedback]");
+    if (matchFeedback) {
+      event.preventDefault();
+      const form = new FormData(matchFeedback);
+      const submit = matchFeedback.querySelector("button[type=submit]");
+      submit.disabled = true;
+      try {
+        await api(`/api/matches/${matchFeedback.dataset.matchFeedback}/feedback`, {
+          feedback_type: form.get("feedback_type"), reason: form.get("reason"), proposed_fact: {}
+        });
+        notify("Match correction recorded for human review");
+        matchFeedback.reset();
+      } catch (error) { notify(error.message, true); }
+      finally { submit.disabled = false; }
+      return;
+    }
+
+    const laneExtension = event.target.closest("[data-lane-extension]");
+    if (laneExtension) {
+      event.preventDefault();
+      const form = new FormData(laneExtension);
+      const publicDetails = {};
+      const privateDetails = {};
+      for (const [name, raw] of form.entries()) {
+        let value = String(raw).trim();
+        if (value.includes(",")) value = value.split(",").map(item => item.trim()).filter(Boolean);
+        if (name.startsWith("private__")) privateDetails[name.slice(9)] = value;
+        else publicDetails[name] = value;
+      }
+      const submit = laneExtension.querySelector("button[type=submit]");
+      submit.disabled = true;
+      try {
+        await api("/api/profile/lane-extension", { lane: laneExtension.dataset.laneExtension, public_details: publicDetails, private_details: privateDetails });
+        notify("Lane readiness profile saved");
+        window.location.reload();
+      } catch (error) { notify(error.message, true); submit.disabled = false; }
+      return;
+    }
+
     const profile = event.target.closest("[data-profile-form]");
     if (profile) {
       event.preventDefault();

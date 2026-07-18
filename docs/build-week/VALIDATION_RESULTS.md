@@ -153,3 +153,44 @@ New screenshots:
 - `screenshots/opportunity-os-pursuit-mobile.png`
 
 No live SAM.gov, Simpler.Grants.gov, or paid model call was made. No public deployment, external submission, or production modification occurred.
+
+## Integrated Platform Validation
+
+Branch and preservation:
+
+- Integration branch: `build-week-integrated-platform`, created directly from protected commit `d7ddb7a`.
+- Existing tag `swambok-opportunity-os-validated-2026-07-17` and prior branches were not moved or rewritten.
+- No command targeted `P:\docker\ctg_scanner`.
+
+Core commands:
+
+```powershell
+.\.venv\Scripts\python.exe -m compileall -q swambok
+node --check swambok\static\swambok.js
+.\.venv\Scripts\python.exe -m pytest -q
+docker build -t swambok-integrated-validation:local .
+docker run --name swambok-integrated-validation --security-opt no-new-privileges:true -p 127.0.0.1:8192:8092 swambok-integrated-validation:local
+```
+
+Final automated result: **60 passed in 153.47 seconds**. This includes the 49 prior tests plus 11 integrated-platform tests, including authenticated match-feedback route-to-persistence coverage. Python compilation, JavaScript syntax, `git diff --check`, and tracked-file secret scanning passed. Pytest again emitted only the known post-success Windows `pytest-current` cleanup warning after exit code 0.
+
+The 20-case catalog in `fixtures/integration_evaluation_set.json` matched every stored expectation. Cases cover ready procurement, partner-dependent procurement, set-aside failure, uncertainty review, grant mission and applicant eligibility, required grant partner, SBA documentation and financing unknowns, exact/noisy/redundant/unavailable matches, multi-party team effects, persistent blockers, tenant isolation, private-field exclusion, expiration, amendment staleness, and low confidence.
+
+Fresh and upgrade migration tests both reached schema 5. A fresh deterministic reset produced 4 users, 4 organizations, 5 profiles, 12 opportunities, 12 organization-lane records, and 11 lane extensions.
+
+Docker 29.6.1 validation used a separately named image and container with no `.env` injection:
+
+- Loopback binding: `127.0.0.1:8192` after confirming the port was free.
+- Runtime identity: `uid=100(swambok) gid=101(swambok)`.
+- Health before and after restart: `{"status":"ok","database":"ok","schema":5,"mode":"demo","version":"0.2.0"}`.
+- `no-new-privileges` was enabled. No public exposure or production promotion occurred.
+
+Browser validation used a fresh schema-5 deterministic database on `127.0.0.1:8093`. Verified behavior included owner sign-in, four real lane controls, lane switching to Grants and SBA Programs, 8 bounded field nodes and 40 decision controls, keyboard ArrowRight focus movement, lane-specific profile and anatomy rendering, Matching Engine 3.0 decomposition and correction controls, connection conversion, team and pursuit persistence, synchronized workflow/human `GO`, readable empty/error states, and public-profile private-field exclusion.
+
+At 1440x1000 and 390x844, every sampled route had `scrollWidth == clientWidth`. The mobile match grid collapsed to one column. Console errors and warnings were empty. The browser reported `prefers-reduced-motion: reduce` false and did not provide media emulation, so reduced-motion support is claimed only from the passing CSS/JavaScript contract test.
+
+Sixteen final viewport screenshots are stored in `screenshots/integrated-platform/`, covering sign-in, organization profile/onboarding, professional profile, Contracts/Grant/SBA fields, decision anatomy, Capability Bridge, collaborator, connections, pursuits, marketplace, error, mobile field, mobile matching, and empty state. Full-page sticky-header captures were rejected because the browser tool stitched repeated strips; the preserved images are clean viewport evidence.
+
+No live SAM.gov, Simpler.Grants.gov, SBA, or paid GPT-5.6 request was made in this integration pass. Core evaluation and matching validation used deterministic rules and fixtures.
+
+Licensing review found no existing repository-wide license. Installed dependency metadata was recorded in `THIRD_PARTY_NOTICES.md`; selecting Swambok's own public license remains an explicit human action before publication.

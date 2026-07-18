@@ -70,6 +70,19 @@ def test_pursuit_space_renders_after_team_formation(client, sw_db, sw_settings):
     csrf = login_as(client, "owner")
     repo = Repository(sw_db, sw_settings)
     context = {"organization_id": "org-northstar", "user_id": "user-owner"}
+    request_id = repo.create_connection_request(
+        context,
+        "profile-sentinel",
+        "sam-zero-trust-modernization",
+        "Join this pursuit as the security lead.",
+        "Security lead",
+        ["Zero Trust engineering"],
+    )
+    repo.respond_connection(
+        {"organization_id": "org-sentinel", "user_id": "user-partner"},
+        request_id,
+        "accepted",
+    )
     team_id = repo.create_team(context, "sam-zero-trust-modernization", "Zero Trust pursuit team", ["profile-sentinel"])
     evaluation = repo.latest_evaluation("org-northstar", "sam-zero-trust-modernization")
     pursuit_id = repo.create_or_get_pursuit(context, "sam-zero-trust-modernization", team_id, evaluation.id, [])

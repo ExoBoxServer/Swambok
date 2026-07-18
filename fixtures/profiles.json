@@ -24,7 +24,16 @@
     "excluded_work": ["Weapons systems", "Heavy construction", "Hardware resale"],
     "availability": "Available",
     "collaboration_preferences": ["Prime with specialist subcontractors", "Grant consortia"],
-    "verification_state": "demo-confirmed"
+    "verification_state": "demo-confirmed",
+    "active_lanes": ["PROCUREMENT", "GRANT", "SBA_PROGRAM", "COLLABORATION"],
+    "capacity": "Two concurrent delivery workstreams",
+    "risk_tolerance": "moderate",
+    "lane_extensions": {
+      "PROCUREMENT": {"prime_preference": "Prime with specialist subcontractors", "contract_size": "$150K-$2.5M", "preferred_agencies": ["GSA", "DOL", "DOE"], "bonding_ready": false, "completeness": 88},
+      "GRANT": {"applicant_type": "For-profit small business", "mission_areas": ["Workforce", "Responsible AI", "Civic technology"], "cost_share_capacity": "Case-by-case", "grant_management_experience": "Program evaluation and public-sector delivery", "completeness": 76},
+      "SBA_PROGRAM": {"business_age_years": 6, "certification_interests": ["8(a) readiness review"], "financing_interests": ["Working capital"], "documentation_readiness": "Partial", "completeness": 64, "private": {"ownership_characteristics": "Not publicly disclosed"}},
+      "COLLABORATION": {"roles": ["Prime", "Technical lead"], "engagement_types": ["Subcontract", "Grant consortium"], "contact_disclosure": "Accepted connection", "completeness": 92}
+    }
   },
   {
     "id": "profile-sentinel",
@@ -51,7 +60,9 @@
     "excluded_work": [],
     "availability": "Available",
     "collaboration_preferences": ["Subcontract security lead", "Joint venture exploration"],
-    "verification_state": "demo-confirmed"
+    "verification_state": "demo-confirmed",
+    "active_lanes": ["PROCUREMENT", "COLLABORATION"],
+    "lane_extensions": {"PROCUREMENT": {"prime_preference": "Security subcontractor", "clearance": "Secret"}, "COLLABORATION": {"roles": ["Security lead"], "engagement_types": ["Subcontract"]}}
   },
   {
     "id": "profile-maya",
@@ -74,7 +85,10 @@
     "excluded_work": [],
     "availability": "Available",
     "collaboration_preferences": ["Part-time contract", "API technical lead"],
-    "verification_state": "self-declared"
+    "verification_state": "self-declared",
+    "active_lanes": ["COLLABORATION"],
+    "contact_disclosure": "connected",
+    "lane_extensions": {"COLLABORATION": {"roles": ["API technical lead", "Data engineer"], "engagement_types": ["Part-time contract"], "remote_preference": "Remote"}}
   },
   {
     "id": "profile-civic-ux",
@@ -99,7 +113,9 @@
     "excluded_work": [],
     "availability": "Available in August",
     "collaboration_preferences": ["Accessibility workstream lead"],
-    "verification_state": "demo-confirmed"
+    "verification_state": "demo-confirmed",
+    "active_lanes": ["PROCUREMENT", "GRANT", "COLLABORATION"],
+    "lane_extensions": {"GRANT": {"applicant_type": "For-profit small business", "mission_areas": ["Accessibility", "Public benefits"]}, "COLLABORATION": {"roles": ["Accessibility lead"]}}
   },
   {
     "id": "profile-fieldline",
@@ -124,6 +140,8 @@
     "excluded_work": [],
     "availability": "Available",
     "collaboration_preferences": ["Prime contractor"],
-    "verification_state": "self-declared"
+    "verification_state": "self-declared",
+    "active_lanes": ["PROCUREMENT", "SBA_PROGRAM", "COLLABORATION"],
+    "lane_extensions": {"SBA_PROGRAM": {"certification_interests": ["Business development"], "documentation_readiness": "Unknown"}, "COLLABORATION": {"roles": ["Logistics prime"]}}
   }
 ]

@@ -3,7 +3,9 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+
+from .taxonomy import classify_opportunity
 
 
 class OpportunityKind(str, Enum):
@@ -11,6 +13,13 @@ class OpportunityKind(str, Enum):
     GRANT = "grant"
     TEAMING = "teaming"
     FUTURE = "future"
+
+
+class OpportunityFamily(str, Enum):
+    PROCUREMENT = "PROCUREMENT"
+    GRANT = "GRANT"
+    SBA_PROGRAM = "SBA_PROGRAM"
+    COLLABORATION = "COLLABORATION"
 
 
 class Recommendation(str, Enum):
@@ -126,6 +135,27 @@ class NormalizedOpportunity(BaseModel):
     source_specific: dict[str, Any] = Field(default_factory=dict)
     fixture_backed: bool = False
     freshness: str = ""
+    family: OpportunityFamily | None = None
+    subtype: str = ""
+    classification_version: str = "taxonomy-1.0"
+    contract_vehicle: str = ""
+    period_of_performance: str = ""
+    contract_type: str = ""
+    evaluation_factors: list[str] = Field(default_factory=list)
+    program_goals: list[str] = Field(default_factory=list)
+    required_partners: list[str] = Field(default_factory=list)
+    submission_components: list[str] = Field(default_factory=list)
+    funding_period: str = ""
+    benefits: list[str] = Field(default_factory=list)
+    obligations: list[str] = Field(default_factory=list)
+    documentation_requirements: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def normalize_taxonomy(self):
+        family, subtype = classify_opportunity(self.kind.value, self.opportunity_type, self.family.value if self.family else None, self.subtype)
+        self.family = OpportunityFamily(family)
+        self.subtype = subtype
+        return self
 
 
 class ProfileSnapshot(BaseModel):
@@ -171,6 +201,11 @@ class ProfileSnapshot(BaseModel):
     engagement_preferences: list[str] = Field(default_factory=list)
     portfolio_links: list[str] = Field(default_factory=list)
     fact_status: dict[str, str] = Field(default_factory=dict)
+    active_lanes: list[str] = Field(default_factory=lambda: ["PROCUREMENT", "GRANT", "COLLABORATION"])
+    lane_extensions: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    contact_disclosure: str = "connected"
+    capacity: str = ""
+    risk_tolerance: str = "moderate"
 
 
 class Evaluation(BaseModel):
@@ -219,6 +254,21 @@ class CollaboratorMatch(BaseModel):
     readiness_delta: int = 0
     certifications_added: list[str] = Field(default_factory=list)
     experience_added: list[str] = Field(default_factory=list)
+    recommendation: Literal["STRONG_MATCH", "POSSIBLE_MATCH", "REVIEW", "NO_MATCH"] = "REVIEW"
+    readiness_score: int = Field(default=0, ge=0, le=100)
+    evidence: list[Evidence] = Field(default_factory=list)
+    risks: list[str] = Field(default_factory=list)
+    unknowns: list[str] = Field(default_factory=list)
+    timing_concerns: list[str] = Field(default_factory=list)
+    recommended_role: str = "Specialist collaborator"
+    recommended_next_action: str = "Review the evidence and availability before requesting a connection."
+    eligibility_state: Literal["eligible", "ineligible", "conditional", "unknown"] = "unknown"
+    matching_rule_version: str = "matching-rules-3.0"
+    ontology_version: str = "capability-ontology-1.0"
+    evaluation_version: str = "swambok-rules-2.0"
+    model_version: str = "deterministic-rules"
+    source_data_version: str = "normalized-opportunity-1.0"
+    input_hash: str = ""
 
 
 class TeamProposal(BaseModel):

@@ -92,12 +92,16 @@ class DecisionEngine:
             for label in restricted:
                 if label in set_aside and not _contains(profile.certifications, label):
                     blockers.append(f"The profile does not show the required set-aside certification: {opportunity.set_aside}.")
-        if opportunity.kind.value == "grant" and opportunity.eligibility:
+        if opportunity.family.value == "GRANT" and opportunity.eligibility:
             eligible_text = " ".join(opportunity.eligibility).lower()
             if "small business" not in eligible_text and "for profit" not in eligible_text and "unrestricted" not in eligible_text:
                 blockers.append("The published applicant types do not include this for-profit small business.")
 
+        grant_extension = profile.lane_extensions.get("GRANT", {})
+        sba_extension = profile.lane_extensions.get("SBA_PROGRAM", {})
+
         requirements = [(item, "explicit") for item in opportunity.explicit_requirements]
+        requirements += [(item, "explicit") for item in opportunity.required_partners]
         requirements += [(item, "inferred") for item in opportunity.inferred_requirements]
         capabilities = [*profile.capabilities, *profile.technologies, *profile.certifications, *profile.cloud_platforms]
         gaps: list[CapabilityGap] = []
@@ -111,16 +115,29 @@ class DecisionEngine:
 
         if not opportunity.explicit_requirements:
             unknowns.append("The notice does not provide a complete explicit capability list.")
-        if not opportunity.close_date:
+        if not opportunity.close_date and opportunity.family.value not in {"SBA_PROGRAM", "COLLABORATION"}:
             unknowns.append("Response or closing deadline is not available.")
         if not opportunity.description:
             unknowns.append("A detailed opportunity description is not available.")
         if opportunity.remote_allowed is None and not opportunity.location:
             unknowns.append("Delivery location and remote-work terms are unclear.")
-        if opportunity.kind.value == "contract" and not opportunity.set_aside:
+        if opportunity.family.value == "PROCUREMENT" and not opportunity.set_aside:
             unknowns.append("Set-aside status is not stated.")
-        if opportunity.kind.value == "grant" and opportunity.cost_sharing is None:
+        if opportunity.family.value == "GRANT" and opportunity.cost_sharing is None:
             unknowns.append("Cost-sharing requirement is not stated.")
+        if opportunity.family.value == "GRANT" and opportunity.cost_sharing:
+            cost_share = str(grant_extension.get("cost_share_capacity", "")).strip()
+            if not cost_share:
+                unknowns.append("The profile does not confirm cost-sharing capacity.")
+            elif cost_share.lower() in {"case-by-case", "unknown", "unconfirmed"}:
+                risks.append("Cost-sharing capacity requires a human financial review.")
+        if opportunity.family.value == "SBA_PROGRAM":
+            if not sba_extension.get("documentation_readiness"):
+                unknowns.append("SBA program documentation readiness is not confirmed.")
+            if opportunity.documentation_requirements:
+                unknowns.append("Program documentation must be confirmed through official SBA guidance.")
+            if opportunity.subtype == "FINANCING" and not sba_extension.get("financial_readiness"):
+                unknowns.append("Financial readiness information is not confirmed.")
 
         score = 18
         if set(opportunity.naics) & set(profile.naics):
@@ -141,6 +158,20 @@ class DecisionEngine:
         if _contains(profile.preferred_agencies, opportunity.agency):
             score += 5
             positives.append("The agency is on the profile's preferred list.")
+        if opportunity.family.value == "GRANT":
+            mission_areas = grant_extension.get("mission_areas", [])
+            mission_facts = [*opportunity.program_goals, opportunity.funding_category, opportunity.description]
+            mission_hits = [area for area in mission_areas if _contains(mission_facts, str(area))]
+            if mission_hits:
+                score += min(10, 4 * len(mission_hits))
+                positives.append("Grant mission alignment is supported by the lane profile.")
+                evidence.append(Evidence(
+                    finding="Grant mission alignment",
+                    profile_fact=", ".join(str(item) for item in mission_hits),
+                    opportunity_fact=", ".join(opportunity.program_goals) or opportunity.funding_category,
+                    source_field="lane_extensions.GRANT.mission_areas",
+                    rule_id="GRANT-MISSION-001",
+                ))
         if profile.remote_delivery and opportunity.remote_allowed:
             score += 5
             positives.append("Remote-delivery preferences align.")
@@ -167,6 +198,9 @@ class DecisionEngine:
             score = min(score, 15)
             recommendation = Recommendation.PASS
             next_action = "Confirm the blocking eligibility facts against the official notice before taking further action."
+        elif opportunity.family.value == "SBA_PROGRAM":
+            recommendation = Recommendation.REVIEW
+            next_action = "Review preliminary eligibility and collect missing documentation before using the official SBA program channel."
         elif missing and score >= 48:
             recommendation = Recommendation.TEAM
             next_action = "Find a collaborator who closes the documented capability gaps, then re-evaluate the combined team."
@@ -202,8 +236,10 @@ class DecisionEngine:
             eligibility_state = "ineligible"
         elif opportunity.set_aside and profile.sam_registered is None:
             eligibility_state = "unknown"
-        elif opportunity.kind.value == "grant" and not opportunity.eligibility:
+        elif opportunity.family.value == "GRANT" and not opportunity.eligibility:
             eligibility_state = "unknown"
+        elif opportunity.family.value == "SBA_PROGRAM":
+            eligibility_state = "unknown" if unknowns else "conditional"
         elif mandatory_missing:
             eligibility_state = "conditional"
         else:

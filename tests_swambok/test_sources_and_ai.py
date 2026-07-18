@@ -41,7 +41,7 @@ class FakeSession:
 def test_fixture_mode_is_deterministic(sw_settings):
     result = FixtureOpportunitySource(sw_settings.fixture_dir / "opportunities.json").fetch()
     assert result.mode == "fixture"
-    assert len(result.opportunities) == 8
+    assert len(result.opportunities) == 12
     assert all(item.fixture_backed for item in result.opportunities)
     assert {item.kind.value for item in result.opportunities} >= {"contract", "grant", "teaming"}
 

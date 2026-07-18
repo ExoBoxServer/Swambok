@@ -8,9 +8,12 @@ from typing import Any
 from .config import Settings
 from .db import Database, json_text, new_id, utc_now
 from .intelligence import CapabilityStatementExtractor, RequirementIntelligence
-from .models import Evaluation, NormalizedOpportunity, ProfileSnapshot
+from .matching import MATCHING_RULE_VERSION, ONTOLOGY_VERSION
+from .models import CollaboratorMatch, Evaluation, NormalizedOpportunity, ProfileSnapshot
 from .ontology import CapabilityOntology, normalize_capability_text
 from .security import new_token, token_hash
+from .taxonomy import FAMILIES, lane_for_family
+from .workflows import PURSUIT_TRANSITIONS, REQUIREMENT_STATES, SBA_TRANSITIONS, require_transition
 
 
 def _load(value: str | None, default: Any) -> Any:
@@ -38,9 +41,13 @@ class Repository:
         csrf = new_token()
         session_id = new_id("ses")
         expires = (datetime.now(timezone.utc) + timedelta(hours=self.settings.session_hours)).isoformat(timespec="seconds")
+        membership = self.db.one(
+            "SELECT organization_id FROM memberships WHERE user_id=? ORDER BY CASE role WHEN 'owner' THEN 0 ELSE 1 END,organization_id LIMIT 1",
+            (user_id,),
+        )
         self.db.execute(
-            "INSERT INTO sessions(id,user_id,token_hash,csrf_token,expires_at,created_at) VALUES(?,?,?,?,?,?)",
-            (session_id, user_id, token_hash(raw, self.settings.secret_key), csrf, expires, utc_now()),
+            "INSERT INTO sessions(id,user_id,token_hash,csrf_token,expires_at,created_at,active_organization_id) VALUES(?,?,?,?,?,?,?)",
+            (session_id, user_id, token_hash(raw, self.settings.secret_key), csrf, expires, utc_now(), membership["organization_id"] if membership else None),
         )
         return raw, csrf
 
@@ -67,9 +74,9 @@ class Repository:
             return None
         row = self.db.one(
             """SELECT s.id session_id,s.csrf_token,s.expires_at,u.id user_id,u.email,u.display_name,u.role user_role,
-                      m.organization_id,m.role membership_role,o.name organization_name,o.slug organization_slug
+                      m.organization_id,m.role membership_role,o.name organization_name,o.slug organization_slug,s.active_lane
                FROM sessions s JOIN users u ON u.id=s.user_id
-               LEFT JOIN memberships m ON m.user_id=u.id
+               LEFT JOIN memberships m ON m.user_id=u.id AND m.organization_id=COALESCE(s.active_organization_id,m.organization_id)
                LEFT JOIN organizations o ON o.id=m.organization_id
                WHERE s.token_hash=? AND s.expires_at>? AND u.active=1
                ORDER BY CASE m.role WHEN 'owner' THEN 0 ELSE 1 END LIMIT 1""",
@@ -77,9 +84,97 @@ class Repository:
         )
         return dict(row) if row else None
 
+    def organizations_for_user(self, user_id: str) -> list[dict[str, Any]]:
+        return [dict(row) for row in self.db.all(
+            """SELECT o.id,o.name,o.slug,m.role FROM memberships m JOIN organizations o ON o.id=m.organization_id
+               WHERE m.user_id=? ORDER BY o.name""",
+            (user_id,),
+        )]
+
+    def set_active_organization(self, context: dict[str, Any], organization_id: str) -> None:
+        membership = self.db.one(
+            "SELECT role FROM memberships WHERE user_id=? AND organization_id=?",
+            (context["user_id"], organization_id),
+        )
+        if not membership:
+            raise PermissionError("Organization membership is required")
+        lane = self.db.one(
+            "SELECT lane FROM organization_lanes WHERE organization_id=? AND active=1 ORDER BY CASE lane WHEN 'PROCUREMENT' THEN 0 WHEN 'GRANT' THEN 1 WHEN 'SBA_PROGRAM' THEN 2 ELSE 3 END LIMIT 1",
+            (organization_id,),
+        )
+        self.db.execute(
+            "UPDATE sessions SET active_organization_id=?,active_lane=? WHERE id=? AND user_id=?",
+            (organization_id, lane["lane"] if lane else "PROCUREMENT", context["session_id"], context["user_id"]),
+        )
+        self.db.audit(
+            "session.organization_selected", "organization", organization_id,
+            organization_id=organization_id, actor_user_id=context["user_id"],
+            before={"organization_id": context.get("organization_id")}, after={"organization_id": organization_id},
+        )
+
+    def organization_lanes(self, organization_id: str) -> list[dict[str, Any]]:
+        return [dict(row) for row in self.db.all(
+            "SELECT * FROM organization_lanes WHERE organization_id=? AND active=1 ORDER BY CASE lane WHEN 'PROCUREMENT' THEN 0 WHEN 'GRANT' THEN 1 WHEN 'SBA_PROGRAM' THEN 2 ELSE 3 END",
+            (organization_id,),
+        )]
+
+    def activate_lane(self, context: dict[str, Any], lane: str, *, active: bool = True) -> None:
+        lane = lane.upper()
+        if lane not in FAMILIES:
+            raise ValueError("Unknown opportunity lane")
+        now = utc_now()
+        self.db.execute(
+            """INSERT INTO organization_lanes(organization_id,lane,active,settings_json,activated_by_user_id,activated_at,updated_at)
+               VALUES(?,?,?,'{}',?,?,?) ON CONFLICT(organization_id,lane) DO UPDATE SET active=excluded.active,updated_at=excluded.updated_at""",
+            (context["organization_id"], lane, int(active), context["user_id"], now, now),
+        )
+        self.db.audit("lane.activated" if active else "lane.deactivated", "organization_lane", lane,
+                      organization_id=context["organization_id"], actor_user_id=context["user_id"], after={"active": active})
+
+    def set_active_lane(self, context: dict[str, Any], lane: str) -> None:
+        lane = lane.upper()
+        active = {item["lane"] for item in self.organization_lanes(context["organization_id"])}
+        if lane not in active:
+            raise ValueError("Activate this opportunity lane before selecting it")
+        self.db.execute("UPDATE sessions SET active_lane=? WHERE id=?", (lane, context["session_id"]))
+
+    def lane_extensions(self, profile_id: str, *, include_private: bool = False) -> dict[str, dict[str, Any]]:
+        output: dict[str, dict[str, Any]] = {}
+        for row in self.db.all("SELECT * FROM profile_lane_extensions WHERE profile_id=?", (profile_id,)):
+            details = _load(row["public_details_json"], {})
+            if include_private:
+                details["private"] = _load(row["private_details_json"], {})
+            details["completeness"] = row["completeness"]
+            output[row["lane"]] = details
+        return output
+
+    def update_lane_extension(self, context: dict[str, Any], lane: str, public_details: dict[str, Any], private_details: dict[str, Any]) -> None:
+        profile = self.owned_profile(context)
+        if not profile:
+            raise LookupError("Profile not found")
+        lane = lane.upper()
+        if lane not in {item["lane"] for item in self.organization_lanes(context["organization_id"])}:
+            raise ValueError("Lane extension requires an active organization lane")
+        populated = sum(value not in (None, "", [], {}) for value in public_details.values())
+        completeness = min(100, populated * 12)
+        now = utc_now()
+        self.db.execute(
+            """INSERT INTO profile_lane_extensions(profile_id,lane,public_details_json,private_details_json,completeness,updated_by_user_id,updated_at)
+               VALUES(?,?,?,?,?,?,?) ON CONFLICT(profile_id,lane) DO UPDATE SET public_details_json=excluded.public_details_json,
+               private_details_json=excluded.private_details_json,completeness=excluded.completeness,updated_by_user_id=excluded.updated_by_user_id,updated_at=excluded.updated_at""",
+            (profile.id, lane, json_text(public_details), json_text(private_details), completeness, context["user_id"], now),
+        )
+        self.db.audit("profile.lane.updated", "profile", profile.id, organization_id=context["organization_id"], actor_user_id=context["user_id"], after={"lane": lane, "completeness": completeness})
+
     def profile(self, profile_id: str) -> ProfileSnapshot | None:
         row = self.db.one("SELECT * FROM profiles WHERE id=?", (profile_id,))
-        return ProfileSnapshot.model_validate(_load(row["public_summary_json"], {})) if row else None
+        if not row:
+            return None
+        profile = ProfileSnapshot.model_validate(_load(row["public_summary_json"], {}))
+        if row["organization_id"]:
+            profile.active_lanes = [item["lane"] for item in self.organization_lanes(row["organization_id"])]
+        profile.lane_extensions = self.lane_extensions(profile.id)
+        return profile
 
     def organization_profile(self, organization_id: str) -> ProfileSnapshot:
         row = self.db.one(
@@ -88,14 +183,23 @@ class Repository:
         )
         if not row:
             raise LookupError("Organization profile not found")
-        return ProfileSnapshot.model_validate(_load(row["public_summary_json"], {}))
+        profile = ProfileSnapshot.model_validate(_load(row["public_summary_json"], {}))
+        profile.active_lanes = [item["lane"] for item in self.organization_lanes(organization_id)]
+        profile.lane_extensions = self.lane_extensions(profile.id)
+        return profile
 
     def owned_profile(self, context: dict[str, Any]) -> ProfileSnapshot | None:
         if context.get("organization_id"):
             row = self.db.one("SELECT public_summary_json FROM profiles WHERE organization_id=? AND profile_type='organization' ORDER BY created_at LIMIT 1", (context["organization_id"],))
         else:
             row = self.db.one("SELECT public_summary_json FROM profiles WHERE user_id=? AND profile_type='professional' ORDER BY created_at LIMIT 1", (context["user_id"],))
-        return ProfileSnapshot.model_validate(_load(row["public_summary_json"], {})) if row else None
+        if not row:
+            return None
+        profile = ProfileSnapshot.model_validate(_load(row["public_summary_json"], {}))
+        if context.get("organization_id"):
+            profile.active_lanes = [item["lane"] for item in self.organization_lanes(context["organization_id"])]
+        profile.lane_extensions = self.lane_extensions(profile.id, include_private=True)
+        return profile
 
     def update_owned_profile(self, context: dict[str, Any], values: dict[str, Any]) -> ProfileSnapshot:
         current = self.owned_profile(context)
@@ -266,19 +370,21 @@ class Repository:
             outcome = "amended"
         self.db.execute(
             """INSERT INTO opportunities(id,source,source_id,kind,title,agency,status,posted_date,close_date,description,source_url,
-                   normalized_json,source_specific_json,fixture_backed,content_hash,first_seen_at,last_seen_at)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                   normalized_json,source_specific_json,fixture_backed,content_hash,first_seen_at,last_seen_at,family,subtype,classification_version)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                ON CONFLICT(source,source_id) DO UPDATE SET
                    kind=excluded.kind,title=excluded.title,agency=excluded.agency,status=excluded.status,
                    posted_date=excluded.posted_date,close_date=excluded.close_date,description=excluded.description,
                    source_url=excluded.source_url,normalized_json=excluded.normalized_json,
                    source_specific_json=excluded.source_specific_json,fixture_backed=excluded.fixture_backed,
-                   content_hash=excluded.content_hash,last_seen_at=excluded.last_seen_at""",
+                   content_hash=excluded.content_hash,last_seen_at=excluded.last_seen_at,family=excluded.family,
+                   subtype=excluded.subtype,classification_version=excluded.classification_version""",
             (
                 opportunity.id, opportunity.source, opportunity.source_id, opportunity.kind.value, opportunity.title,
                 opportunity.agency, opportunity.status, opportunity.posted_date, opportunity.close_date,
                 opportunity.description, opportunity.source_url, json_text(payload), json_text(opportunity.source_specific),
-                int(opportunity.fixture_backed), content_hash, now, now,
+                int(opportunity.fixture_backed), content_hash, now, now, opportunity.family.value,
+                opportunity.subtype, opportunity.classification_version,
             ),
         )
         raw_hash = hashlib.sha256(json_text(opportunity.source_specific).encode()).hexdigest()
@@ -384,6 +490,8 @@ class Repository:
             opportunity = NormalizedOpportunity.model_validate(_load(row["normalized_json"], {}))
             if filters.get("kind") and opportunity.kind.value != filters["kind"]:
                 continue
+            if filters.get("family") and opportunity.family.value != str(filters["family"]).upper():
+                continue
             keyword = str(filters.get("keyword") or "").lower()
             if keyword and keyword not in f"{opportunity.title} {opportunity.description} {opportunity.agency}".lower():
                 continue
@@ -405,6 +513,40 @@ class Repository:
             output.append({"opportunity": opportunity, "evaluation": evaluation, "decision": dict(decision) if decision else None})
         return output
 
+    def save_match_records(self, organization_id: str, opportunity: NormalizedOpportunity, primary: ProfileSnapshot, matches: list[CollaboratorMatch]) -> None:
+        for match in matches:
+            match_id = "match_" + hashlib.sha256(f"{organization_id}|{opportunity.id}|{match.profile_id}|{match.input_hash}".encode()).hexdigest()[:16]
+            self.db.execute(
+                """INSERT INTO match_records(id,organization_id,opportunity_id,primary_profile_id,candidate_profile_id,recommendation,
+                   fit_score,confidence_score,readiness_score,match_json,matching_rule_version,ontology_version,evaluation_version,
+                   model_version,source_data_version,input_hash,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                   ON CONFLICT(organization_id,opportunity_id,primary_profile_id,candidate_profile_id,input_hash) DO UPDATE SET
+                   match_json=excluded.match_json,recommendation=excluded.recommendation,fit_score=excluded.fit_score,
+                   confidence_score=excluded.confidence_score,readiness_score=excluded.readiness_score,created_at=excluded.created_at""",
+                (match_id, organization_id, opportunity.id, primary.id, match.profile_id, match.recommendation,
+                 match.compatibility_score, match.confidence_score, match.readiness_score, json_text(match.model_dump(mode="json")),
+                 MATCHING_RULE_VERSION, ONTOLOGY_VERSION, match.evaluation_version, match.model_version,
+                 match.source_data_version, match.input_hash, utc_now()),
+            )
+
+    def match_record_id(self, organization_id: str, opportunity_id: str, primary_profile_id: str, candidate_profile_id: str, input_hash: str) -> str | None:
+        row = self.db.one(
+            """SELECT id FROM match_records WHERE organization_id=? AND opportunity_id=? AND primary_profile_id=?
+               AND candidate_profile_id=? AND input_hash=? ORDER BY created_at DESC LIMIT 1""",
+            (organization_id, opportunity_id, primary_profile_id, candidate_profile_id, input_hash),
+        )
+        return str(row["id"]) if row else None
+
+    def record_match_feedback(self, context: dict[str, Any], match_record_id: str, feedback_type: str, reason: str, proposed_fact: dict[str, Any]) -> str:
+        row = self.db.one("SELECT id FROM match_records WHERE id=? AND organization_id=?", (match_record_id, context["organization_id"]))
+        if not row:
+            raise PermissionError("Match record is outside this organization")
+        feedback_id = new_id("feedback")
+        self.db.execute("INSERT INTO match_feedback(id,match_record_id,actor_user_id,feedback_type,reason,proposed_fact_json,created_at) VALUES(?,?,?,?,?,?,?)",
+                        (feedback_id, match_record_id, context["user_id"], feedback_type, reason[:1000], json_text(proposed_fact), utc_now()))
+        self.db.audit("match.feedback.recorded", "match_record", match_record_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], after={"feedback_type": feedback_type})
+        return feedback_id
+
     def record_decision(self, context: dict[str, Any], opportunity_id: str, action: str, score: int, evidence_version: str, decision_context: dict[str, Any]) -> str:
         decision_id = new_id("dec")
         self.db.execute(
@@ -421,6 +563,18 @@ class Repository:
         self.db.audit("preferences.reset", "organization", context["organization_id"], organization_id=context["organization_id"], actor_user_id=context["user_id"], before={"decision_count": before}, after={"decision_count": 0})
 
     def create_connection_request(self, context: dict[str, Any], target_profile_id: str, opportunity_id: str, message: str, requested_role: str, capabilities: list[str]) -> str:
+        target = self.db.one("SELECT id,organization_id,user_id FROM profiles WHERE id=? AND searchable=1", (target_profile_id,))
+        if not target:
+            raise LookupError("Collaborator profile not found")
+        if target["organization_id"] == context.get("organization_id") or target["user_id"] == context.get("user_id"):
+            raise ValueError("A profile cannot request a connection with itself")
+        existing = self.db.one(
+            """SELECT id FROM connection_requests WHERE requester_organization_id=? AND target_profile_id=?
+               AND COALESCE(opportunity_id,'')=COALESCE(?,'') AND status IN ('pending','accepted')""",
+            (context["organization_id"], target_profile_id, opportunity_id or None),
+        )
+        if existing:
+            return str(existing["id"])
         request_id = new_id("conn")
         expires_at = (datetime.now(timezone.utc) + timedelta(days=14)).isoformat()
         self.db.execute(
@@ -466,6 +620,8 @@ class Repository:
         )
 
     def respond_connection(self, context: dict[str, Any], request_id: str, status: str, *, demo_override: bool = False) -> None:
+        if status not in {"accepted", "declined"}:
+            raise ValueError("Connection response must be accepted or declined")
         row = self.db.one(
             """SELECT c.*,p.organization_id target_org,p.user_id target_user FROM connection_requests c
                JOIN profiles p ON p.id=c.target_profile_id WHERE c.id=?""",
@@ -501,6 +657,10 @@ class Repository:
         return True
 
     def create_team(self, context: dict[str, Any], opportunity_id: str, name: str, member_profile_ids: list[str], member_roles: dict[str, str] | None = None) -> str:
+        if not member_profile_ids:
+            raise ValueError("A pursuit team requires at least one collaborator")
+        if not self.team_members_are_authorized(context, opportunity_id, member_profile_ids):
+            raise PermissionError("Every external team member requires an accepted opportunity-specific connection")
         team_id = new_id("team")
         member_roles = member_roles or {}
         primary = self.organization_profile(context["organization_id"])
@@ -515,7 +675,7 @@ class Repository:
             if member_profile_ids:
                 placeholders = ",".join("?" for _ in member_profile_ids)
                 conn.execute(
-                    f"""UPDATE connection_requests SET status='converted',converted_at=?,converted_team_id=?
+                    f"""UPDATE connection_requests SET status='converted-to-pursuit',converted_at=?,converted_team_id=?
                         WHERE requester_organization_id=? AND opportunity_id=? AND status='accepted'
                         AND target_profile_id IN ({placeholders})""",
                     (utc_now(), team_id, context["organization_id"], opportunity_id, *member_profile_ids),
@@ -543,12 +703,28 @@ class Repository:
         pursuit_id = new_id("pur")
         now = utc_now()
         self.db.execute(
-            """INSERT INTO pursuits(id,organization_id,opportunity_id,team_id,owner_user_id,title,status,current_evaluation_id,remaining_gaps_json,created_at,updated_at)
-               VALUES(?,?,?,?,?,?,'undecided',?,?,?,?)""",
-            (pursuit_id, context["organization_id"], opportunity_id, team_id, context["user_id"], opportunity.title, evaluation_id, json_text(remaining_gaps), now, now),
+            """INSERT INTO pursuits(id,organization_id,opportunity_id,team_id,owner_user_id,title,status,current_evaluation_id,remaining_gaps_json,created_at,updated_at,lane,workflow_state,workflow_version)
+               VALUES(?,?,?,?,?,?,'undecided',?,?,?,?,?,?,?)""",
+            (pursuit_id, context["organization_id"], opportunity_id, team_id, context["user_id"], opportunity.title,
+             evaluation_id, json_text(remaining_gaps), now, now, lane_for_family(opportunity.family.value),
+             "REQUIREMENTS_REVIEW" if team_id else "ELIGIBILITY_REVIEW", "workflow-1.0"),
         )
-        for title, priority in [("Confirm official notice and amendments", "high"), ("Resolve mandatory capability gaps", "high"), ("Draft human go/no-go brief", "medium"), ("Assign compliance review", "high")]:
+        templates = {
+            "PROCUREMENT": [("Confirm official notice and amendments", "high"), ("Resolve mandatory capability gaps", "high"), ("Draft bid/no-bid brief", "medium"), ("Assign compliance review", "high")],
+            "GRANT": [("Confirm official funding notice", "high"), ("Verify applicant and partner eligibility", "high"), ("Document cost-share readiness", "high"), ("Draft grant go/no-go brief", "medium")],
+            "SBA_PROGRAM": [("Confirm program requirements", "high"), ("Collect readiness documentation", "high"), ("Resolve missing eligibility information", "high"), ("Select human engagement decision", "medium")],
+            "COLLABORATION": [("Confirm collaborator availability", "high"), ("Agree opportunity-specific role", "high"), ("Review disclosure boundaries", "high"), ("Record human teaming decision", "medium")],
+        }
+        for title, priority in templates[opportunity.family.value]:
             self.db.execute("INSERT INTO pursuit_tasks(id,pursuit_id,title,completed,status,priority,created_at,updated_at) VALUES(?,?,?,0,'open',?,?,?)", (new_id("task"), pursuit_id, title, priority, now, now))
+        if opportunity.family.value == "SBA_PROGRAM":
+            self.db.execute(
+                """INSERT OR IGNORE INTO sba_program_engagements(id,organization_id,opportunity_id,owner_user_id,status,missing_information_json,preparation_steps_json,created_at,updated_at)
+                   VALUES(?,?,?,?,?,?,?,?,?)""",
+                (new_id("sba"), context["organization_id"], opportunity_id, context["user_id"], "DISCOVERED",
+                 json_text(["Confirm program-specific documentation readiness"]),
+                 json_text(opportunity.documentation_requirements), now, now),
+            )
         self.db.audit("pursuit.created", "pursuit", pursuit_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], after={"opportunity_id": opportunity_id, "team_id": team_id})
         self.ensure_pursuit_governance(context, pursuit_id)
         return pursuit_id
@@ -653,6 +829,39 @@ class Repository:
         self.db.execute("UPDATE pursuits SET status=?,updated_at=? WHERE id=?", (status, utc_now(), pursuit_id))
         self.db.audit("pursuit.status_changed", "pursuit", pursuit_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], before={"status": row["status"]}, after={"status": status})
 
+    def transition_pursuit(self, context: dict[str, Any], pursuit_id: str, target: str) -> None:
+        target = target.upper()
+        row = self.db.one("SELECT workflow_state,lane FROM pursuits WHERE id=? AND organization_id=?", (pursuit_id, context["organization_id"]))
+        if not row:
+            raise PermissionError("Pursuit is outside this organization")
+        current = str(row["workflow_state"])
+        require_transition(PURSUIT_TRANSITIONS, current, target)
+        now = utc_now()
+        human_status = {
+            "GO": "go", "NO_GO": "no-go", "SUBMITTED": "submitted",
+            "AWARDED": "awarded", "LOST": "lost", "WITHDRAWN": "withdrawn",
+        }.get(target)
+        with self.db.connect() as conn:
+            if human_status:
+                conn.execute("UPDATE pursuits SET workflow_state=?,status=?,updated_at=? WHERE id=?", (target, human_status, now, pursuit_id))
+            else:
+                conn.execute("UPDATE pursuits SET workflow_state=?,updated_at=? WHERE id=?", (target, now, pursuit_id))
+            conn.execute(
+                "INSERT INTO workflow_transition_events(id,organization_id,object_type,object_id,from_state,to_state,actor_user_id,lane,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
+                (new_id("transition"), context["organization_id"], "pursuit", pursuit_id, current, target, context["user_id"], row["lane"], now),
+            )
+        self.db.audit("pursuit.workflow_transitioned", "pursuit", pursuit_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], before={"workflow_state": current}, after={"workflow_state": target, "status": human_status}, rule_version="workflow-1.0")
+
+    def transition_sba_engagement(self, context: dict[str, Any], engagement_id: str, target: str) -> None:
+        target = target.upper()
+        row = self.db.one("SELECT * FROM sba_program_engagements WHERE id=? AND organization_id=?", (engagement_id, context["organization_id"]))
+        if not row:
+            raise PermissionError("SBA engagement is outside this organization")
+        current = str(row["status"])
+        require_transition(SBA_TRANSITIONS, current, target)
+        self.db.execute("UPDATE sba_program_engagements SET status=?,updated_at=? WHERE id=?", (target, utc_now(), engagement_id))
+        self.db.audit("sba.workflow_transitioned", "sba_program_engagement", engagement_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], before={"status": current}, after={"status": target}, rule_version="workflow-1.0")
+
     def toggle_task(self, context: dict[str, Any], pursuit_id: str, task_id: str) -> None:
         row = self.db.one("SELECT t.completed FROM pursuit_tasks t JOIN pursuits p ON p.id=t.pursuit_id WHERE t.id=? AND p.id=? AND p.organization_id=?", (task_id, pursuit_id, context["organization_id"]))
         if not row:
@@ -673,9 +882,8 @@ class Repository:
         row = self.db.one("SELECT pr.* FROM pursuit_requirements pr JOIN pursuits p ON p.id=pr.pursuit_id WHERE pr.id=? AND p.id=? AND p.organization_id=?", (matrix_id, pursuit_id, context["organization_id"]))
         if not row:
             raise PermissionError("Requirement is outside this organization")
-        allowed_status = {"unreviewed", "understood", "satisfied", "partially satisfied", "blocked", "not applicable", "unknown"}
         status = values.get("status", row["status"])
-        if status not in allowed_status:
+        if status not in REQUIREMENT_STATES:
             raise ValueError("Invalid requirement status")
         self.db.execute(
             """UPDATE pursuit_requirements SET status=?,assigned_profile_id=?,supporting_artifact=?,due_date=?,risk_level=?,

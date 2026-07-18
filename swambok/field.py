@@ -11,10 +11,20 @@ FIELD_POSITIONS = {
 }
 FIELD_DISTANCES = {"near": 28, "mid": 36, "far": 44}
 FIELD_MODES = (
-    ("best-fit", "Best Fit"), ("urgent", "Urgent"), ("grants", "Grants"),
-    ("contracts", "Contracts"), ("needs-team", "Needs a Team"), ("saved", "Saved"),
+    ("best-fit", "Best Fit"), ("urgent", "Urgent"), ("needs-team", "Needs a Team"), ("saved", "Saved"),
     ("active-pursuits", "Active Pursuits"), ("recently-changed", "Recently Changed"),
 )
+
+LANE_FIELD_MODES = {
+    "PROCUREMENT": (("best-fit", "Best fit"), ("urgent", "Deadline pressure"), ("needs-team", "Needs a team"), ("set-aside", "Set-asides"), ("saved", "Saved"), ("active-pursuits", "Active pursuits"), ("recently-changed", "Amended")),
+    "GRANT": (("best-fit", "Mission fit"), ("urgent", "Closing soon"), ("needs-team", "Partner required"), ("cost-share", "Cost share"), ("saved", "Saved"), ("active-pursuits", "Grant pursuits")),
+    "SBA_PROGRAM": (("best-fit", "Readiness"), ("documentation", "Documentation needed"), ("certification", "Certifications"), ("financing", "Financing"), ("saved", "Saved"), ("active-pursuits", "Program workspaces")),
+    "COLLABORATION": (("best-fit", "Best contribution"), ("available", "Available now"), ("needs-team", "Opportunity matches"), ("technical", "Technical specialists"), ("saved", "Saved"), ("active-pursuits", "Active teams")),
+}
+
+
+def field_modes_for_lane(lane: str) -> tuple[tuple[str, str], ...]:
+    return LANE_FIELD_MODES.get(lane, FIELD_MODES)
 
 
 def _days_until(value: str, today: date) -> int | None:
@@ -90,12 +100,26 @@ def select_field_items(
     if mode == "urgent":
         selected = [item for item in selected if (days := _days_until(item["opportunity"].close_date, today)) is not None and 0 <= days <= 45]
         selected.sort(key=lambda item: (_days_until(item["opportunity"].close_date, today), item["opportunity"].id))
-    elif mode == "grants":
-        selected = [item for item in selected if item["opportunity"].kind.value == "grant"]
-    elif mode == "contracts":
-        selected = [item for item in selected if item["opportunity"].kind.value == "contract"]
     elif mode == "needs-team":
         selected = [item for item in selected if item.get("evaluation") and item["evaluation"].recommendation.value == "TEAM"]
+    elif mode == "grants":
+        selected = [item for item in selected if item["opportunity"].family.value == "GRANT"]
+    elif mode == "contracts":
+        selected = [item for item in selected if item["opportunity"].family.value == "PROCUREMENT"]
+    elif mode == "set-aside":
+        selected = [item for item in selected if item["opportunity"].set_aside]
+    elif mode == "cost-share":
+        selected = [item for item in selected if item["opportunity"].cost_sharing]
+    elif mode == "documentation":
+        selected = [item for item in selected if item["opportunity"].documentation_requirements]
+    elif mode == "certification":
+        selected = [item for item in selected if item["opportunity"].subtype == "CERTIFICATION"]
+    elif mode == "financing":
+        selected = [item for item in selected if item["opportunity"].subtype == "FINANCING"]
+    elif mode == "available":
+        selected = [item for item in selected if item["opportunity"].status.lower() == "active"]
+    elif mode == "technical":
+        selected = [item for item in selected if item["opportunity"].subtype in {"INDEPENDENT_DEVELOPER", "TECHNICAL_SPECIALIST"}]
     elif mode == "saved":
         selected = [item for item in selected if item.get("decision") and item["decision"]["action"] == "SAVE"]
     elif mode == "active-pursuits":

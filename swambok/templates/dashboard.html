@@ -3,15 +3,15 @@
 {% block content %}
 <section class="field-intro" aria-labelledby="field-title">
   <div>
-    <p class="field-kicker"><span aria-hidden="true"></span> Live decision geometry</p>
-    <h1 id="field-title">Opportunity Field</h1>
-    <p>Navigate the market around {{ profile.display_name }}. Distance orders fit; fractures expose missing capability; bridges appear only where a real collaborator adds coverage.</p>
+    <p class="field-kicker"><span aria-hidden="true"></span> {{ lane.short }} / interactive decision geometry</p>
+    <h1 id="field-title">{{ lane.label }} Field</h1>
+    <p>Navigate {{ lane.label|lower }} around {{ profile.display_name }}. Distance orders fit; fractures expose missing evidence or capability; bridges appear only where a contributor adds coverage.</p>
   </div>
   <div class="field-readout" aria-label="Current field summary">
-    <span><strong>{{ metrics.total }}</strong> signals</span>
+    <span><strong>{{ metrics.total }}</strong> {{ lane.label|lower }}</span>
     <span><strong>{{ metrics.pursue + metrics.team }}</strong> actionable</span>
     <span><strong>{{ pursuits|length }}</strong> missions</span>
-    <a href="/compare">Compare</a><a href="/notifications">{{ notifications|length }} signals</a><a href="/opportunities">Open search index</a>
+    <a href="/compare">Compare</a><a href="/notifications">{{ notifications|length }} events</a><a href="/opportunities">Open discovery index</a>
   </div>
 </section>
 
@@ -52,14 +52,14 @@
       {% for node in field_nodes %}
       <button
         type="button"
-        class="field-node field-position-{{ node.position }} proximity-{{ node.proximity }} kind-{{ node.opportunity.kind.value }} state-{{ node.state }} recommendation-{{ node.evaluation.recommendation.value|lower if node.evaluation else 'unknown' }}{% if node.urgent %} is-urgent{% endif %}{% if node.uncertain %} is-uncertain{% endif %}{% if signal and signal.opportunity.id == node.opportunity.id %} is-active{% endif %}"
+        class="field-node field-position-{{ node.position }} proximity-{{ node.proximity }} family-{{ node.opportunity.family.value|lower }} kind-{{ node.opportunity.kind.value }} state-{{ node.state }} recommendation-{{ node.evaluation.recommendation.value|lower if node.evaluation else 'unknown' }}{% if node.urgent %} is-urgent{% endif %}{% if node.uncertain %} is-uncertain{% endif %}{% if signal and signal.opportunity.id == node.opportunity.id %} is-active{% endif %}"
         data-field-node
         data-opportunity-id="{{ node.opportunity.id }}"
         data-field-index="{{ loop.index0 }}"
         aria-controls="field-panel-{{ node.opportunity.id }}"
         aria-expanded="{{ 'true' if signal and signal.opportunity.id == node.opportunity.id else 'false' }}"
         aria-label="{{ node.opportunity.kind.value }}, {{ node.opportunity.title }}, fit {{ node.fit }}, confidence {{ node.confidence }}, recommendation {{ node.evaluation.recommendation.value if node.evaluation else 'unknown' }}">
-        <span class="node-type">{{ node.opportunity.kind.value }}</span>
+        <span class="node-type">{{ node.opportunity.subtype|replace('_',' ') }}</span>
         <strong>{{ node.fit }}</strong>
         <span class="node-title">{{ node.opportunity.title }}</span>
         <small>{{ node.evaluation.recommendation.value if node.evaluation else 'UNEVALUATED' }}{% if node.urgent %} / urgent{% endif %}</small>
@@ -173,7 +173,7 @@
   </div>
 
   <div class="field-legend" aria-label="Opportunity Field legend">
-    <span class="legend-contract">Contract</span><span class="legend-grant">Grant</span><span class="legend-blocked">Blocked</span><span class="legend-uncertain">Low confidence</span><span class="legend-mission">Active mission</span>
+    <span class="legend-{{ lane.tone }}">{{ lane.label }}</span><span class="legend-blocked">Blocked</span><span class="legend-uncertain">Low confidence</span><span class="legend-mission">Active mission</span>
   </div>
 
   <section class="field-fallback" aria-labelledby="fallback-title">

@@ -4,7 +4,7 @@
 <section class="pursuit-space" data-pursuit-space data-pursuit-id="{{ pursuit.id }}">
   <header class="mission-header">
     <div>
-      <p class="field-kicker"><span aria-hidden="true"></span> Pursuit Space / persistent mission</p>
+      <p class="field-kicker"><span aria-hidden="true"></span> {{ lane_catalog[pursuit.lane].short }} / Pursuit Space / persistent mission</p>
       <h1>{{ pursuit.title }}</h1>
       <p>{{ pursuit.opportunity.agency }} / {{ pursuit.opportunity.solicitation_number }} / deadline {{ pursuit.opportunity.close_date or 'unknown' }}</p>
     </div>
@@ -53,6 +53,8 @@
 
     <div class="deadline-gauge"><span>Deadline pressure</span><strong>{{ pursuit.opportunity.close_date or 'Unknown' }}</strong></div>
   </div>
+
+  <section class="workflow-gate" aria-labelledby="workflow-title"><div><p class="eyebrow">Lane workflow / {{ pursuit.workflow_version }}</p><h2 id="workflow-title">{{ pursuit.workflow_state|replace('_',' ') }}</h2><p>Workflow stages are explicit and audited. Invalid jumps are rejected by both the domain service and database.</p></div><div class="workflow-next" role="group" aria-label="Valid next workflow stages">{% for state in workflow_next %}<button type="button" class="button secondary" data-pursuit-workflow="{{ state }}" data-pursuit-id="{{ pursuit.id }}">Advance to {{ state|replace('_',' ') }}</button>{% else %}<span>Terminal workflow state</span>{% endfor %}</div></section>
 
   <section class="human-decision-gate">
     <div>
