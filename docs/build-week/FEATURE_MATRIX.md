@@ -1,0 +1,26 @@
+# Feature Evidence Matrix
+
+| Capability | Status | Evidence boundary |
+| --- | --- | --- |
+| Opportunity Field 2.0 and list fallback | Completed | Deterministic browser and automated tests |
+| Business/professional onboarding | Completed | Local fixture and API tests |
+| Capability statement paste extraction | Completed | Deterministic, confirmation required |
+| Document upload/website ingestion | Deferred | Safe URL validation exists; no uploader or crawler |
+| Capability ontology | Completed | 20 concepts, 36 aliases, no fuzzy matching |
+| SAM.gov adapter | Mocked transport | Request/normalization tests; not live-tested here |
+| Simpler.Grants.gov adapter | Mocked transport | Request/normalization tests; not live-tested here |
+| Deterministic fixture source | Live-tested locally | Eight curated records plus volume tests |
+| Requirement intelligence/amendments | Completed | Source passages, versions, stale evaluation tests |
+| Decision Engine 2.0 | Completed | Eligibility, fit, confidence, readiness, sensitivity |
+| Preference profile | Partially completed | Inspectable/resettable; intentionally no score influence |
+| Opportunity comparison | Completed | Up to four opportunities |
+| Team Assembly Engine | Completed | Bounded 1-3 member proposals and combined evaluation |
+| Connection lifecycle | Completed | Pending/accepted/declined/withdrawn/expired/converted |
+| Profile visibility | Completed | Audited field controls; local authorization tested |
+| Pursuit Space 2.0 | Completed | Matrix, risks, tasks, checkpoints, notes, brief, audit |
+| Notifications/watches | Partially completed | Seeded in-app events and watch persistence; no scheduler |
+| Global command search | Completed | Controlled intent parsing; no arbitrary SQL/code |
+| Analytics | Completed | Operational counts only; no fabricated win probability |
+| Optional GPT enrichment | Implemented, unvalidated live | Deterministic fallback used; no paid call |
+| Email/SMS/webhooks | Deferred | Documented extension point only |
+| Public deployment | Out of scope | Loopback local deployment only |

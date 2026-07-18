@@ -118,3 +118,38 @@ Validated evidence is stored in:
 - `screenshots/pursuit-space-desktop.png`
 - `screenshots/opportunity-field-mobile.png`
 - `screenshots/pursuit-space-mobile.png`
+
+## Opportunity Operating System Validation
+
+Preservation and branch controls:
+
+- Branch: `build-week-hyper-engineered-platform`, created from Opportunity Field commit `a9ca68f`.
+- Annotated preservation tag: `swambok-opportunity-field-validated-2026-07-17`.
+- `main` remained unchanged. No write, migration, service, container, or deployment command targeted `P:\docker\ctg_scanner`.
+
+Fresh-install validation applied migrations 1 through 4. Two consecutive `seed-demo --reset` commands each produced 4 users, 4 organizations, 5 profiles, and 8 opportunities. Fixture ingestion produced 8 records on 1 page with `partial=false` and no errors.
+
+Final result: **49 passed in 101.43 seconds**. Python compilation and `git diff --check` passed. Pytest again emitted the known post-success Windows `pytest-current` cleanup warning after exit code 0.
+
+Coverage includes ontology alias/no-overclaim behavior, profile extraction and confirmation, prompt-injection markers, safe URLs, raw source snapshots, requirements, amendments, stale evaluation, source metrics, Decision Engine 2.0, team optimization, compliance matrix, capture brief, tenant isolation, field modes and 40-record bounded rendering, comparison, command search, analytics, notifications, preferences, login throttling, audit chaining, presentation reset, visibility, full connection lifecycle, and accepted-connection enforcement before team formation.
+
+Docker 29.6.1 / Compose 5.3.0 validation:
+
+- Image rebuilt from the current tree and container reached `healthy`.
+- Runtime identity: `uid=100(swambok) gid=101(swambok)`.
+- Loopback binding: `127.0.0.1:8092`.
+- Health before and after restart: `{"status":"ok","database":"ok","schema":4,"mode":"demo","version":"0.2.0"}`.
+
+Browser rehearsal used the actual Docker application. The guided path requested an optimized Sentinel Ridge configuration, accepted the deterministic recipient response, formed the team, reached combined fit 100/confidence 95/readiness 82, displayed source-backed requirements, generated a capture brief, and recorded explicit human `GO`. The first rehearsal exposed a proposal button that could form a team before collaborator acceptance; API authorization and request-first UI were added, tested, rebuilt, and revalidated.
+
+At 1440x1000 and 390x844, document `scrollWidth` equaled `clientWidth`. The field retained 8 semantic nodes and a conventional fallback, arrow-key traversal changed and restored the active opportunity, and the browser console returned no warnings or errors. Reduced-motion behavior is covered by CSS/JavaScript contract tests; no browser media emulation is claimed.
+
+New screenshots:
+
+- `screenshots/opportunity-os-field-desktop.png`
+- `screenshots/opportunity-os-decision-anatomy-desktop.png`
+- `screenshots/opportunity-os-pursuit-desktop.png`
+- `screenshots/opportunity-os-field-mobile.png`
+- `screenshots/opportunity-os-pursuit-mobile.png`
+
+No live SAM.gov, Simpler.Grants.gov, or paid model call was made. No public deployment, external submission, or production modification occurred.

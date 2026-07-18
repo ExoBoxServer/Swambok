@@ -26,6 +26,7 @@
       <span>team fit</span>
       <h2>{{ pursuit.title }}</h2>
       <small>{{ pursuit.evaluation.confidence_score if pursuit.evaluation else '--' }} confidence</small>
+      <small>{{ pursuit.evaluation.readiness_score if pursuit.evaluation else '--' }} readiness</small>
     </div>
 
     <div class="mission-node mission-team">
@@ -47,7 +48,7 @@
     <div class="mission-node mission-evidence">
       <span>Decision provenance</span>
       <strong>{{ pursuit.audit|length }} audit events</strong>
-      <small>{{ pursuit.evaluation.evaluation_version if pursuit.evaluation else 'evaluation unavailable' }}</small>
+      <small>{{ pursuit.evaluation.evaluation_version if pursuit.evaluation else 'evaluation unavailable' }} / {{ pursuit.amendments|length }} amendment events</small>
     </div>
 
     <div class="deadline-gauge"><span>Deadline pressure</span><strong>{{ pursuit.opportunity.close_date or 'Unknown' }}</strong></div>
@@ -65,6 +66,21 @@
   </section>
 
   <div class="pursuit-operations">
+    <section class="operation-band requirements-band span-operations">
+      <header><p class="eyebrow">Compliance and readiness matrix</p><h2>Requirements stay tied to source evidence</h2><span>{{ pursuit.requirements|selectattr('status','equalto','satisfied')|list|length }} / {{ pursuit.requirements|length }} satisfied</span></header>
+      <div class="matrix-table"><div class="matrix-row header"><span>Requirement</span><span>Source</span><span>Owner / coverage</span><span>Human status</span></div>{% for item in pursuit.requirements %}<div class="matrix-row"><strong>{{ item.normalized_name }}<small>{{ 'Mandatory' if item.mandatory else 'Optional / inferred' }} / {{ item.requirement_type }}</small></strong><span>{{ item.source_passage }}<small>{{ item.source_location }}</small></span><span>{{ item.satisfied_by or item.assigned_owner or 'Unassigned' }}<small>{{ item.supporting_artifact or 'No supporting artifact yet' }}</small></span><label><span class="sr-only">Status for {{ item.normalized_name }}</span><select data-requirement-status data-pursuit-id="{{ pursuit.id }}" data-matrix-id="{{ item.id }}">{% for status in ['unreviewed','understood','satisfied','partially satisfied','blocked','not applicable','unknown'] %}<option value="{{ status }}" {% if item.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select><span class="review-confirm"><input type="checkbox" data-requirement-confirm {% if item.reviewer_confirmed %}checked{% endif %}> reviewer confirmed</span></label></div>{% endfor %}</div>
+    </section>
+
+    <section class="operation-band checkpoint-band">
+      <header><p class="eyebrow">Human checkpoints</p><h2>Pursuit governance</h2></header>
+      <div class="checkpoint-list">{% for item in pursuit.checkpoints %}<div><span><strong>{{ item.checkpoint }}</strong><small>{{ item.status }}{% if item.human_required %} / human required{% endif %}</small></span><button type="button" class="button secondary" data-checkpoint-id="{{ item.id }}" data-pursuit-id="{{ pursuit.id }}" data-next-status="{{ 'pending' if item.status == 'complete' else 'complete' }}">{{ 'Reopen' if item.status == 'complete' else 'Complete' }}</button></div>{% endfor %}</div>
+    </section>
+
+    <section class="operation-band risk-band">
+      <header><p class="eyebrow">Risk register</p><h2>Execution exposure</h2></header>
+      <div class="risk-register">{% for item in pursuit.risks %}<article><strong>{{ item.risk }}</strong><span>{{ item.likelihood }} likelihood / {{ item.impact }} impact / {{ item.status }}</span><small>{{ item.mitigation or 'Mitigation not assigned' }}</small></article>{% else %}<span class="muted-text">No current risks recorded.</span>{% endfor %}</div>
+      <form data-risk-form data-pursuit-id="{{ pursuit.id }}" class="risk-form"><label>Risk<input name="risk" required></label><label>Mitigation<input name="mitigation"></label><div><label>Likelihood<select name="likelihood"><option>low</option><option selected>medium</option><option>high</option></select></label><label>Impact<select name="impact"><option>low</option><option>medium</option><option selected>high</option></select></label></div><button class="button secondary" type="submit">Add risk</button></form>
+    </section>
     <section class="operation-band decision-band">
       <header><p class="eyebrow">Current decision structure</p><h2>Why this mission holds together</h2></header>
       <div class="operation-grid">
@@ -88,6 +104,12 @@
     <section class="operation-band audit-band">
       <header><p class="eyebrow">Audit trail</p><h2>Decision timeline</h2></header>
       <div class="mission-timeline">{% for event in pursuit.audit %}<div><i aria-hidden="true"></i><span><strong>{{ event.action|replace('.',' ') }}</strong><small>{{ event.created_at }} / {{ event.source }}</small></span></div>{% else %}<div><i aria-hidden="true"></i><span><strong>Pursuit opened</strong><small>Audit records will appear as the team works.</small></span></div>{% endfor %}</div>
+    </section>
+
+    <section class="operation-band capture-band span-operations">
+      <header><p class="eyebrow">Contextual assistance</p><h2>Evidence-backed capture brief</h2><span>Human review required</span></header>
+      <div class="capture-brief-control"><div><strong>{{ 'Brief available' if pursuit.capture_brief else 'No brief generated' }}</strong><p>Source-derived statements retain requirement and passage references. The brief is decision support, not a proposal.</p></div>{% if pursuit.capture_brief %}<a class="button secondary" href="/pursuits/{{ pursuit.id }}/capture-brief">Download Markdown</a>{% else %}<button class="button accent" type="button" data-capture-brief data-pursuit-id="{{ pursuit.id }}">Create capture brief</button>{% endif %}</div>
+      {% if pursuit.amendments %}<div class="pursuit-amendments"><strong>Amendment review</strong>{% for item in pursuit.amendments %}<span>{{ item.summary }} <small>{{ item.created_at }} / human review {{ 'required' if item.requires_human_review else 'not required' }}</small></span>{% endfor %}</div>{% endif %}
     </section>
   </div>
 </section>

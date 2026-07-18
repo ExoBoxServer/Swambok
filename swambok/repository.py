@@ -7,7 +7,9 @@ from typing import Any
 
 from .config import Settings
 from .db import Database, json_text, new_id, utc_now
+from .intelligence import CapabilityStatementExtractor, RequirementIntelligence
 from .models import Evaluation, NormalizedOpportunity, ProfileSnapshot
+from .ontology import CapabilityOntology, normalize_capability_text
 from .security import new_token, token_hash
 
 
@@ -24,6 +26,12 @@ class Repository:
     def __init__(self, db: Database, settings: Settings):
         self.db = db
         self.settings = settings
+        self.ontology = CapabilityOntology.from_path(settings.fixture_dir / "capability_ontology.json")
+        self.requirement_intelligence = RequirementIntelligence(self.ontology)
+
+    @staticmethod
+    def _load_public(value: str | None) -> Any:
+        return _load(value, {})
 
     def create_session(self, user_id: str) -> tuple[str, str]:
         raw = new_token()
@@ -41,6 +49,18 @@ class Repository:
 
     def user_by_email(self, email: str):
         return self.db.one("SELECT * FROM users WHERE lower(email)=lower(?) AND active=1", (email.strip(),))
+
+    def login_allowed(self, email: str, *, limit: int = 5, window_minutes: int = 15) -> bool:
+        identity = token_hash(email.strip().lower(), self.settings.secret_key)
+        cutoff = (datetime.now(timezone.utc) - timedelta(minutes=window_minutes)).isoformat(timespec="seconds")
+        row = self.db.one("SELECT COUNT(*) count FROM login_attempts WHERE identity_hash=? AND successful=0 AND attempted_at>=?", (identity, cutoff))
+        return not row or row["count"] < limit
+
+    def record_login_attempt(self, email: str, successful: bool) -> None:
+        identity = token_hash(email.strip().lower(), self.settings.secret_key)
+        self.db.execute("INSERT INTO login_attempts(id,identity_hash,successful,attempted_at) VALUES(?,?,?,?)", (new_id("login"), identity, int(successful), utc_now()))
+        if successful:
+            self.db.execute("DELETE FROM login_attempts WHERE identity_hash=? AND successful=0", (identity,))
 
     def context_for_session(self, raw_token: str | None) -> dict[str, Any] | None:
         if not raw_token:
@@ -87,15 +107,20 @@ class Repository:
                 "id": new_id("profile"), "profile_type": profile_type,
                 "display_name": values.get("display_name") or context["display_name"],
             }
-        for field in ["display_name", "description", "location", "availability", "clearance"]:
+        for field in ["display_name", "description", "location", "availability", "clearance", "legal_name", "website", "employee_range", "revenue_range", "uei", "cage_code", "available_capacity"]:
             if field in values:
                 data[field] = str(values[field])[:2000]
-        for field in ["capabilities", "technologies", "certifications", "collaboration_preferences", "service_area", "naics", "psc"]:
+        for field in ["capabilities", "technologies", "certifications", "collaboration_preferences", "service_area", "naics", "psc", "socioeconomic_designations", "insurance", "preferred_opportunity_types", "geographic_preferences", "business_development_goals", "cloud_platforms", "engagement_preferences", "portfolio_links"]:
             if field in values:
                 raw = values[field]
                 data[field] = [str(item).strip() for item in (raw if isinstance(raw, list) else str(raw).split(",")) if str(item).strip()][:50]
         if "remote_delivery" in values:
             data["remote_delivery"] = bool(values["remote_delivery"])
+        for field in ["organization_size", "preferred_contract_min", "preferred_contract_max", "bonding_capacity"]:
+            if field in values and values[field] not in {None, ""}:
+                data[field] = int(values[field])
+        if "sam_registered" in values:
+            data["sam_registered"] = values["sam_registered"] if isinstance(values["sam_registered"], bool) else str(values["sam_registered"]).lower() in {"true", "yes", "1", "registered"}
         profile = ProfileSnapshot.model_validate(data)
         before = current.model_dump(mode="json") if current else None
         now = utc_now()
@@ -106,7 +131,96 @@ class Repository:
             (profile.id, profile.profile_type, context.get("organization_id"), None if context.get("organization_id") else context["user_id"], profile.display_name, json_text(profile.model_dump(mode="json")), "{}", profile.verification_state, now, now),
         )
         self.db.audit("profile.changed", "profile", profile.id, organization_id=context.get("organization_id"), actor_user_id=context["user_id"], before=before, after=profile.model_dump(mode="json"))
+        self.sync_profile_capabilities(profile, fact_status="user-entered")
         return profile
+
+    def profile_visibility(self, context: dict[str, Any]) -> dict[str, str]:
+        profile = self.owned_profile(context)
+        if not profile:
+            return {}
+        rows = self.db.all(
+            "SELECT field_name,visibility FROM profile_field_visibility WHERE profile_id=? ORDER BY field_name",
+            (profile.id,),
+        )
+        return {row["field_name"]: row["visibility"] for row in rows}
+
+    def update_profile_visibility(self, context: dict[str, Any], field_name: str, visibility: str) -> None:
+        profile = self.owned_profile(context)
+        if not profile:
+            raise LookupError("Profile not found")
+        allowed_visibility = {"public", "connected", "pursuit-team", "organization-only", "private"}
+        allowed_fields = set(ProfileSnapshot.model_fields) - {"id", "profile_type", "fact_status"}
+        if field_name not in allowed_fields or visibility not in allowed_visibility:
+            raise ValueError("Unsupported profile visibility setting")
+        before = self.db.one(
+            "SELECT visibility FROM profile_field_visibility WHERE profile_id=? AND field_name=?",
+            (profile.id, field_name),
+        )
+        self.db.execute(
+            """INSERT INTO profile_field_visibility(profile_id,field_name,visibility,updated_at) VALUES(?,?,?,?)
+               ON CONFLICT(profile_id,field_name) DO UPDATE SET visibility=excluded.visibility,updated_at=excluded.updated_at""",
+            (profile.id, field_name, visibility, utc_now()),
+        )
+        self.db.audit(
+            "profile.visibility_changed", "profile", profile.id,
+            organization_id=context.get("organization_id"), actor_user_id=context["user_id"],
+            before={field_name: before["visibility"] if before else None}, after={field_name: visibility},
+        )
+
+    def sync_profile_capabilities(self, profile: ProfileSnapshot, *, fact_status: str) -> None:
+        now = utc_now()
+        for original in [*profile.capabilities, *profile.technologies, *profile.certifications, *profile.cloud_platforms]:
+            concept = self.ontology.resolve(original)
+            if not concept:
+                continue
+            capability_id = "pcap_" + hashlib.sha256(f"{profile.id}|{concept.id}|{original}".encode()).hexdigest()[:16]
+            self.db.execute(
+                """INSERT INTO profile_capabilities(id,profile_id,capability_id,original_text,proficiency,fact_status,verification_state,source,evidence_json,created_at,updated_at)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(profile_id,capability_id,original_text) DO UPDATE SET
+                   fact_status=excluded.fact_status,verification_state=excluded.verification_state,updated_at=excluded.updated_at""",
+                (capability_id, profile.id, concept.id, original, "working", fact_status, profile.verification_state, "profile", "[]", now, now),
+            )
+
+    def extract_profile_candidates(self, context: dict[str, Any], text: str, source: str = "pasted capability statement") -> dict[str, Any]:
+        profile = self.owned_profile(context)
+        if not profile:
+            raise LookupError("Create a profile before extracting capability facts")
+        candidates, warnings = CapabilityStatementExtractor(self.ontology).extract(text, source=source)
+        for candidate in candidates:
+            candidate_id = new_id("fact")
+            self.db.execute(
+                "INSERT INTO profile_fact_candidates(id,profile_id,field_name,original_text,normalized_value_json,fact_status,confidence,source,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
+                (candidate_id, profile.id, candidate.field_name, candidate.original_text, json_text(candidate.normalized_value), candidate.fact_status, candidate.confidence, candidate.source, utc_now()),
+            )
+        self.db.audit("profile.candidates_extracted", "profile", profile.id, organization_id=context.get("organization_id"), actor_user_id=context["user_id"], after={"candidate_count": len(candidates), "warnings": warnings}, source="document-intelligence", rule_version="capability-statement-1.0")
+        return {"candidates": candidates, "warnings": warnings}
+
+    def profile_fact_candidates(self, context: dict[str, Any]) -> list[dict[str, Any]]:
+        profile = self.owned_profile(context)
+        if not profile:
+            return []
+        return [{**dict(row), "normalized_value": _load(row["normalized_value_json"], "")} for row in self.db.all("SELECT * FROM profile_fact_candidates WHERE profile_id=? ORDER BY created_at DESC", (profile.id,))]
+
+    def confirm_profile_candidate(self, context: dict[str, Any], candidate_id: str) -> ProfileSnapshot:
+        profile = self.owned_profile(context)
+        if not profile:
+            raise PermissionError("Profile not found")
+        row = self.db.one("SELECT * FROM profile_fact_candidates WHERE id=? AND profile_id=?", (candidate_id, profile.id))
+        if not row:
+            raise PermissionError("Candidate is outside this profile")
+        data = profile.model_dump(mode="json")
+        field = row["field_name"]
+        if field not in data or not isinstance(data[field], list):
+            raise ValueError("Candidate field cannot be confirmed")
+        value = _load(row["normalized_value_json"], "")
+        data[field] = list(dict.fromkeys([*data[field], str(value)]))
+        data.setdefault("fact_status", {})[field] = "user-confirmed"
+        updated = ProfileSnapshot.model_validate(data)
+        self.db.execute("UPDATE profiles SET public_summary_json=?,updated_at=? WHERE id=?", (json_text(updated.model_dump(mode="json")), utc_now(), profile.id))
+        self.db.execute("UPDATE profile_fact_candidates SET fact_status='user-confirmed',confirmed_by_user_id=?,confirmed_at=? WHERE id=?", (context["user_id"], utc_now(), candidate_id))
+        self.sync_profile_capabilities(updated, fact_status="user-confirmed")
+        self.db.audit("profile.candidate_confirmed", "profile_fact_candidate", candidate_id, organization_id=context.get("organization_id"), actor_user_id=context["user_id"], after={"field": field, "value": value})
+        return updated
 
     def list_profiles(self, *, exclude_organization_id: str | None = None, keyword: str = "", profile_type: str = "") -> list[ProfileSnapshot]:
         rows = self.db.all("SELECT * FROM profiles WHERE searchable=1 ORDER BY display_name")
@@ -126,10 +240,30 @@ class Repository:
         row = self.db.one("SELECT normalized_json FROM opportunities WHERE id=?", (opportunity_id,))
         return NormalizedOpportunity.model_validate(_load(row["normalized_json"], {})) if row else None
 
-    def upsert_opportunity(self, opportunity: NormalizedOpportunity) -> None:
+    def upsert_opportunity(self, opportunity: NormalizedOpportunity) -> str:
         payload = opportunity.model_dump(mode="json")
         content_hash = hashlib.sha256(json_text(payload).encode()).hexdigest()
         now = utc_now()
+        existing = self.db.one("SELECT content_hash,normalized_json FROM opportunities WHERE source=? AND source_id=?", (opportunity.source, opportunity.source_id))
+        outcome = "accepted"
+        if existing and existing["content_hash"] == content_hash:
+            outcome = "duplicate"
+        elif existing:
+            old_payload = _load(existing["normalized_json"], {})
+            changed_fields = sorted(key for key in set(old_payload) | set(payload) if old_payload.get(key) != payload.get(key))
+            sequence_row = self.db.one("SELECT COALESCE(MAX(sequence),0)+1 sequence FROM opportunity_amendments WHERE opportunity_id=?", (opportunity.id,))
+            sequence = sequence_row["sequence"] if sequence_row else 1
+            deadline_changed = "close_date" in changed_fields
+            requirements_changed = bool({"explicit_requirements", "inferred_requirements", "mandatory_certifications", "required_clearance", "eligibility", "set_aside"} & set(changed_fields))
+            amendment_id = new_id("amd")
+            summary = "Changed: " + ", ".join(changed_fields)
+            self.db.execute(
+                """INSERT INTO opportunity_amendments(id,opportunity_id,sequence,source_updated_at,changed_fields_json,previous_hash,current_hash,summary,deadline_changed,requirements_changed,requires_human_review,created_at)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,1,?)""",
+                (amendment_id, opportunity.id, sequence, payload.get("source_specific", {}).get("last_modified"), json_text(changed_fields), existing["content_hash"], content_hash, summary, int(deadline_changed), int(requirements_changed), now),
+            )
+            self.db.execute("UPDATE evaluations SET stale=1 WHERE opportunity_id=?", (opportunity.id,))
+            outcome = "amended"
         self.db.execute(
             """INSERT INTO opportunities(id,source,source_id,kind,title,agency,status,posted_date,close_date,description,source_url,
                    normalized_json,source_specific_json,fixture_backed,content_hash,first_seen_at,last_seen_at)
@@ -147,30 +281,101 @@ class Repository:
                 int(opportunity.fixture_backed), content_hash, now, now,
             ),
         )
+        raw_hash = hashlib.sha256(json_text(opportunity.source_specific).encode()).hexdigest()
+        raw_id = "raw_" + hashlib.sha256(f"{opportunity.id}|{raw_hash}".encode()).hexdigest()[:16]
+        self.db.execute(
+            "INSERT OR IGNORE INTO opportunity_raw_payloads(id,opportunity_id,source,content_hash,payload_json,received_at,fixture_backed) VALUES(?,?,?,?,?,?,?)",
+            (raw_id, opportunity.id, opportunity.source, raw_hash, json_text(opportunity.source_specific), now, int(opportunity.fixture_backed)),
+        )
+        self.sync_opportunity_requirements(opportunity)
+        return outcome
+
+    def sync_opportunity_requirements(self, opportunity: NormalizedOpportunity) -> list[dict[str, Any]]:
+        sequence_row = self.db.one("SELECT COALESCE(MAX(sequence),0)+1 version FROM opportunity_amendments WHERE opportunity_id=?", (opportunity.id,))
+        version = sequence_row["version"] if sequence_row else 1
+        requirements = self.requirement_intelligence.extract(opportunity, version=version)
+        self.db.execute("UPDATE opportunity_requirements SET active=0 WHERE opportunity_id=?", (opportunity.id,))
+        now = utc_now()
+        for requirement in requirements:
+            self.db.execute(
+                """INSERT INTO opportunity_requirements(id,opportunity_id,capability_id,requirement_type,requirement_text,normalized_name,mandatory,source_location,source_document_id,confidence,extraction_method,confirmation_state,source_passage,version,active,created_at,updated_at)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?) ON CONFLICT(opportunity_id,normalized_name,source_location,version) DO UPDATE SET
+                   active=1,requirement_text=excluded.requirement_text,source_passage=excluded.source_passage,updated_at=excluded.updated_at""",
+                (requirement.id, requirement.opportunity_id, requirement.capability_id, requirement.requirement_type, requirement.requirement_text, requirement.normalized_name, int(requirement.mandatory), requirement.source_location, requirement.source_document_id, requirement.confidence, requirement.extraction_method, requirement.confirmation_state, requirement.source_passage, requirement.version, now, now),
+            )
+        return self.requirements(opportunity.id)
+
+    def requirements(self, opportunity_id: str, *, active_only: bool = True) -> list[dict[str, Any]]:
+        sql = "SELECT * FROM opportunity_requirements WHERE opportunity_id=?"
+        if active_only:
+            sql += " AND active=1"
+        sql += " ORDER BY mandatory DESC, requirement_type, normalized_name"
+        return [dict(row) for row in self.db.all(sql, (opportunity_id,))]
+
+    def amendments(self, opportunity_id: str) -> list[dict[str, Any]]:
+        return [{**dict(row), "changed_fields": _load(row["changed_fields_json"], [])} for row in self.db.all("SELECT * FROM opportunity_amendments WHERE opportunity_id=? ORDER BY sequence DESC", (opportunity_id,))]
+
+    def source_health(self) -> list[dict[str, Any]]:
+        rows = self.db.all("SELECT * FROM source_runs ORDER BY started_at DESC")
+        latest: dict[str, dict[str, Any]] = {}
+        for row in rows:
+            item = dict(row)
+            item["last_attempted_sync"] = item["started_at"]
+            item["last_successful_sync"] = item["completed_at"] if item["status"] == "success" else None
+            latest.setdefault(item["source"], item)
+            if not latest[item["source"]].get("last_successful_sync") and item["status"] == "success":
+                latest[item["source"]]["last_successful_sync"] = item["completed_at"]
+        return list(latest.values())
+
+    def create_notification(self, organization_id: str, event_type: str, title: str, body: str, object_type: str, object_id: str, *, user_id: str | None = None, fixture_backed: bool = False) -> str:
+        notification_id = new_id("not")
+        self.db.execute(
+            "INSERT INTO notifications(id,organization_id,user_id,event_type,title,body,object_type,object_id,fixture_backed,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (notification_id, organization_id, user_id, event_type, title[:240], body[:2000], object_type, object_id, int(fixture_backed), utc_now()),
+        )
+        return notification_id
+
+    def notifications(self, context: dict[str, Any], *, unread_only: bool = False) -> list[dict[str, Any]]:
+        sql = "SELECT * FROM notifications WHERE organization_id=? AND (user_id IS NULL OR user_id=?)"
+        if unread_only:
+            sql += " AND read_at IS NULL"
+        sql += " ORDER BY created_at DESC LIMIT 100"
+        return [dict(row) for row in self.db.all(sql, (context["organization_id"], context["user_id"]))]
+
+    def mark_notification_read(self, context: dict[str, Any], notification_id: str) -> None:
+        row = self.db.one("SELECT id FROM notifications WHERE id=? AND organization_id=? AND (user_id IS NULL OR user_id=?)", (notification_id, context["organization_id"], context["user_id"]))
+        if not row:
+            raise PermissionError("Notification is outside this organization")
+        self.db.execute("UPDATE notifications SET read_at=? WHERE id=?", (utc_now(), notification_id))
 
     def save_evaluation(self, organization_id: str, evaluation: Evaluation) -> Evaluation:
         self.db.execute(
             """INSERT INTO evaluations(id,organization_id,profile_id,opportunity_id,evaluation_json,recommendation,fit_score,
-                   confidence_score,evaluation_version,model_version,input_hash,created_at)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+                   confidence_score,evaluation_version,model_version,input_hash,created_at,readiness_score,eligibility_state,stale)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                ON CONFLICT(organization_id,profile_id,opportunity_id,input_hash) DO UPDATE SET
                    evaluation_json=excluded.evaluation_json,recommendation=excluded.recommendation,
-                   fit_score=excluded.fit_score,confidence_score=excluded.confidence_score,model_version=excluded.model_version""",
+                   fit_score=excluded.fit_score,confidence_score=excluded.confidence_score,model_version=excluded.model_version,
+                   readiness_score=excluded.readiness_score,eligibility_state=excluded.eligibility_state,stale=0""",
             (
                 evaluation.id, organization_id, evaluation.profile_id, evaluation.opportunity_id,
                 json_text(evaluation.model_dump(mode="json")), evaluation.recommendation.value,
                 evaluation.fit_score, evaluation.confidence_score, evaluation.evaluation_version,
-                evaluation.model_version, evaluation.input_hash, utc_now(),
+                evaluation.model_version, evaluation.input_hash, utc_now(), evaluation.readiness_score, evaluation.eligibility_state, int(evaluation.stale),
             ),
         )
         return evaluation
 
     def latest_evaluation(self, organization_id: str, opportunity_id: str) -> Evaluation | None:
         row = self.db.one(
-            "SELECT evaluation_json FROM evaluations WHERE organization_id=? AND opportunity_id=? ORDER BY created_at DESC LIMIT 1",
+            "SELECT evaluation_json,stale FROM evaluations WHERE organization_id=? AND opportunity_id=? ORDER BY created_at DESC LIMIT 1",
             (organization_id, opportunity_id),
         )
-        return Evaluation.model_validate(_load(row["evaluation_json"], {})) if row else None
+        if not row:
+            return None
+        evaluation = Evaluation.model_validate(_load(row["evaluation_json"], {}))
+        evaluation.stale = bool(row["stale"])
+        return evaluation
 
     def list_opportunities(self, organization_id: str, **filters) -> list[dict[str, Any]]:
         rows = self.db.all("SELECT * FROM opportunities ORDER BY close_date, posted_date DESC")
@@ -212,14 +417,16 @@ class Repository:
     def reset_preferences(self, context: dict[str, Any]) -> None:
         before = self.db.one("SELECT COUNT(*) count FROM decisions WHERE organization_id=?", (context["organization_id"],))["count"]
         self.db.execute("DELETE FROM decisions WHERE organization_id=?", (context["organization_id"],))
+        self.db.execute("DELETE FROM preference_profiles WHERE organization_id=?", (context["organization_id"],))
         self.db.audit("preferences.reset", "organization", context["organization_id"], organization_id=context["organization_id"], actor_user_id=context["user_id"], before={"decision_count": before}, after={"decision_count": 0})
 
     def create_connection_request(self, context: dict[str, Any], target_profile_id: str, opportunity_id: str, message: str, requested_role: str, capabilities: list[str]) -> str:
         request_id = new_id("conn")
+        expires_at = (datetime.now(timezone.utc) + timedelta(days=14)).isoformat()
         self.db.execute(
             """INSERT INTO connection_requests(id,requester_user_id,requester_organization_id,target_profile_id,opportunity_id,message,
-                   requested_role,capabilities_sought_json,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)""",
-            (request_id, context["user_id"], context["organization_id"], target_profile_id, opportunity_id or None, message[:1000], requested_role[:120], json_text(capabilities), "pending", utc_now()),
+                   requested_role,capabilities_sought_json,status,created_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            (request_id, context["user_id"], context["organization_id"], target_profile_id, opportunity_id or None, message[:1000], requested_role[:120], json_text(capabilities), "pending", utc_now(), expires_at),
         )
         self.db.audit("connection.requested", "connection_request", request_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], after={"target_profile_id": target_profile_id, "opportunity_id": opportunity_id, "requested_role": requested_role})
         return request_id
@@ -228,6 +435,10 @@ class Repository:
         return self.db.one("SELECT * FROM connection_requests WHERE id=?", (request_id,))
 
     def list_connections(self, context: dict[str, Any]) -> list[dict[str, Any]]:
+        self.db.execute(
+            "UPDATE connection_requests SET status='expired' WHERE status='pending' AND expires_at IS NOT NULL AND expires_at<?",
+            (utc_now(),),
+        )
         rows = self.db.all(
             """SELECT c.*,p.display_name target_name,o.title opportunity_title FROM connection_requests c
                JOIN profiles p ON p.id=c.target_profile_id LEFT JOIN opportunities o ON o.id=c.opportunity_id
@@ -235,6 +446,24 @@ class Repository:
             (context["organization_id"], context["organization_id"], context["user_id"]),
         )
         return [dict(row) for row in rows]
+
+    def withdraw_connection(self, context: dict[str, Any], request_id: str) -> None:
+        row = self.db.one("SELECT * FROM connection_requests WHERE id=?", (request_id,))
+        if not row:
+            raise LookupError("Connection request not found")
+        if row["requester_user_id"] != context["user_id"] or row["requester_organization_id"] != context["organization_id"]:
+            raise PermissionError("Only the requester can withdraw this connection")
+        if row["status"] != "pending":
+            raise ValueError("Only a pending connection can be withdrawn")
+        self.db.execute(
+            "UPDATE connection_requests SET status='withdrawn',withdrawn_at=? WHERE id=?",
+            (utc_now(), request_id),
+        )
+        self.db.audit(
+            "connection.withdrawn", "connection_request", request_id,
+            organization_id=context["organization_id"], actor_user_id=context["user_id"],
+            before={"status": "pending"}, after={"status": "withdrawn"},
+        )
 
     def respond_connection(self, context: dict[str, Any], request_id: str, status: str, *, demo_override: bool = False) -> None:
         row = self.db.one(
@@ -255,8 +484,25 @@ class Repository:
         )
         self.db.audit("connection.responded", "connection_request", request_id, organization_id=row["requester_organization_id"], actor_user_id=context["user_id"], before={"status": "pending"}, after={"status": status}, source="demo" if demo_override else "web")
 
-    def create_team(self, context: dict[str, Any], opportunity_id: str, name: str, member_profile_ids: list[str]) -> str:
+    def team_members_are_authorized(self, context: dict[str, Any], opportunity_id: str, member_profile_ids: list[str]) -> bool:
+        for profile_id in set(member_profile_ids):
+            profile_row = self.db.one("SELECT organization_id,user_id FROM profiles WHERE id=?", (profile_id,))
+            if not profile_row:
+                return False
+            if profile_row["organization_id"] == context["organization_id"] or profile_row["user_id"] == context["user_id"]:
+                continue
+            accepted = self.db.one(
+                """SELECT id FROM connection_requests WHERE requester_organization_id=? AND opportunity_id=?
+                   AND target_profile_id=? AND status='accepted' ORDER BY responded_at DESC LIMIT 1""",
+                (context["organization_id"], opportunity_id, profile_id),
+            )
+            if not accepted:
+                return False
+        return True
+
+    def create_team(self, context: dict[str, Any], opportunity_id: str, name: str, member_profile_ids: list[str], member_roles: dict[str, str] | None = None) -> str:
         team_id = new_id("team")
+        member_roles = member_roles or {}
         primary = self.organization_profile(context["organization_id"])
         with self.db.connect() as conn:
             conn.execute("INSERT INTO teams(id,organization_id,opportunity_id,name,owner_user_id,status,created_at) VALUES(?,?,?,?,?,'forming',?)", (team_id, context["organization_id"], opportunity_id, name[:180], context["user_id"], utc_now()))
@@ -264,8 +510,17 @@ class Repository:
             for profile_id in all_ids:
                 profile = self.profile(profile_id)
                 if profile:
-                    conn.execute("INSERT INTO team_members(team_id,profile_id,role,capabilities_json,joined_at) VALUES(?,?,?,?,?)", (team_id, profile_id, "Lead" if profile_id == primary.id else "Specialist partner", json_text(profile.capabilities), utc_now()))
-        self.db.audit("team.created", "team", team_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], after={"opportunity_id": opportunity_id, "members": member_profile_ids})
+                    role = "Lead" if profile_id == primary.id else str(member_roles.get(profile_id) or "Specialist partner")[:120]
+                    conn.execute("INSERT INTO team_members(team_id,profile_id,role,capabilities_json,joined_at) VALUES(?,?,?,?,?)", (team_id, profile_id, role, json_text(profile.capabilities), utc_now()))
+            if member_profile_ids:
+                placeholders = ",".join("?" for _ in member_profile_ids)
+                conn.execute(
+                    f"""UPDATE connection_requests SET status='converted',converted_at=?,converted_team_id=?
+                        WHERE requester_organization_id=? AND opportunity_id=? AND status='accepted'
+                        AND target_profile_id IN ({placeholders})""",
+                    (utc_now(), team_id, context["organization_id"], opportunity_id, *member_profile_ids),
+                )
+        self.db.audit("team.created", "team", team_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], after={"opportunity_id": opportunity_id, "members": member_profile_ids, "roles": member_roles})
         return team_id
 
     def team(self, context: dict[str, Any], team_id: str) -> dict[str, Any] | None:
@@ -280,6 +535,7 @@ class Repository:
         if existing:
             if team_id:
                 self.db.execute("UPDATE pursuits SET team_id=?,remaining_gaps_json=?,updated_at=? WHERE id=?", (team_id, json_text(remaining_gaps), utc_now(), existing["id"]))
+            self.ensure_pursuit_governance(context, str(existing["id"]))
             return str(existing["id"])
         opportunity = self.opportunity(opportunity_id)
         if not opportunity:
@@ -291,10 +547,74 @@ class Repository:
                VALUES(?,?,?,?,?,?,'undecided',?,?,?,?)""",
             (pursuit_id, context["organization_id"], opportunity_id, team_id, context["user_id"], opportunity.title, evaluation_id, json_text(remaining_gaps), now, now),
         )
-        for title in ["Confirm official notice and amendments", "Resolve mandatory capability gaps", "Draft human go/no-go brief", "Assign compliance review"]:
-            self.db.execute("INSERT INTO pursuit_tasks(id,pursuit_id,title,completed,created_at) VALUES(?,?,?,0,?)", (new_id("task"), pursuit_id, title, now))
+        for title, priority in [("Confirm official notice and amendments", "high"), ("Resolve mandatory capability gaps", "high"), ("Draft human go/no-go brief", "medium"), ("Assign compliance review", "high")]:
+            self.db.execute("INSERT INTO pursuit_tasks(id,pursuit_id,title,completed,status,priority,created_at,updated_at) VALUES(?,?,?,0,'open',?,?,?)", (new_id("task"), pursuit_id, title, priority, now, now))
         self.db.audit("pursuit.created", "pursuit", pursuit_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], after={"opportunity_id": opportunity_id, "team_id": team_id})
+        self.ensure_pursuit_governance(context, pursuit_id)
         return pursuit_id
+
+    def _profile_satisfies_requirement(self, profile: ProfileSnapshot, requirement: dict[str, Any]) -> bool:
+        if requirement["requirement_type"] == "deadline":
+            return True
+        values = [*profile.capabilities, *profile.technologies, *profile.certifications, profile.clearance, *profile.socioeconomic_designations]
+        target = normalize_capability_text(requirement["normalized_name"])
+        canonical_values = [normalize_capability_text(self.ontology.canonical_name(value)) for value in values if value]
+        canonical_target = normalize_capability_text(self.ontology.canonical_name(requirement["normalized_name"]))
+        return any(canonical_target == value or canonical_target in value or value in canonical_target for value in canonical_values if value) or target in canonical_values
+
+    def ensure_pursuit_governance(self, context: dict[str, Any], pursuit_id: str) -> None:
+        pursuit = self.db.one("SELECT * FROM pursuits WHERE id=? AND organization_id=?", (pursuit_id, context["organization_id"]))
+        if not pursuit:
+            raise PermissionError("Pursuit is outside this organization")
+        profiles = [self.organization_profile(context["organization_id"])]
+        if pursuit["team_id"]:
+            team = self.team(context, pursuit["team_id"])
+            if team:
+                profiles = [ProfileSnapshot.model_validate(member["profile"]) for member in team["members"]]
+        now = utc_now()
+        for requirement in self.requirements(pursuit["opportunity_id"]):
+            satisfied_by = next((profile.id for profile in profiles if self._profile_satisfies_requirement(profile, requirement)), None)
+            if requirement["requirement_type"] in {"deadline", "eligibility"}:
+                status = "understood"
+            elif satisfied_by:
+                status = "satisfied"
+            elif requirement["mandatory"]:
+                status = "blocked"
+            else:
+                status = "unknown"
+            matrix_id = "matrix_" + hashlib.sha256(f"{pursuit_id}|{requirement['id']}".encode()).hexdigest()[:16]
+            self.db.execute(
+                """INSERT INTO pursuit_requirements(id,pursuit_id,requirement_id,status,satisfied_by_profile_id,risk_level,updated_at)
+                   VALUES(?,?,?,?,?,?,?) ON CONFLICT(pursuit_id,requirement_id) DO UPDATE SET
+                   status=CASE WHEN pursuit_requirements.reviewer_confirmed=1 THEN pursuit_requirements.status ELSE excluded.status END,
+                   satisfied_by_profile_id=CASE WHEN pursuit_requirements.reviewer_confirmed=1 THEN pursuit_requirements.satisfied_by_profile_id ELSE excluded.satisfied_by_profile_id END,
+                   updated_at=excluded.updated_at""",
+                (matrix_id, pursuit_id, requirement["id"], status, satisfied_by, "high" if requirement["mandatory"] and not satisfied_by else "low", now),
+            )
+        evaluation = self.latest_evaluation(context["organization_id"], pursuit["opportunity_id"])
+        if evaluation:
+            for risk in evaluation.risks:
+                risk_id = "risk_" + hashlib.sha256(f"{pursuit_id}|{risk}".encode()).hexdigest()[:16]
+                self.db.execute(
+                    "INSERT OR IGNORE INTO pursuit_risks(id,pursuit_id,risk,likelihood,impact,mitigation,status,evidence,created_at,updated_at) VALUES(?,?,?,'medium','high','Assign an owner and verify against source evidence.','open',?,?,?)",
+                    (risk_id, pursuit_id, risk, "Evaluation " + evaluation.evaluation_version, now, now),
+                )
+        checkpoints = ["initial review", "eligibility confirmed", "team required", "team assembled", "requirements understood", "go/no-go review", "response preparation", "ready for submission", "submitted"]
+        for checkpoint in checkpoints:
+            checkpoint_id = "checkpoint_" + hashlib.sha256(f"{pursuit_id}|{checkpoint}".encode()).hexdigest()[:16]
+            status = "complete" if checkpoint == "initial review" else "pending"
+            self.db.execute(
+                "INSERT OR IGNORE INTO pursuit_checkpoints(id,pursuit_id,checkpoint,status,human_required,completed_by_user_id,completed_at,created_at) VALUES(?,?,?,?,1,?,?,?)",
+                (checkpoint_id, pursuit_id, checkpoint, status, context["user_id"] if status == "complete" else None, now if status == "complete" else None, now),
+            )
+        opportunity = self.opportunity(pursuit["opportunity_id"])
+        if opportunity:
+            for contact in opportunity.contacts:
+                contact_id = "contact_" + hashlib.sha256(f"{pursuit_id}|{json_text(contact)}".encode()).hexdigest()[:16]
+                self.db.execute(
+                    "INSERT OR IGNORE INTO pursuit_contacts(id,pursuit_id,contact_type,display_name,organization,public_details,source,created_at) VALUES(?,?,?,?,?,?,?,?)",
+                    (contact_id, pursuit_id, contact.get("role", "Source contact"), contact.get("name", "Official notice contact"), opportunity.agency, contact.get("email", "Confirm in official notice"), opportunity.source, now),
+                )
 
     def pursuit(self, context: dict[str, Any], pursuit_id: str) -> dict[str, Any] | None:
         row = self.db.one(
@@ -304,10 +624,21 @@ class Repository:
         )
         if not row:
             return None
-        tasks = [dict(item) for item in self.db.all("SELECT * FROM pursuit_tasks WHERE pursuit_id=? ORDER BY created_at", (pursuit_id,))]
+        tasks = [dict(item) for item in self.db.all("SELECT * FROM pursuit_tasks WHERE pursuit_id=? ORDER BY CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END,created_at", (pursuit_id,))]
         notes = [dict(item) for item in self.db.all("SELECT n.*,u.display_name author_name FROM pursuit_notes n JOIN users u ON u.id=n.author_user_id WHERE pursuit_id=? ORDER BY n.created_at DESC", (pursuit_id,))]
         audit = [dict(item) for item in self.db.all("SELECT * FROM audit_events WHERE organization_id=? AND (object_id=? OR object_id=?) ORDER BY created_at DESC LIMIT 30", (context["organization_id"], pursuit_id, row["opportunity_id"]))]
-        return {**dict(row), "opportunity": _load(row["normalized_json"], {}), "evaluation": _load(row["evaluation_json"], {}), "remaining_gaps": _load(row["remaining_gaps_json"], []), "tasks": tasks, "notes": notes, "audit": audit}
+        requirements = [{**dict(item), "mandatory": bool(item["mandatory"]), "reviewer_confirmed": bool(item["reviewer_confirmed"])} for item in self.db.all(
+            """SELECT pr.*,r.requirement_text,r.normalized_name,r.requirement_type,r.mandatory,r.source_location,r.source_passage,
+                      owner.display_name assigned_owner,satisfied.display_name satisfied_by
+               FROM pursuit_requirements pr JOIN opportunity_requirements r ON r.id=pr.requirement_id
+               LEFT JOIN profiles owner ON owner.id=pr.assigned_profile_id LEFT JOIN profiles satisfied ON satisfied.id=pr.satisfied_by_profile_id
+               WHERE pr.pursuit_id=? ORDER BY r.mandatory DESC,r.requirement_type,r.normalized_name""", (pursuit_id,))]
+        risks = [dict(item) for item in self.db.all("SELECT * FROM pursuit_risks WHERE pursuit_id=? ORDER BY CASE impact WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END,created_at", (pursuit_id,))]
+        checkpoints = [dict(item) for item in self.db.all("SELECT * FROM pursuit_checkpoints WHERE pursuit_id=? ORDER BY created_at", (pursuit_id,))]
+        contacts = [dict(item) for item in self.db.all("SELECT * FROM pursuit_contacts WHERE pursuit_id=? ORDER BY created_at", (pursuit_id,))]
+        questions = [dict(item) for item in self.db.all("SELECT * FROM pursuit_questions WHERE pursuit_id=? ORDER BY created_at", (pursuit_id,))]
+        brief = self.db.one("SELECT * FROM capture_briefs WHERE pursuit_id=? ORDER BY created_at DESC LIMIT 1", (pursuit_id,))
+        return {**dict(row), "opportunity": _load(row["normalized_json"], {}), "evaluation": _load(row["evaluation_json"], {}), "remaining_gaps": _load(row["remaining_gaps_json"], []), "tasks": tasks, "notes": notes, "audit": audit, "requirements": requirements, "risks": risks, "checkpoints": checkpoints, "contacts": contacts, "questions": questions, "capture_brief": dict(brief) if brief else None, "amendments": self.amendments(row["opportunity_id"])}
 
     def list_pursuits(self, context: dict[str, Any]) -> list[dict[str, Any]]:
         return [dict(row) for row in self.db.all("SELECT * FROM pursuits WHERE organization_id=? ORDER BY updated_at DESC", (context["organization_id"],))]
@@ -327,7 +658,7 @@ class Repository:
         if not row:
             raise PermissionError("Task is outside this organization")
         completed = 0 if row["completed"] else 1
-        self.db.execute("UPDATE pursuit_tasks SET completed=? WHERE id=?", (completed, task_id))
+        self.db.execute("UPDATE pursuit_tasks SET completed=?,status=?,updated_at=? WHERE id=?", (completed, "complete" if completed else "open", utc_now(), task_id))
         self.db.audit("pursuit.task_updated", "pursuit_task", task_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], before={"completed": bool(row["completed"])}, after={"completed": bool(completed)})
 
     def add_note(self, context: dict[str, Any], pursuit_id: str, body: str) -> None:
@@ -337,3 +668,42 @@ class Repository:
         note_id = new_id("note")
         self.db.execute("INSERT INTO pursuit_notes(id,pursuit_id,author_user_id,body,created_at) VALUES(?,?,?,?,?)", (note_id, pursuit_id, context["user_id"], body[:4000], utc_now()))
         self.db.audit("pursuit.note_added", "pursuit", pursuit_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], after={"note_id": note_id})
+
+    def update_pursuit_requirement(self, context: dict[str, Any], pursuit_id: str, matrix_id: str, values: dict[str, Any]) -> None:
+        row = self.db.one("SELECT pr.* FROM pursuit_requirements pr JOIN pursuits p ON p.id=pr.pursuit_id WHERE pr.id=? AND p.id=? AND p.organization_id=?", (matrix_id, pursuit_id, context["organization_id"]))
+        if not row:
+            raise PermissionError("Requirement is outside this organization")
+        allowed_status = {"unreviewed", "understood", "satisfied", "partially satisfied", "blocked", "not applicable", "unknown"}
+        status = values.get("status", row["status"])
+        if status not in allowed_status:
+            raise ValueError("Invalid requirement status")
+        self.db.execute(
+            """UPDATE pursuit_requirements SET status=?,assigned_profile_id=?,supporting_artifact=?,due_date=?,risk_level=?,
+               reviewer_confirmed=?,reviewer_user_id=?,updated_at=? WHERE id=?""",
+            (status, values.get("assigned_profile_id") or row["assigned_profile_id"], str(values.get("supporting_artifact") or row["supporting_artifact"])[:1000],
+             values.get("due_date") or row["due_date"], values.get("risk_level") or row["risk_level"], int(bool(values.get("reviewer_confirmed"))),
+             context["user_id"] if values.get("reviewer_confirmed") else row["reviewer_user_id"], utc_now(), matrix_id),
+        )
+        self.db.audit("pursuit.requirement_updated", "pursuit_requirement", matrix_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], before={"status": row["status"]}, after={"status": status, "reviewer_confirmed": bool(values.get("reviewer_confirmed"))})
+
+    def update_checkpoint(self, context: dict[str, Any], pursuit_id: str, checkpoint_id: str, status: str) -> None:
+        if status not in {"pending", "complete", "blocked"}:
+            raise ValueError("Invalid checkpoint status")
+        row = self.db.one("SELECT pc.* FROM pursuit_checkpoints pc JOIN pursuits p ON p.id=pc.pursuit_id WHERE pc.id=? AND p.id=? AND p.organization_id=?", (checkpoint_id, pursuit_id, context["organization_id"]))
+        if not row:
+            raise PermissionError("Checkpoint is outside this organization")
+        self.db.execute("UPDATE pursuit_checkpoints SET status=?,completed_by_user_id=?,completed_at=? WHERE id=?", (status, context["user_id"] if status == "complete" else None, utc_now() if status == "complete" else None, checkpoint_id))
+        self.db.audit("pursuit.checkpoint_updated", "pursuit_checkpoint", checkpoint_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], before={"status": row["status"]}, after={"status": status})
+
+    def add_pursuit_risk(self, context: dict[str, Any], pursuit_id: str, values: dict[str, Any]) -> str:
+        owned = self.db.one("SELECT id FROM pursuits WHERE id=? AND organization_id=?", (pursuit_id, context["organization_id"]))
+        if not owned:
+            raise PermissionError("Pursuit is outside this organization")
+        risk_id = new_id("risk")
+        now = utc_now()
+        self.db.execute(
+            "INSERT INTO pursuit_risks(id,pursuit_id,risk,likelihood,impact,mitigation,status,evidence,review_date,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            (risk_id, pursuit_id, str(values.get("risk", ""))[:1000], values.get("likelihood", "medium"), values.get("impact", "medium"), str(values.get("mitigation", ""))[:2000], "open", str(values.get("evidence", ""))[:1000], values.get("review_date"), now, now),
+        )
+        self.db.audit("pursuit.risk_added", "pursuit_risk", risk_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], after={"risk": values.get("risk")})
+        return risk_id

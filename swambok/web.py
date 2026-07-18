@@ -1,24 +1,29 @@
 from __future__ import annotations
 
 import json
+import time
+from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
 from . import APP_NAME, APP_VERSION, TAGLINE
 from .config import Settings, load_settings
-from .db import Database
+from .db import Database, new_id, utc_now
 from .evaluation import DecisionEngine, merge_profiles
-from .field import build_field_nodes, select_field_signal
+from .field import FIELD_MODES, build_field_nodes, select_field_items, select_field_signal
 from .matching import CollaboratorMatcher
 from .models import DecisionAction
+from .operations import OpportunityOperations
 from .repository import Repository
 from .security import verify_password
+from .seed import seed_demo
+from .team_assembly import TeamAssemblyEngine
 
 
 class DecisionPayload(BaseModel):
@@ -39,6 +44,7 @@ class TeamPayload(BaseModel):
     opportunity_id: str
     name: str = Field(min_length=2, max_length=180)
     member_profile_ids: list[str] = Field(min_length=1, max_length=10)
+    member_roles: dict[str, str] = Field(default_factory=dict)
 
 
 class PursuitPayload(BaseModel):
@@ -68,6 +74,58 @@ class ProfilePayload(BaseModel):
     naics: list[str] = Field(default_factory=list, max_length=50)
     psc: list[str] = Field(default_factory=list, max_length=50)
     remote_delivery: bool = False
+    legal_name: str = Field(default="", max_length=240)
+    website: str = Field(default="", max_length=2000)
+    employee_range: str = Field(default="", max_length=120)
+    revenue_range: str = Field(default="", max_length=120)
+    uei: str = Field(default="", max_length=40)
+    cage_code: str = Field(default="", max_length=20)
+    socioeconomic_designations: list[str] = Field(default_factory=list, max_length=30)
+    insurance: list[str] = Field(default_factory=list, max_length=30)
+    bonding_capacity: int | None = Field(default=None, ge=0)
+    preferred_contract_min: int | None = Field(default=None, ge=0)
+    preferred_contract_max: int | None = Field(default=None, ge=0)
+    preferred_opportunity_types: list[str] = Field(default_factory=list, max_length=20)
+    geographic_preferences: list[str] = Field(default_factory=list, max_length=30)
+    available_capacity: str = Field(default="", max_length=240)
+    business_development_goals: list[str] = Field(default_factory=list, max_length=30)
+    cloud_platforms: list[str] = Field(default_factory=list, max_length=30)
+    engagement_preferences: list[str] = Field(default_factory=list, max_length=30)
+    portfolio_links: list[str] = Field(default_factory=list, max_length=20)
+    sam_registered: bool | None = None
+
+
+class ExtractionPayload(BaseModel):
+    text: str = Field(min_length=10, max_length=24000)
+    source: str = Field(default="pasted capability statement", max_length=240)
+
+
+class RequirementUpdatePayload(BaseModel):
+    status: str
+    assigned_profile_id: str | None = None
+    supporting_artifact: str = Field(default="", max_length=1000)
+    due_date: str | None = None
+    risk_level: str = "medium"
+    reviewer_confirmed: bool = False
+
+
+class RiskPayload(BaseModel):
+    risk: str = Field(min_length=3, max_length=1000)
+    likelihood: str = "medium"
+    impact: str = "medium"
+    mitigation: str = Field(default="", max_length=2000)
+    evidence: str = Field(default="", max_length=1000)
+    review_date: str | None = None
+
+
+class WatchPayload(BaseModel):
+    watch_type: str = Field(min_length=2, max_length=80)
+    target_value: str = Field(min_length=1, max_length=240)
+
+
+class VisibilityPayload(BaseModel):
+    field_name: str = Field(min_length=1, max_length=80)
+    visibility: str = Field(min_length=1, max_length=40)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -77,6 +135,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     repo = Repository(db, settings)
     engine = DecisionEngine()
     matcher = CollaboratorMatcher(engine)
+    team_assembly = TeamAssemblyEngine(engine)
+    operations = OpportunityOperations(repo)
     package_root = Path(__file__).resolve().parent
     templates = Jinja2Templates(directory=str(package_root / "templates"))
 
@@ -84,16 +144,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.db = db
     app.state.repo = repo
+    app.state.mutation_windows = defaultdict(deque)
     app.mount("/static", StaticFiles(directory=str(package_root / "static")), name="static")
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
+        if request.method not in {"GET", "HEAD", "OPTIONS"} and request.url.path.startswith("/api/"):
+            identity = request.cookies.get("swambok_session") or (request.client.host if request.client else "unknown")
+            bucket = app.state.mutation_windows[identity]
+            now = time.monotonic()
+            while bucket and now - bucket[0] > 60:
+                bucket.popleft()
+            if len(bucket) >= 120:
+                return JSONResponse({"error": "Mutation rate limit exceeded"}, status_code=429, headers={"Retry-After": "60"})
+            bucket.append(now)
         response = await call_next(request)
         response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        response.headers["Cache-Control"] = "no-store" if request.url.path.startswith(("/api/", "/login")) else "private, no-cache"
         return response
 
     def session_context(request: Request) -> dict[str, Any] | None:
@@ -157,9 +228,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/login")
     def login(request: Request, email: str = Form(...), password: str = Form(...)):
+        if not repo.login_allowed(email):
+            raise HTTPException(429, "Too many failed sign-in attempts. Try again later.")
         user = repo.user_by_email(email)
         if not user or not verify_password(password, user["password_hash"]):
+            repo.record_login_attempt(email, False)
             return RedirectResponse("/login?error=Invalid+email+or+password", status_code=303)
+        repo.record_login_attempt(email, True)
         token, _ = repo.create_session(user["id"])
         response = RedirectResponse("/", status_code=303)
         response.set_cookie("swambok_session", token, httponly=True, samesite="lax", secure=settings.cookie_secure, max_age=settings.session_hours * 3600)
@@ -189,7 +264,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     @app.get("/", response_class=HTMLResponse)
-    def dashboard(request: Request):
+    def dashboard(request: Request, mode: str = "best-fit", presentation: int = 0):
         context = require_session(request)
         if not context.get("organization_id"):
             return RedirectResponse("/my-profile", status_code=303)
@@ -203,14 +278,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         priority = sorted(items, key=lambda item: (item["evaluation"].fit_score if item["evaluation"] else 0), reverse=True)[:4]
         primary = repo.organization_profile(context["organization_id"])
         candidates = repo.list_profiles(exclude_organization_id=context["organization_id"])
-        field_nodes = build_field_nodes(items)
+        pursuits_by_opportunity = {item["opportunity_id"] for item in pursuits}
+        changed_ids = {row["opportunity_id"] for row in db.all("SELECT DISTINCT opportunity_id FROM opportunity_amendments")}
+        visible_items = select_field_items(items, mode, changed_ids=changed_ids, pursuit_ids=pursuits_by_opportunity)
+        field_nodes = build_field_nodes(visible_items)
         for node in field_nodes:
             evaluation = node.get("evaluation")
             node["matches"] = matcher.match(node["opportunity"], primary, evaluation, candidates)[:3] if evaluation else []
         signal = select_field_signal(field_nodes)
         return page(request, "dashboard.html", {
             "metrics": metrics, "priority": priority, "pursuits": pursuits, "decision_count": len(decisions),
-            "profile": primary, "field_nodes": field_nodes, "signal": signal, "field_mode": True,
+            "profile": primary, "field_nodes": field_nodes, "fallback_items": items, "signal": signal, "field_mode": True,
+            "field_modes": FIELD_MODES, "active_mode": mode if mode in dict(FIELD_MODES) else "best-fit",
+            "presentation_mode": bool(presentation and settings.demo_mode), "notifications": repo.notifications(context, unread_only=True)[:3],
         })
 
     @app.get("/opportunities", response_class=HTMLResponse)
@@ -228,7 +308,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return page(request, "deck.html", {"items": undecided or items, "kind": kind})
 
     @app.get("/opportunities/{opportunity_id}", response_class=HTMLResponse)
-    def opportunity_detail(request: Request, opportunity_id: str):
+    def opportunity_detail(request: Request, opportunity_id: str, objective: str = "fewest"):
         context = require_user(request)
         opportunity = repo.opportunity(opportunity_id)
         if not opportunity:
@@ -239,7 +319,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         matches = matcher.match(opportunity, primary, evaluation, candidates) if evaluation else []
         connections = repo.list_connections(context)
         related = [item for item in connections if item.get("opportunity_id") == opportunity_id]
-        return page(request, "opportunity_detail.html", {"opportunity": opportunity, "evaluation": evaluation, "matches": matches, "connections": related})
+        proposals = team_assembly.propose(opportunity, primary, evaluation, candidates, objective=objective) if evaluation else []
+        return page(request, "opportunity_detail.html", {
+            "opportunity": opportunity, "evaluation": evaluation, "matches": matches, "connections": related,
+            "requirements": repo.requirements(opportunity_id), "amendments": repo.amendments(opportunity_id),
+            "team_proposals": proposals, "team_objectives": TeamAssemblyEngine.OBJECTIVES, "active_objective": objective,
+        })
 
     @app.get("/marketplace", response_class=HTMLResponse)
     def marketplace(request: Request, keyword: str = "", profile_type: str = ""):
@@ -251,7 +336,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def my_profile(request: Request):
         context = require_session(request)
         profile = repo.owned_profile(context)
-        return page(request, "my_profile.html", {"profile": profile})
+        candidates = repo.profile_fact_candidates(context)
+        completeness_fields = ["description", "location", "capabilities", "technologies", "certifications", "availability"]
+        completeness = round(100 * sum(bool(getattr(profile, field, None)) for field in completeness_fields) / len(completeness_fields)) if profile else 0
+        return page(request, "my_profile.html", {"profile": profile, "fact_candidates": candidates, "profile_completeness": completeness, "ontology": repo.ontology.concepts, "profile_visibility": repo.profile_visibility(context)})
 
     @app.get("/collaborators/{profile_id}", response_class=HTMLResponse)
     def collaborator(request: Request, profile_id: str, opportunity_id: str = ""):
@@ -285,8 +373,51 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         pursuit = repo.pursuit(context, pursuit_id)
         if not pursuit:
             raise HTTPException(404, "Pursuit not found")
+        repo.ensure_pursuit_governance(context, pursuit_id)
+        pursuit = repo.pursuit(context, pursuit_id)
         team = repo.team(context, pursuit["team_id"]) if pursuit.get("team_id") else None
         return page(request, "pursuit.html", {"pursuit": pursuit, "team": team, "field_mode": True})
+
+    @app.get("/compare", response_class=HTMLResponse)
+    def compare(request: Request, ids: str = ""):
+        context = require_user(request)
+        selected = [value for value in ids.split(",") if value][:4]
+        if not selected:
+            selected = [item["opportunity"].id for item in select_field_items(repo.list_opportunities(context["organization_id"]), "best-fit")[:3]]
+        return page(request, "compare.html", {"comparisons": operations.compare(context["organization_id"], selected), "selected_ids": selected})
+
+    @app.get("/notifications", response_class=HTMLResponse)
+    def notifications(request: Request):
+        context = require_user(request)
+        return page(request, "notifications.html", {"notifications": repo.notifications(context)})
+
+    @app.get("/analytics", response_class=HTMLResponse)
+    def analytics(request: Request):
+        context = require_user(request)
+        return page(request, "analytics.html", {"analytics": operations.analytics(context), "preferences": operations.preference_profile(context)})
+
+    @app.get("/command", response_class=HTMLResponse)
+    def command_search(request: Request, q: str = ""):
+        context = require_user(request)
+        results = operations.search(context, q) if q else {"opportunities": [], "profiles": [], "pursuits": [], "requirements": [], "tasks": []}
+        return page(request, "command.html", {"query": q, "results": results})
+
+    @app.get("/presentation", response_class=HTMLResponse)
+    def presentation(request: Request):
+        require_user(request)
+        if not settings.demo_mode:
+            raise HTTPException(404, "Presentation mode is available only with deterministic fixtures")
+        return RedirectResponse("/?presentation=1", status_code=303)
+
+    @app.get("/pursuits/{pursuit_id}/capture-brief", response_class=PlainTextResponse)
+    def capture_brief_download(request: Request, pursuit_id: str):
+        context = require_user(request)
+        pursuit = repo.pursuit(context, pursuit_id)
+        if not pursuit:
+            raise HTTPException(404, "Pursuit not found")
+        brief = pursuit.get("capture_brief") or operations.create_capture_brief(context, pursuit_id)
+        content = brief.get("content_markdown", "")
+        return PlainTextResponse(content, media_type="text/markdown", headers={"Content-Disposition": f'attachment; filename="swambok-capture-{pursuit_id}.md"'})
 
     @app.get("/admin", response_class=HTMLResponse)
     def admin(request: Request):
@@ -296,9 +427,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "opportunities": db.one("SELECT COUNT(*) count FROM opportunities")["count"],
             "audit_events": db.one("SELECT COUNT(*) count FROM audit_events")["count"],
         }
-        sources = [dict(row) for row in db.all("SELECT * FROM source_runs ORDER BY started_at DESC")]
+        sources = repo.source_health()
         users = [dict(row) for row in db.all("SELECT id,email,display_name,role,active,created_at FROM users ORDER BY display_name")]
-        return page(request, "admin.html", {"stats": stats, "sources": sources, "users": users})
+        flags = [dict(row) for row in db.all("SELECT * FROM feature_flags ORDER BY name")]
+        aliases = [dict(row) for row in db.all("SELECT a.*,c.canonical_name FROM capability_aliases a JOIN capability_concepts c ON c.id=a.capability_id ORDER BY a.alias")]
+        return page(request, "admin.html", {"stats": stats, "sources": sources, "users": users, "flags": flags, "aliases": aliases})
 
     @app.post("/api/decisions")
     def api_decision(request: Request, payload: DecisionPayload):
@@ -322,6 +455,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         verify_csrf(request, context)
         repo.reset_preferences(context)
         return {"ok": True}
+
+    @app.post("/api/profile/visibility")
+    def api_profile_visibility(request: Request, payload: VisibilityPayload):
+        context = require_session(request)
+        verify_csrf(request, context)
+        try:
+            repo.update_profile_visibility(context, payload.field_name, payload.visibility)
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return {"ok": True, "field_name": payload.field_name, "visibility": payload.visibility}
 
     @app.post("/api/connections")
     def api_connection(request: Request, payload: ConnectionPayload):
@@ -353,6 +498,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         repo.respond_connection(context, request_id, "accepted", demo_override=True)
         return {"ok": True, "status": "accepted"}
 
+    @app.post("/api/connections/{request_id}/withdraw")
+    def api_withdraw_connection(request: Request, request_id: str):
+        context = require_user(request)
+        verify_csrf(request, context)
+        try:
+            repo.withdraw_connection(context, request_id)
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return {"ok": True, "status": "withdrawn"}
+
     @app.post("/api/teams")
     def api_team(request: Request, payload: TeamPayload):
         context = require_user(request)
@@ -360,7 +519,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         opportunity = repo.opportunity(payload.opportunity_id)
         if not opportunity:
             raise HTTPException(404, "Opportunity not found")
-        team_id = repo.create_team(context, opportunity.id, payload.name, payload.member_profile_ids)
+        if not repo.team_members_are_authorized(context, opportunity.id, payload.member_profile_ids):
+            raise HTTPException(409, "Every external team member must accept an opportunity-specific connection first")
+        team_id = repo.create_team(context, opportunity.id, payload.name, payload.member_profile_ids, payload.member_roles)
         primary = repo.organization_profile(context["organization_id"])
         members = [profile for profile_id in payload.member_profile_ids if (profile := repo.profile(profile_id))]
         combined = engine.evaluate(opportunity, merge_profiles(primary, members))
@@ -368,7 +529,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         repo.save_evaluation(context["organization_id"], combined)
         gaps = [gap.capability for gap in combined.capability_gaps if gap.status == "missing"]
         pursuit_id = repo.create_or_get_pursuit(context, opportunity.id, team_id, combined.id, gaps)
-        return {"ok": True, "team_id": team_id, "combined_fit": combined.fit_score, "remaining_gaps": gaps, "pursuit_url": f"/pursuits/{pursuit_id}"}
+        return {"ok": True, "team_id": team_id, "combined_fit": combined.fit_score, "combined_confidence": combined.confidence_score, "combined_readiness": combined.readiness_score, "combined_eligibility": combined.eligibility_state, "remaining_gaps": gaps, "pursuit_url": f"/pursuits/{pursuit_id}"}
 
     @app.post("/api/pursuits")
     def api_pursuit(request: Request, payload: PursuitPayload):
@@ -417,6 +578,104 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         verify_csrf(request, context)
         profile = repo.update_owned_profile(context, payload.model_dump())
         return {"ok": True, "profile_id": profile.id}
+
+    @app.post("/api/my-profile/extract")
+    def api_profile_extract(request: Request, payload: ExtractionPayload):
+        context = require_session(request)
+        verify_csrf(request, context)
+        result = repo.extract_profile_candidates(context, payload.text, payload.source)
+        return {"ok": True, "candidate_count": len(result["candidates"]), "warnings": result["warnings"]}
+
+    @app.post("/api/my-profile/candidates/{candidate_id}/confirm")
+    def api_profile_confirm(request: Request, candidate_id: str):
+        context = require_session(request)
+        verify_csrf(request, context)
+        try:
+            profile = repo.confirm_profile_candidate(context, candidate_id)
+        except (PermissionError, ValueError) as exc:
+            raise HTTPException(403 if isinstance(exc, PermissionError) else 400, str(exc)) from exc
+        return {"ok": True, "profile_id": profile.id}
+
+    @app.post("/api/pursuits/{pursuit_id}/requirements/{matrix_id}")
+    def api_requirement_update(request: Request, pursuit_id: str, matrix_id: str, payload: RequirementUpdatePayload):
+        context = require_user(request)
+        verify_csrf(request, context)
+        try:
+            repo.update_pursuit_requirement(context, pursuit_id, matrix_id, payload.model_dump())
+        except (PermissionError, ValueError) as exc:
+            raise HTTPException(403 if isinstance(exc, PermissionError) else 400, str(exc)) from exc
+        return {"ok": True, "status": payload.status}
+
+    @app.post("/api/pursuits/{pursuit_id}/checkpoints/{checkpoint_id}")
+    def api_checkpoint_update(request: Request, pursuit_id: str, checkpoint_id: str, payload: StatusPayload):
+        context = require_user(request)
+        verify_csrf(request, context)
+        try:
+            repo.update_checkpoint(context, pursuit_id, checkpoint_id, payload.status)
+        except (PermissionError, ValueError) as exc:
+            raise HTTPException(403 if isinstance(exc, PermissionError) else 400, str(exc)) from exc
+        return {"ok": True, "status": payload.status}
+
+    @app.post("/api/pursuits/{pursuit_id}/risks")
+    def api_risk_create(request: Request, pursuit_id: str, payload: RiskPayload):
+        context = require_user(request)
+        verify_csrf(request, context)
+        try:
+            risk_id = repo.add_pursuit_risk(context, pursuit_id, payload.model_dump())
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        return {"ok": True, "risk_id": risk_id}
+
+    @app.post("/api/pursuits/{pursuit_id}/capture-brief")
+    def api_capture_brief(request: Request, pursuit_id: str):
+        context = require_user(request)
+        verify_csrf(request, context)
+        try:
+            brief = operations.create_capture_brief(context, pursuit_id)
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        return {"ok": True, "brief_id": brief["id"], "download_url": f"/pursuits/{pursuit_id}/capture-brief"}
+
+    @app.post("/api/notifications/{notification_id}/read")
+    def api_notification_read(request: Request, notification_id: str):
+        context = require_user(request)
+        verify_csrf(request, context)
+        try:
+            repo.mark_notification_read(context, notification_id)
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        return {"ok": True}
+
+    @app.post("/api/watches")
+    def api_watch(request: Request, payload: WatchPayload):
+        context = require_user(request)
+        verify_csrf(request, context)
+        watch_id = new_id("watch")
+        try:
+            db.execute(
+                "INSERT INTO watches(id,organization_id,owner_user_id,watch_type,target_value,active,created_at) VALUES(?,?,?,?,?,1,?)",
+                (watch_id, context["organization_id"], context["user_id"], payload.watch_type, payload.target_value, utc_now()),
+            )
+        except Exception as exc:
+            if "UNIQUE" not in str(exc).upper():
+                raise
+            row = db.one("SELECT id FROM watches WHERE organization_id=? AND owner_user_id=? AND watch_type=? AND target_value=?", (context["organization_id"], context["user_id"], payload.watch_type, payload.target_value))
+            watch_id = row["id"]
+        db.audit("watch.created", "watch", watch_id, organization_id=context["organization_id"], actor_user_id=context["user_id"], after=payload.model_dump())
+        return {"ok": True, "watch_id": watch_id}
+
+    @app.post("/api/presentation/reset")
+    def api_presentation_reset(request: Request):
+        context = require_user(request)
+        verify_csrf(request, context)
+        if not settings.demo_mode:
+            raise HTTPException(404, "Presentation reset is available only in deterministic demo mode")
+        seed_demo(db, settings, reset=True)
+        user = repo.user_by_email("owner@swambok.demo")
+        token, _ = repo.create_session(user["id"])
+        response = JSONResponse({"ok": True, "next": "/?presentation=1"})
+        response.set_cookie("swambok_session", token, httponly=True, samesite="lax", secure=settings.cookie_secure, max_age=settings.session_hours * 3600)
+        return response
 
     @app.post("/api/admin/users/{user_id}/active")
     def api_user_active(request: Request, user_id: str, payload: StatusPayload):

@@ -24,7 +24,8 @@
         <a href="/deck" {% if request.url.path == '/deck' %}aria-current="page"{% endif %}>Decision deck</a>
         <a href="/marketplace" {% if request.url.path.startswith('/marketplace') or request.url.path.startswith('/collaborators') %}aria-current="page"{% endif %}>Collaborators</a>
         <a href="/connections" {% if request.url.path == '/connections' %}aria-current="page"{% endif %}>Connections</a>
-        <a href="/pursuits" {% if request.url.path.startswith('/pursuits') %}aria-current="page"{% endif %}>Pursuits</a>{% else %}<a href="/marketplace" {% if request.url.path.startswith('/marketplace') %}aria-current="page"{% endif %}>Collaborators</a>{% endif %}
+        <a href="/pursuits" {% if request.url.path.startswith('/pursuits') %}aria-current="page"{% endif %}>Pursuits</a>
+        {% if not field_mode %}<a href="/command" {% if request.url.path == '/command' %}aria-current="page"{% endif %}>Command search</a><a href="/compare" {% if request.url.path == '/compare' %}aria-current="page"{% endif %}>Compare</a><a href="/analytics" {% if request.url.path == '/analytics' %}aria-current="page"{% endif %}>Operations</a><a href="/notifications" {% if request.url.path == '/notifications' %}aria-current="page"{% endif %}>Signals</a>{% endif %}{% else %}<a href="/marketplace" {% if request.url.path.startswith('/marketplace') %}aria-current="page"{% endif %}>Collaborators</a>{% endif %}
         {% if user.user_role == 'admin' %}<a href="/admin" {% if request.url.path == '/admin' %}aria-current="page"{% endif %}>Admin</a>{% endif %}
       </nav>
       <div class="sidebar-footer">

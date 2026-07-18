@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Signals | Swambok{% endblock %}
+{% block page_title %}Monitoring signals{% endblock %}
+{% block content %}
+<section class="section-block"><div class="section-heading"><div><p class="eyebrow">Internal watch system</p><h2>Evidence-backed changes requiring attention</h2></div><span>{{ notifications|selectattr('read_at','none')|list|length }} unread</span></div><div class="notification-list">{% for item in notifications %}<article class="{% if not item.read_at %}is-unread{% endif %}"><span>{{ item.event_type|replace('_',' ') }}</span><strong>{{ item.title }}</strong><p>{{ item.body }}</p><small>{{ item.created_at }}{% if item.fixture_backed %} / deterministic fixture{% endif %}</small>{% if not item.read_at %}<button type="button" class="button secondary" data-notification-read="{{ item.id }}">Mark read</button>{% endif %}</article>{% else %}<div class="empty-state">No monitoring signals.</div>{% endfor %}</div></section>
+{% endblock %}

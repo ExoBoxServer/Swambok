@@ -182,6 +182,14 @@
       return;
     }
 
+    const withdraw = event.target.closest("[data-withdraw-connection]");
+    if (withdraw) {
+      withdraw.disabled = true;
+      try { await api(`/api/connections/${withdraw.dataset.withdrawConnection}/withdraw`); notify("Connection request withdrawn"); window.location.reload(); }
+      catch (error) { notify(error.message, true); withdraw.disabled = false; }
+      return;
+    }
+
     const createTeam = event.target.closest("[data-create-team]");
     if (createTeam) {
       createTeam.disabled = true;
@@ -190,6 +198,26 @@
         notify(`Team formed. Combined fit: ${result.combined_fit}`);
         window.setTimeout(() => { window.location.href = result.pursuit_url; }, 450);
       } catch (error) { notify(error.message, true); createTeam.disabled = false; }
+      return;
+    }
+
+    const proposedTeam = event.target.closest("[data-request-proposed-team]");
+    if (proposedTeam) {
+      proposedTeam.disabled = true;
+      try {
+        const members = String(proposedTeam.dataset.memberIds || "").split("|").filter(Boolean);
+        const roles = Object.fromEntries(String(proposedTeam.dataset.memberRoles || "").split("|").filter(Boolean).map(item => { const split = item.indexOf(":"); return [item.slice(0, split), item.slice(split + 1)]; }));
+        const capabilities = String(proposedTeam.dataset.capabilities || "").split("|").filter(Boolean);
+        for (const member of members) {
+          await api("/api/connections", {
+            target_profile_id: member, opportunity_id: proposedTeam.dataset.opportunityId,
+            requested_role: roles[member] || "Specialist partner", capabilities_sought: capabilities,
+            message: `We would like to discuss the proposed role on ${proposedTeam.dataset.opportunityTitle}. No teaming commitment is created by this request.`
+          });
+        }
+        notify("Opportunity-specific connection request sent");
+        window.setTimeout(() => { window.location.href = "/connections"; }, 400);
+      } catch (error) { notify(error.message, true); proposedTeam.disabled = false; }
       return;
     }
 
@@ -212,6 +240,46 @@
       return;
     }
 
+    const candidate = event.target.closest("[data-confirm-candidate]");
+    if (candidate) {
+      candidate.disabled = true;
+      try { await api(`/api/my-profile/candidates/${candidate.dataset.confirmCandidate}/confirm`); notify("Profile fact confirmed"); window.location.reload(); }
+      catch (error) { notify(error.message, true); candidate.disabled = false; }
+      return;
+    }
+
+    const checkpoint = event.target.closest("[data-checkpoint-id]");
+    if (checkpoint) {
+      checkpoint.disabled = true;
+      try { await api(`/api/pursuits/${checkpoint.dataset.pursuitId}/checkpoints/${checkpoint.dataset.checkpointId}`, { status: checkpoint.dataset.nextStatus }); notify("Human checkpoint updated"); window.location.reload(); }
+      catch (error) { notify(error.message, true); checkpoint.disabled = false; }
+      return;
+    }
+
+    const captureBrief = event.target.closest("[data-capture-brief]");
+    if (captureBrief) {
+      captureBrief.disabled = true;
+      try { const result = await api(`/api/pursuits/${captureBrief.dataset.pursuitId}/capture-brief`); notify("Capture brief generated for human review"); window.location.href = result.download_url; }
+      catch (error) { notify(error.message, true); captureBrief.disabled = false; }
+      return;
+    }
+
+    const notification = event.target.closest("[data-notification-read]");
+    if (notification) {
+      notification.disabled = true;
+      try { await api(`/api/notifications/${notification.dataset.notificationRead}/read`); notification.closest("article")?.classList.remove("is-unread"); notification.remove(); }
+      catch (error) { notify(error.message, true); notification.disabled = false; }
+      return;
+    }
+
+    const presentationReset = event.target.closest("[data-presentation-reset]");
+    if (presentationReset) {
+      presentationReset.disabled = true;
+      try { const result = await api("/api/presentation/reset"); window.location.href = result.next; }
+      catch (error) { notify(error.message, true); presentationReset.disabled = false; }
+      return;
+    }
+
     const userActive = event.target.closest("[data-user-active]");
     if (userActive) {
       userActive.disabled = true;
@@ -228,6 +296,31 @@
   });
 
   document.addEventListener("change", async (event) => {
+    const visibility = event.target.closest("[data-profile-visibility]");
+    if (visibility) {
+      visibility.disabled = true;
+      try {
+        await api("/api/profile/visibility", { field_name: visibility.dataset.profileVisibility, visibility: visibility.value });
+        notify("Visibility updated");
+      } catch (error) { notify(error.message, true); }
+      finally { visibility.disabled = false; }
+      return;
+    }
+    const requirement = event.target.closest("[data-requirement-status], [data-requirement-confirm]");
+    if (requirement) {
+      const row = requirement.closest(".matrix-row");
+      const select = row?.querySelector("[data-requirement-status]");
+      const confirmed = row?.querySelector("[data-requirement-confirm]");
+      if (!select) return;
+      select.disabled = true;
+      if (confirmed) confirmed.disabled = true;
+      try {
+        await api(`/api/pursuits/${select.dataset.pursuitId}/requirements/${select.dataset.matrixId}`, { status: select.value, reviewer_confirmed: Boolean(confirmed?.checked) });
+        notify("Requirement review recorded");
+      } catch (error) { notify(error.message, true); }
+      finally { select.disabled = false; if (confirmed) confirmed.disabled = false; }
+      return;
+    }
     const task = event.target.closest("[data-task-id]");
     if (!task) return;
     task.disabled = true;
@@ -258,7 +351,17 @@
           psc: values("psc"),
           service_area: values("service_area"),
           collaboration_preferences: values("collaboration_preferences"),
-          remote_delivery: form.has("remote_delivery")
+          remote_delivery: form.has("remote_delivery"),
+          legal_name: form.get("legal_name"), website: form.get("website"), employee_range: form.get("employee_range"),
+          revenue_range: form.get("revenue_range"), uei: form.get("uei"), cage_code: form.get("cage_code"),
+          socioeconomic_designations: values("socioeconomic_designations"), insurance: values("insurance"),
+          bonding_capacity: form.get("bonding_capacity") ? Number(form.get("bonding_capacity")) : null,
+          preferred_contract_min: form.get("preferred_contract_min") ? Number(form.get("preferred_contract_min")) : null,
+          preferred_contract_max: form.get("preferred_contract_max") ? Number(form.get("preferred_contract_max")) : null,
+          preferred_opportunity_types: values("preferred_opportunity_types"), geographic_preferences: values("geographic_preferences"),
+          available_capacity: form.get("available_capacity"), business_development_goals: values("business_development_goals"),
+          cloud_platforms: values("cloud_platforms"), engagement_preferences: values("engagement_preferences"),
+          portfolio_links: values("portfolio_links"), sam_registered: form.get("sam_registered") === "" ? null : form.get("sam_registered") === "true"
         });
         notify("Profile facts saved");
         window.setTimeout(() => window.location.reload(), 350);
@@ -266,6 +369,26 @@
         notify(error.message, true);
         submit.disabled = false;
       }
+      return;
+    }
+
+    const extraction = event.target.closest("[data-capability-extraction]");
+    if (extraction) {
+      event.preventDefault();
+      const form = new FormData(extraction);
+      const submit = extraction.querySelector("button[type=submit]");
+      submit.disabled = true;
+      try { const result = await api("/api/my-profile/extract", { text: form.get("text"), source: form.get("source") }); notify(`${result.candidate_count} candidate facts extracted for confirmation`); window.location.reload(); }
+      catch (error) { notify(error.message, true); submit.disabled = false; }
+      return;
+    }
+
+    const risk = event.target.closest("[data-risk-form]");
+    if (risk) {
+      event.preventDefault();
+      const form = new FormData(risk);
+      try { await api(`/api/pursuits/${risk.dataset.pursuitId}/risks`, { risk: form.get("risk"), mitigation: form.get("mitigation"), likelihood: form.get("likelihood"), impact: form.get("impact") }); notify("Risk added to pursuit register"); window.location.reload(); }
+      catch (error) { notify(error.message, true); }
       return;
     }
 

@@ -6,9 +6,9 @@ Small businesses can find public opportunities, but deciding whether to pursue t
 
 ## Product
 
-Swambok is an independent opportunity and collaboration platform for small businesses and technical professionals. It finds government contracts and grants, explains fit and uncertainty, identifies capability gaps, recommends collaborators for a specific opportunity, and carries a human-approved decision into an auditable pursuit workspace.
+Swambok is an independent Opportunity Operating System for small businesses and technical professionals. It finds contracts and grants, extracts traceable requirements, separates eligibility, fit, confidence, and readiness, identifies gaps, builds an opportunity-specific team, and runs a governed human-led pursuit.
 
-**Find the work. Find the team. Make the pursuit.**
+**Swambok finds the work, explains the fit, builds the team, and runs the pursuit.**
 
 Swambok is decision support. It is not a proposal-writing chatbot, does not submit bids or applications, and does not replace legal or solicitation-compliance review.
 

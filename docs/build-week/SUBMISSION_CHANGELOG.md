@@ -38,3 +38,14 @@ Inherited scanner code is preserved in baseline commit `fc31ac5` and documented 
 - Added Pursuit Space as a spatial mission view around team structure, capability integrity, human work, provenance, deadline, and go/no-go state.
 - Added keyboard and button alternatives, reduced-motion rules, no-JavaScript fallback, responsive collision-safe layouts, and CSP-safe presentation classes.
 - Added six design records, five new experience screenshots, and five focused experience tests; the complete Swambok suite now contains 36 passing tests.
+
+## Opportunity Operating System
+
+- Added a normalized capability ontology with original-language preservation and confirmation provenance.
+- Added raw source snapshots, versioned source-backed requirements, amendment correlation, stale evaluation state, and detailed source-run health.
+- Added Decision Engine 2.0 with eligibility, fit, confidence, readiness, score decomposition, sensitivity, and version provenance.
+- Added opportunity comparison and bounded team proposals with incremental contribution, roles, optimization objective, conflicts, remaining gaps, and combined evaluation.
+- Added Pursuit Space requirements matrix, risk register, checkpoints, richer tasks, contacts/questions data, amendment review, evidence-backed capture briefs, and human decision controls.
+- Added onboarding candidate extraction/confirmation, audited profile visibility, complete connection lifecycle, watches, in-app notifications, transparent preferences, controlled command search, operational analytics, feature flags, and presentation reset.
+- Added login throttling, bounded mutation rate limiting, safe URL checks, raw-payload provenance, and hash-linked audit events.
+- Added architecture, domain, engine, ontology, ingestion, team, pursuit, AI-governance, feature-evidence, and limitations documentation.

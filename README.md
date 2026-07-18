@@ -2,7 +2,7 @@
 
 **Find the work. Find the team. Make the pursuit.**
 
-Swambok is an explainable opportunity and collaboration platform for small businesses. It normalizes government contracts and grants, separates fit from confidence, preserves blockers and unknowns, identifies capability gaps, recommends opportunity-specific collaborators, and moves a human-approved decision into an auditable pursuit workspace.
+Swambok is a small-business Opportunity Operating System. It normalizes contracts and grants, extracts source-backed requirements, separates eligibility, fit, confidence, and readiness, identifies capability gaps, proposes opportunity-specific teams, and governs a human-led pursuit.
 
 Swambok does not write or submit bids automatically. Humans retain team membership and go/no-go authority.
 
@@ -15,6 +15,8 @@ cd Q:\Swambok
 ```
 
 Open `http://127.0.0.1:8092`, choose **Enter as business owner**, and begin in the **Opportunity Field**. The deterministic demonstration requires no API keys or network access.
+
+For the guided story, open `http://127.0.0.1:8092/presentation`. It resets to deterministic fixture data and labels that state honestly.
 
 ## Direct Commands
 
@@ -39,12 +41,21 @@ Compose binds only to `127.0.0.1:8092`.
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [Domain model](docs/DOMAIN_MODEL.md)
+- [Decision Engine 2.0](docs/DECISION_ENGINE.md)
+- [Capability ontology](docs/CAPABILITY_ONTOLOGY.md)
+- [Opportunity ingestion](docs/OPPORTUNITY_INGESTION.md)
+- [Team assembly](docs/TEAM_ASSEMBLY.md)
+- [Pursuit Space](docs/PURSUIT_SPACE.md)
+- [AI governance](docs/AI_GOVERNANCE.md)
 - [Deployment and operations](docs/DEPLOYMENT.md)
 - [Testing](docs/TESTING.md)
 - [Security](docs/SECURITY.md)
 - [API integrations](docs/API_INTEGRATIONS.md)
 - [Judge demo accounts](docs/DEMO_ACCOUNTS.md)
 - [Build Week provenance](docs/build-week/PRE_EXISTING_BASELINE.md)
+- [Feature evidence matrix](docs/build-week/FEATURE_MATRIX.md)
+- [Known limitations](docs/build-week/KNOWN_LIMITATIONS.md)
 - [Experience vision](docs/design/EXPERIENCE_VISION.md)
 - [Opportunity Field model](docs/design/OPPORTUNITY_FIELD_MODEL.md)
 

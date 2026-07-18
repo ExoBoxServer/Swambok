@@ -36,6 +36,50 @@ class Evidence(BaseModel):
     rule_id: str
 
 
+class CapabilityConcept(BaseModel):
+    id: str
+    canonical_name: str
+    aliases: list[str] = Field(default_factory=list)
+    category: str
+    description: str = ""
+    parent_id: str | None = None
+    related_technologies: list[str] = Field(default_factory=list)
+    naics: list[str] = Field(default_factory=list)
+    psc: list[str] = Field(default_factory=list)
+
+
+class OpportunityRequirement(BaseModel):
+    id: str
+    opportunity_id: str
+    requirement_type: str = "capability"
+    requirement_text: str
+    normalized_name: str
+    capability_id: str | None = None
+    mandatory: bool = False
+    source_location: str
+    source_document_id: str | None = None
+    confidence: int = Field(ge=0, le=100)
+    extraction_method: str
+    confirmation_state: str = "source-derived"
+    source_passage: str = ""
+    version: int = 1
+
+
+class ScoreComponent(BaseModel):
+    category: str
+    score: int = Field(ge=0, le=100)
+    weight: int = Field(ge=0, le=100)
+    explanation: str
+
+
+class SensitivityFactor(BaseModel):
+    change: str
+    expected_effect: str
+    estimated_fit_delta: int = 0
+    estimated_readiness_delta: int = 0
+    evidence_basis: str
+
+
 class CapabilityGap(BaseModel):
     capability: str
     status: Literal["satisfied", "partial", "missing", "unknown"]
@@ -110,6 +154,23 @@ class ProfileSnapshot(BaseModel):
     availability: str = ""
     collaboration_preferences: list[str] = Field(default_factory=list)
     verification_state: str = "self-declared"
+    legal_name: str = ""
+    website: str = ""
+    employee_range: str = ""
+    revenue_range: str = ""
+    uei: str = ""
+    cage_code: str = ""
+    socioeconomic_designations: list[str] = Field(default_factory=list)
+    insurance: list[str] = Field(default_factory=list)
+    bonding_capacity: int | None = None
+    preferred_opportunity_types: list[str] = Field(default_factory=list)
+    geographic_preferences: list[str] = Field(default_factory=list)
+    available_capacity: str = ""
+    business_development_goals: list[str] = Field(default_factory=list)
+    cloud_platforms: list[str] = Field(default_factory=list)
+    engagement_preferences: list[str] = Field(default_factory=list)
+    portfolio_links: list[str] = Field(default_factory=list)
+    fact_status: dict[str, str] = Field(default_factory=dict)
 
 
 class Evaluation(BaseModel):
@@ -130,6 +191,16 @@ class Evaluation(BaseModel):
     model_version: str = "deterministic"
     generated_by: Literal["deterministic", "ai-assisted"] = "deterministic"
     input_hash: str
+    readiness_score: int = Field(default=0, ge=0, le=100)
+    eligibility_state: Literal["eligible", "ineligible", "conditional", "unknown"] = "unknown"
+    soft_blockers: list[str] = Field(default_factory=list)
+    score_components: list[ScoreComponent] = Field(default_factory=list)
+    sensitivity: list[SensitivityFactor] = Field(default_factory=list)
+    recommended_actions: list[str] = Field(default_factory=list)
+    extraction_version: str = "requirements-1.0"
+    evaluator_type: str = "rules"
+    evaluated_at: str = ""
+    stale: bool = False
 
 
 class CollaboratorMatch(BaseModel):
@@ -143,4 +214,26 @@ class CollaboratorMatch(BaseModel):
     shared_strengths: list[str] = Field(default_factory=list)
     conflicts: list[str] = Field(default_factory=list)
     concerns: list[str] = Field(default_factory=list)
+    explanation: str
+    fit_delta: int = 0
+    readiness_delta: int = 0
+    certifications_added: list[str] = Field(default_factory=list)
+    experience_added: list[str] = Field(default_factory=list)
+
+
+class TeamProposal(BaseModel):
+    id: str
+    objective: str
+    member_profile_ids: list[str]
+    member_names: list[str]
+    proposed_roles: dict[str, str]
+    capabilities_added: list[str] = Field(default_factory=list)
+    certifications_added: list[str] = Field(default_factory=list)
+    gaps_closed: list[str] = Field(default_factory=list)
+    gaps_remaining: list[str] = Field(default_factory=list)
+    conflicts: list[str] = Field(default_factory=list)
+    new_risks: list[str] = Field(default_factory=list)
+    combined_fit: int
+    combined_confidence: int
+    combined_readiness: int
     explanation: str

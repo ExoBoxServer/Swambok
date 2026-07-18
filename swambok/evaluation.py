@@ -6,11 +6,16 @@ import re
 from datetime import date, datetime
 from typing import Iterable
 
-from .db import new_id
-from .models import CapabilityGap, Evaluation, Evidence, NormalizedOpportunity, ProfileSnapshot, Recommendation
+from .config import project_root
+from .db import new_id, utc_now
+from .models import (
+    CapabilityGap, Evaluation, Evidence, NormalizedOpportunity, ProfileSnapshot,
+    Recommendation, ScoreComponent, SensitivityFactor,
+)
+from .ontology import CapabilityOntology
 
 
-EVALUATION_VERSION = "swambok-rules-1.0"
+EVALUATION_VERSION = "swambok-rules-2.0"
 
 
 def _norm(value: str) -> str:
@@ -52,6 +57,17 @@ def merge_profiles(primary: ProfileSnapshot, collaborators: list[ProfileSnapshot
 
 
 class DecisionEngine:
+    def __init__(self, ontology: CapabilityOntology | None = None):
+        self.ontology = ontology or CapabilityOntology.from_path(project_root() / "fixtures" / "capability_ontology.json")
+
+    def capability_match(self, profile_values: Iterable[str], requirement: str) -> bool:
+        requirement_concept = self.ontology.resolve(requirement)
+        canonical_requirement = requirement_concept.canonical_name if requirement_concept else requirement
+        canonical_values = [
+            self.ontology.canonical_name(value) for value in profile_values
+        ]
+        return _contains(canonical_values, canonical_requirement)
+
     def evaluate(self, opportunity: NormalizedOpportunity, profile: ProfileSnapshot) -> Evaluation:
         blockers: list[str] = []
         positives: list[str] = []
@@ -83,10 +99,10 @@ class DecisionEngine:
 
         requirements = [(item, "explicit") for item in opportunity.explicit_requirements]
         requirements += [(item, "inferred") for item in opportunity.inferred_requirements]
-        capabilities = [*profile.capabilities, *profile.technologies, *profile.certifications]
+        capabilities = [*profile.capabilities, *profile.technologies, *profile.certifications, *profile.cloud_platforms]
         gaps: list[CapabilityGap] = []
         for requirement, source in requirements:
-            matched = _contains(capabilities, requirement)
+            matched = self.capability_match(capabilities, requirement)
             status = "satisfied" if matched else "missing"
             gaps.append(CapabilityGap(capability=requirement, status=status, mandatory=source == "explicit", source=source, evidence=f"Compared requirement '{requirement}' with confirmed profile capability tags."))
             if matched:
@@ -170,6 +186,53 @@ class DecisionEngine:
         known_checks = 7
         known = sum(bool(value) for value in [opportunity.description, opportunity.close_date, opportunity.agency, requirements, opportunity.location or opportunity.remote_allowed is not None, opportunity.set_aside or opportunity.eligibility, opportunity.award_ceiling or opportunity.estimated_funding])
         confidence = max(20, min(95, 35 + round(60 * known / known_checks) - 5 * len(unknowns)))
+        mandatory_missing = sum(gap.status == "missing" and gap.mandatory for gap in gaps)
+        optional_missing = sum(gap.status == "missing" and not gap.mandatory for gap in gaps)
+        readiness = 82 - 18 * mandatory_missing - 7 * optional_missing - 8 * len(blockers)
+        if profile.availability and profile.availability.lower() not in {"available", "immediate", "open"}:
+            readiness -= 10
+        if opportunity.close_date and not _expired(opportunity.close_date):
+            try:
+                if (datetime.fromisoformat(opportunity.close_date[:10]).date() - date.today()).days <= 10:
+                    readiness -= 15
+            except ValueError:
+                readiness -= 5
+        readiness = max(0, min(100, readiness))
+        if blockers:
+            eligibility_state = "ineligible"
+        elif opportunity.set_aside and profile.sam_registered is None:
+            eligibility_state = "unknown"
+        elif opportunity.kind.value == "grant" and not opportunity.eligibility:
+            eligibility_state = "unknown"
+        elif mandatory_missing:
+            eligibility_state = "conditional"
+        else:
+            eligibility_state = "eligible"
+
+        capability_component = round(100 * satisfied / len(gaps)) if gaps else 50
+        strategic_component = max(0, min(100, score + (10 if _contains(profile.preferred_agencies, opportunity.agency) else 0)))
+        eligibility_component = {"eligible": 100, "conditional": 60, "unknown": 40, "ineligible": 0}[eligibility_state]
+        score_components = [
+            ScoreComponent(category="Eligibility", score=eligibility_component, weight=25, explanation="Hard gates, applicant type, registration, certifications, and deadline status."),
+            ScoreComponent(category="Capability alignment", score=capability_component, weight=35, explanation=f"{satisfied} of {len(gaps)} extracted capability requirements are currently satisfied."),
+            ScoreComponent(category="Strategic fit", score=strategic_component, weight=20, explanation="NAICS, PSC, agency, geography, delivery model, and preferred scale."),
+            ScoreComponent(category="Execution readiness", score=readiness, weight=20, explanation="Staffing availability, deadline pressure, partner dependency, and unresolved mandatory work."),
+        ]
+        sensitivity: list[SensitivityFactor] = []
+        for gap in missing[:4]:
+            sensitivity.append(SensitivityFactor(
+                change=f"Add or confirm {gap.capability}",
+                expected_effect="Closes a documented capability gap and may change TEAM to PURSUE.",
+                estimated_fit_delta=max(4, round(38 / max(1, len(gaps)))),
+                estimated_readiness_delta=18 if gap.mandatory else 7,
+                evidence_basis=gap.evidence,
+            ))
+        for unknown in unknowns[:2]:
+            sensitivity.append(SensitivityFactor(
+                change=f"Resolve: {unknown}", expected_effect="Raises decision confidence if confirmed by source evidence.",
+                estimated_fit_delta=0, estimated_readiness_delta=4,
+                evidence_basis="Current opportunity field is missing or ambiguous.",
+            ))
         payload = {"opportunity": opportunity.model_dump(mode="json"), "profile": profile.model_dump(mode="json"), "version": EVALUATION_VERSION}
         input_hash = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
         return Evaluation(
@@ -179,6 +242,10 @@ class DecisionEngine:
             risks=list(dict.fromkeys(risks)), unknowns=list(dict.fromkeys(unknowns)), capability_gaps=gaps,
             evidence=evidence, recommended_next_action=next_action, evaluation_version=EVALUATION_VERSION,
             model_version="deterministic-rules", generated_by="deterministic", input_hash=input_hash,
+            readiness_score=readiness, eligibility_state=eligibility_state,
+            soft_blockers=list(dict.fromkeys(risks)), score_components=score_components,
+            sensitivity=sensitivity, recommended_actions=[next_action], extraction_version="requirements-2.0",
+            evaluator_type="deterministic-rules", evaluated_at=utc_now(), stale=False,
         )
 
 

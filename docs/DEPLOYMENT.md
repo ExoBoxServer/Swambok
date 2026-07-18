@@ -10,7 +10,7 @@ cd Q:\Swambok
 .\scripts\run-demo.ps1
 ```
 
-Open `http://127.0.0.1:8092`. Press `Ctrl+C` to shut down cleanly.
+Open `http://127.0.0.1:8092` or use `http://127.0.0.1:8092/presentation` for the guided deterministic reset. Press `Ctrl+C` to shut down cleanly.
 
 Use a non-conflicting port when needed:
 
@@ -29,6 +29,8 @@ docker compose down
 ```
 
 The image runs as a non-root user. Compose stores SQLite state in the `swambok-data` volume and publishes only `127.0.0.1:8092`.
+
+This is production-style local packaging, not production authorization. Before any shared deployment, replace the development secret, enable secure cookies behind TLS, move rate limiting/session persistence to shared infrastructure, select a production database, and complete an independent security review.
 
 ## Database and Seeds
 

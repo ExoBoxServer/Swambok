@@ -11,4 +11,4 @@ These credentials are deterministic local-test identities. They are not producti
 
 The login screen provides one-click local access for the owner, independent professional, and administrator when `SWAMBOK_DEMO_MODE=true`.
 
-For the primary demonstration, use the business-owner account and follow `docs/build-week/DEMO_SCRIPT.md`.
+For the primary demonstration, open `http://127.0.0.1:8092/presentation`, use the business-owner account, and follow `docs/build-week/DEMO_SCRIPT.md`. Presentation mode uses only deterministic fixtures and can be reset repeatedly.

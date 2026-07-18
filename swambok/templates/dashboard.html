@@ -11,9 +11,15 @@
     <span><strong>{{ metrics.total }}</strong> signals</span>
     <span><strong>{{ metrics.pursue + metrics.team }}</strong> actionable</span>
     <span><strong>{{ pursuits|length }}</strong> missions</span>
-    <a href="/opportunities">Open search index</a>
+    <a href="/compare">Compare</a><a href="/notifications">{{ notifications|length }} signals</a><a href="/opportunities">Open search index</a>
   </div>
 </section>
+
+{% if presentation_mode %}<section class="presentation-strip" aria-label="Presentation mode"><div><strong>Presentation mode</strong><span>Deterministic fixtures only. Follow the highlighted zero-trust pursuit story.</span></div><button type="button" class="button accent" data-presentation-reset>Reset story</button></section>{% endif %}
+
+<nav class="field-modes" aria-label="Opportunity Field perspectives">
+  {% for value,label in field_modes %}<a href="/?mode={{ value }}{% if presentation_mode %}&presentation=1{% endif %}" {% if active_mode == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
 
 <section class="opportunity-field" data-opportunity-field data-active-id="{{ signal.opportunity.id if signal else '' }}">
   <div class="field-instructions" id="field-instructions">
@@ -83,9 +89,10 @@
           </div>
           <h2>{{ node.opportunity.title }}</h2>
           <p>{{ node.opportunity.description }}</p>
-          <div class="decision-vector">
+          <div class="decision-vector decision-vector-v2">
             <div><span>Fit</span><strong>{{ node.fit }}</strong><i class="vector-value-{{ node.fit_tenth }}"></i></div>
             <div><span>Confidence</span><strong>{{ node.confidence }}</strong><i class="vector-value-{{ node.confidence_tenth }}"></i></div>
+            <div><span>Readiness</span><strong>{{ node.evaluation.readiness_score if node.evaluation else 0 }}</strong><i class="vector-value-{{ (node.evaluation.readiness_score // 10) if node.evaluation else 0 }}"></i></div>
             <div><span>Recommendation</span><strong>{{ node.evaluation.recommendation.value if node.evaluation else 'UNKNOWN' }}</strong></div>
           </div>
         </header>
@@ -113,6 +120,7 @@
           <div class="evidence-ledger">
             {% for evidence in node.evaluation.evidence %}<div><strong>{{ evidence.finding }}</strong><span>Profile: {{ evidence.profile_fact }}</span><span>Notice: {{ evidence.opportunity_fact }}</span><code>{{ evidence.rule_id }} / {{ evidence.source_field }}</code></div>{% else %}<p>No positive evidence citation is recorded. Review source facts directly.</p>{% endfor %}
           </div>
+          {% if node.evaluation.sensitivity %}<div class="sensitivity-ledger"><strong>What changes the decision</strong>{% for factor in node.evaluation.sensitivity[:3] %}<span>{{ factor.change }} <small>{{ '%+d'|format(factor.estimated_fit_delta) }} fit / {{ '%+d'|format(factor.estimated_readiness_delta) }} readiness</small></span>{% endfor %}</div>{% endif %}
           <a href="/opportunities/{{ node.opportunity.id }}">Open complete source and evaluation record</a>
         </details>
 
@@ -170,7 +178,7 @@
 
   <section class="field-fallback" aria-labelledby="fallback-title">
     <div><p class="eyebrow">Conventional fallback</p><h2 id="fallback-title">Complete opportunity index</h2><p>Every signal remains available as a standard evidence record.</p></div>
-    <div>{% for node in field_nodes %}<a href="/opportunities/{{ node.opportunity.id }}"><span>{{ node.opportunity.kind.value }}</span><strong>{{ node.opportunity.title }}</strong><small>Fit {{ node.fit }} / Confidence {{ node.confidence }}</small></a>{% endfor %}</div>
+    <div>{% for item in fallback_items %}<a href="/opportunities/{{ item.opportunity.id }}"><span>{{ item.opportunity.kind.value }}</span><strong>{{ item.opportunity.title }}</strong><small>{% if item.evaluation %}Fit {{ item.evaluation.fit_score }} / Confidence {{ item.evaluation.confidence_score }} / Readiness {{ item.evaluation.readiness_score }}{% else %}Evaluation pending{% endif %}</small></a>{% endfor %}</div>
   </section>
 </section>
 {% endblock %}

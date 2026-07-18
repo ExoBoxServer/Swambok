@@ -37,16 +37,35 @@ class IngestionService:
                 (run_id, adapter.name, "fixture" if isinstance(adapter, FixtureOpportunitySource) else "live", started),
             )
             result = adapter.fetch(**filters)
+            accepted = 0
+            duplicates = 0
+            amended = 0
+            rejected = 0
             for opportunity in result.opportunities:
-                self.repo.upsert_opportunity(opportunity)
-                for row in self.db.all("SELECT organization_id FROM profiles WHERE profile_type='organization' AND organization_id IS NOT NULL"):
-                    profile = self.repo.organization_profile(row["organization_id"])
-                    self.repo.save_evaluation(row["organization_id"], self.engine.evaluate(opportunity, profile))
+                try:
+                    outcome = self.repo.upsert_opportunity(opportunity)
+                    duplicates += int(outcome == "duplicate")
+                    amended += int(outcome == "amended")
+                    accepted += int(outcome != "duplicate")
+                    for row in self.db.all("SELECT organization_id FROM profiles WHERE profile_type='organization' AND organization_id IS NOT NULL"):
+                        profile = self.repo.organization_profile(row["organization_id"])
+                        self.repo.save_evaluation(row["organization_id"], self.engine.evaluate(opportunity, profile))
+                        if outcome == "amended":
+                            self.repo.create_notification(
+                                row["organization_id"], "amendment_posted", f"{opportunity.title} changed",
+                                "Source fields changed and the opportunity was re-evaluated. Review the amendment before relying on an earlier human decision.",
+                                "opportunity", opportunity.id, fixture_backed=opportunity.fixture_backed,
+                            )
+                except Exception as exc:
+                    rejected += 1
+                    result.errors.append(f"{opportunity.source_id}: {type(exc).__name__}: {exc}")
             status = "partial" if result.partial or result.errors else "success"
             self.db.execute(
-                "UPDATE source_runs SET status=?,records=?,error_summary=?,completed_at=? WHERE id=?",
-                (status, len(result.opportunities), "; ".join(result.errors)[:2000] or None, utc_now(), run_id),
+                """UPDATE source_runs SET status=?,records=?,error_summary=?,completed_at=?,records_received=?,
+                   records_accepted=?,records_rejected=?,duplicate_count=?,schema_failures=?,stale_count=? WHERE id=?""",
+                (status, accepted, "; ".join(result.errors)[:2000] or None, utc_now(), len(result.opportunities),
+                 accepted, rejected, duplicates, rejected, amended, run_id),
             )
-            self.db.audit("opportunity.ingested", "source_run", run_id, organization_id=None, actor_user_id=None, after={"source": adapter.name, "mode": result.mode, "records": len(result.opportunities), "partial": result.partial}, source="ingestion")
+            self.db.audit("opportunity.ingested", "source_run", run_id, organization_id=None, actor_user_id=None, after={"source": adapter.name, "mode": result.mode, "received": len(result.opportunities), "accepted": accepted, "duplicates": duplicates, "amended": amended, "rejected": rejected, "partial": result.partial}, source="ingestion")
             results.append(result)
         return results

@@ -1,6 +1,6 @@
 # Swambok Demo Script
 
-Target runtime: 2 minutes 45 seconds. Reset demo data before judging.
+Target runtime: 2 minutes 50 seconds. Start at `/presentation`, which resets deterministic demo data before judging.
 
 ## 0:00-0:30 - Enter the Opportunity Field
 
@@ -8,7 +8,7 @@ Open `http://127.0.0.1:8092` and choose **Enter as business owner**. Northstar C
 
 ## 0:30-1:15 - Read the Decision Structure
 
-Select **Zero Trust Cloud Services Modernization**. Show fit 88 and confidence 95 as separate facts. Trace the alignment path through cloud architecture, DevSecOps, and Section 508 accessibility. Then point to the visible fracture: Zero Trust engineering, FedRAMP authorization experience, and identity/access management. Expand the evidence ledger. Say: "Missing evidence stays visible; Swambok does not turn uncertainty into confidence."
+Select **Zero Trust Cloud Services Modernization**. Show eligibility, fit 88, confidence 95, and readiness as separate facts. Open source-backed requirements and trace the alignment path through cloud architecture, DevSecOps, and accessibility. Point to Zero Trust, FedRAMP, and identity gaps plus the sensitivity factors. Say: "Every conclusion retains evidence, uncertainty, and version provenance."
 
 ## 1:15-1:35 - Make a Field Decision
 
@@ -16,11 +16,11 @@ Point out the original action language and its keyboard equivalents: **Push away
 
 ## 1:35-2:10 - Close the Capability Bridge
 
-Open **Sentinel Ridge Security**. Show exactly which three broken segments it completes and that no capability gap remains, while the coordination concern stays visible. Send the opportunity-specific request, accept the deterministic recipient response, and choose **Form pursuit team**.
+Compare the bounded team proposals, choose the fewest-collaborators objective, and open **Sentinel Ridge Security**. Show exactly which three segments it closes, its proposed Security Lead role, readiness improvement, and the remaining coordination concern. Send and deterministically accept the opportunity-specific request, then form the team.
 
 ## 2:10-2:35 - Enter Pursuit Space
 
-The interface reorganizes into **Pursuit Space**. Show Northstar and Sentinel Ridge around the mission, combined fit 100, confidence 95, bridge completion, work state, and decision provenance. Point to tasks, notes, evidence, and the audit timeline below the spatial mission.
+The interface reorganizes into **Pursuit Space**. Show combined fit 100, confidence 95, improved readiness, the requirements matrix, risk register, human checkpoints, amendment marker, capture brief, tasks, notes, and hash-linked audit timeline.
 
 ## 2:35-2:45 - Human Decision
 

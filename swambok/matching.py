@@ -32,7 +32,7 @@ class CollaboratorMatcher:
             if candidate.location and primary.service_area and not any(area.lower() in candidate.location.lower() for area in primary.service_area):
                 concerns.append("Location requires coordination; confirm remote delivery expectations.")
             score = min(100, 35 + 18 * len(adds) + max(0, combined_evaluation.fit_score - evaluation.fit_score))
-            confidence = min(95, 45 + 10 * len(adds) + (10 if candidate.verification_state == "verified" else 0))
+            confidence = min(95, 45 + 10 * len(adds) + (10 if candidate.verification_state in {"demo-confirmed", "externally-verified"} else 0))
             results.append(CollaboratorMatch(
                 profile_id=candidate.id,
                 display_name=candidate.display_name,
@@ -45,5 +45,9 @@ class CollaboratorMatcher:
                 conflicts=[],
                 concerns=concerns,
                 explanation=(f"Adds {', '.join(adds)} and raises combined fit to {combined_evaluation.fit_score}." if adds else "Provides adjacent capacity, but does not directly close the highest-priority gap."),
+                fit_delta=combined_evaluation.fit_score - evaluation.fit_score,
+                readiness_delta=combined_evaluation.readiness_score - evaluation.readiness_score,
+                certifications_added=sorted(set(candidate.certifications) - set(primary.certifications)),
+                experience_added=sorted(set(candidate.government_experience) - set(primary.government_experience)),
             ))
         return sorted(results, key=lambda item: (item.compatibility_score, item.confidence_score), reverse=True)

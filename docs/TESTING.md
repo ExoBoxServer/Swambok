@@ -21,6 +21,8 @@ The Swambok suite covers:
 - discovery, deck controls, keyboard actions, explainability, matching, empty/error states;
 - and the complete deterministic demonstration journey.
 
+The current Opportunity Operating System suite contains 49 tests. The final validated run passed all 49 in 101.43 seconds. A Windows temp-symlink cleanup warning can appear after successful exit code 0; it is recorded in `docs/build-week/KNOWN_LIMITATIONS.md`.
+
 ## Evaluation Set
 
 `fixtures/evaluation_set.json` contains expected results for obvious pursue, obvious pass, strong fit needing a teammate, grant eligibility failure, missing-data review, expired opportunity, and capability mismatch.

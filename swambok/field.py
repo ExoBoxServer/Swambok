@@ -10,6 +10,11 @@ FIELD_POSITIONS = {
     "far": ((82, 23), (89, 40), (84, 74), (64, 87), (30, 87), (12, 70), (12, 30), (30, 13)),
 }
 FIELD_DISTANCES = {"near": 28, "mid": 36, "far": 44}
+FIELD_MODES = (
+    ("best-fit", "Best Fit"), ("urgent", "Urgent"), ("grants", "Grants"),
+    ("contracts", "Contracts"), ("needs-team", "Needs a Team"), ("saved", "Saved"),
+    ("active-pursuits", "Active Pursuits"), ("recently-changed", "Recently Changed"),
+)
 
 
 def _days_until(value: str, today: date) -> int | None:
@@ -66,6 +71,46 @@ def select_field_signal(nodes: list[dict[str, Any]]) -> dict[str, Any] | None:
     teamable = [node for node in nodes if node.get("evaluation") and node["evaluation"].recommendation.value == "TEAM"]
     pool = teamable or nodes
     return max(pool, key=lambda node: (node["fit"], node["confidence"], node["opportunity"].id))
+
+
+def select_field_items(
+    items: list[dict[str, Any]],
+    mode: str,
+    *,
+    changed_ids: set[str] | None = None,
+    pursuit_ids: set[str] | None = None,
+    today: date | None = None,
+    limit: int = 8,
+) -> list[dict[str, Any]]:
+    """Bound the spatial layer while keeping the complete list as the fallback."""
+    changed_ids = changed_ids or set()
+    pursuit_ids = pursuit_ids or set()
+    today = today or date.today()
+    selected = list(items)
+    if mode == "urgent":
+        selected = [item for item in selected if (days := _days_until(item["opportunity"].close_date, today)) is not None and 0 <= days <= 45]
+        selected.sort(key=lambda item: (_days_until(item["opportunity"].close_date, today), item["opportunity"].id))
+    elif mode == "grants":
+        selected = [item for item in selected if item["opportunity"].kind.value == "grant"]
+    elif mode == "contracts":
+        selected = [item for item in selected if item["opportunity"].kind.value == "contract"]
+    elif mode == "needs-team":
+        selected = [item for item in selected if item.get("evaluation") and item["evaluation"].recommendation.value == "TEAM"]
+    elif mode == "saved":
+        selected = [item for item in selected if item.get("decision") and item["decision"]["action"] == "SAVE"]
+    elif mode == "active-pursuits":
+        selected = [item for item in selected if item["opportunity"].id in pursuit_ids]
+    elif mode == "recently-changed":
+        selected = [item for item in selected if item["opportunity"].id in changed_ids]
+    else:
+        mode = "best-fit"
+    if mode != "urgent":
+        selected.sort(key=lambda item: (
+            item["evaluation"].fit_score if item.get("evaluation") else -1,
+            item["evaluation"].confidence_score if item.get("evaluation") else -1,
+            item["opportunity"].id,
+        ), reverse=True)
+    return selected[:max(1, min(8, limit))]
 
 
 def _node_state(action: str, blocked: bool) -> str:

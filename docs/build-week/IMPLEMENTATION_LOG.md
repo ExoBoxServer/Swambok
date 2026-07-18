@@ -41,3 +41,14 @@
 - Kept search, profiles, connections, administration, and other support routes conventional by design.
 - Added progressive fallback, keyboard traversal, reduced-motion behavior, responsive geometry, design documentation, focused tests, and desktop/mobile screenshots.
 - Passed 36 automated tests and the complete browser journey on desktop and mobile with no console errors, no document overflow, and no spatial card/core collisions.
+
+## 2026-07-17 - Opportunity Operating System
+
+- Preserved Opportunity Field commit `a9ca68f` with annotated tag `swambok-opportunity-field-validated-2026-07-17` and branched to `build-week-hyper-engineered-platform`; `main` remained unchanged.
+- Added migrations for capability ontology, profile fact candidates and visibility, raw source provenance, source diagnostics, versioned requirements and amendments, evaluation readiness/eligibility/staleness, pursuit governance, notifications, watches, preferences, capture briefs, feature flags, login throttling, connection lifecycle, and audit-chain integrity.
+- Added conservative ontology and source-backed requirement intelligence, Decision Engine 2.0, bounded Team Assembly Engine, opportunity comparison, controlled command search, operational analytics, capture briefs, source health, in-app notifications, Opportunity Field modes, and presentation reset.
+- Expanded onboarding, Opportunity Anatomy, collaborator contribution, Pursuit Space requirements/risk/checkpoint controls, administration, responsive styling, and strict-CSP JavaScript interactions.
+- Corrected fixture trust language from `verified` to `demo-confirmed` and added audited profile visibility plus pending/accepted/declined/withdrawn/expired/converted connection states.
+- Added 13 focused Opportunity Operating System tests while preserving the earlier 36 tests; the final suite contains 49 passing tests.
+- Rebuilt and restart-tested the non-root Docker runtime at schema 4/application 0.2.0, then completed desktop/mobile browser rehearsal.
+- Corrected a browser-discovered governance defect by requiring accepted opportunity-specific connections before any external profile can join a team.

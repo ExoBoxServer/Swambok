@@ -45,7 +45,7 @@ def test_capability_gap_distinguishes_satisfied_and_missing(sw_settings):
     assert statuses["Cloud architecture"] == "satisfied"
     assert statuses["Zero Trust engineering"] == "missing"
     assert evaluation.evidence
-    assert evaluation.evaluation_version == "swambok-rules-1.0"
+    assert evaluation.evaluation_version == "swambok-rules-2.0"
 
 
 def test_opportunity_specific_match_closes_gaps(sw_settings):

@@ -24,7 +24,7 @@
     "excluded_work": ["Weapons systems", "Heavy construction", "Hardware resale"],
     "availability": "Available",
     "collaboration_preferences": ["Prime with specialist subcontractors", "Grant consortia"],
-    "verification_state": "verified"
+    "verification_state": "demo-confirmed"
   },
   {
     "id": "profile-sentinel",
@@ -51,7 +51,7 @@
     "excluded_work": [],
     "availability": "Available",
     "collaboration_preferences": ["Subcontract security lead", "Joint venture exploration"],
-    "verification_state": "verified"
+    "verification_state": "demo-confirmed"
   },
   {
     "id": "profile-maya",
@@ -99,7 +99,7 @@
     "excluded_work": [],
     "availability": "Available in August",
     "collaboration_preferences": ["Accessibility workstream lead"],
-    "verification_state": "verified"
+    "verification_state": "demo-confirmed"
   },
   {
     "id": "profile-fieldline",

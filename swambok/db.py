@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import sqlite3
 import uuid
 from contextlib import contextmanager
@@ -88,21 +89,26 @@ class Database:
         rule_version: str | None = None,
     ) -> str:
         event_id = new_id("aud")
-        self.execute(
-            """INSERT INTO audit_events(id,organization_id,actor_user_id,action,object_type,object_id,before_json,after_json,source,rule_version,created_at)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-            (
-                event_id,
-                organization_id,
-                actor_user_id,
-                action,
-                object_type,
-                object_id,
-                json_text(before) if before is not None else None,
-                json_text(after) if after is not None else None,
-                source,
-                rule_version,
-                utc_now(),
-            ),
-        )
+        created_at = utc_now()
+        before_json = json_text(before) if before is not None else None
+        after_json = json_text(after) if after is not None else None
+        with self.connect() as conn:
+            previous = conn.execute(
+                "SELECT event_hash FROM audit_events WHERE organization_id IS ? ORDER BY created_at DESC,id DESC LIMIT 1",
+                (organization_id,),
+            ).fetchone()
+            previous_hash = previous["event_hash"] if previous and previous["event_hash"] else ""
+            canonical = json_text({
+                "id": event_id, "organization_id": organization_id, "actor_user_id": actor_user_id,
+                "action": action, "object_type": object_type, "object_id": object_id,
+                "before": before_json, "after": after_json, "source": source,
+                "rule_version": rule_version, "created_at": created_at, "previous_hash": previous_hash,
+            })
+            event_hash = hashlib.sha256(canonical.encode()).hexdigest()
+            conn.execute(
+                """INSERT INTO audit_events(id,organization_id,actor_user_id,action,object_type,object_id,before_json,after_json,source,rule_version,created_at,previous_hash,event_hash)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (event_id, organization_id, actor_user_id, action, object_type, object_id, before_json, after_json,
+                 source, rule_version, created_at, previous_hash or None, event_hash),
+            )
         return event_id

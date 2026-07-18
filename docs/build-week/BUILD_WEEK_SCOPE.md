@@ -21,3 +21,7 @@ The inherited scanner application, tests, operator scripts, and public product d
 ## Deferred
 
 Automatic proposal/application writing or submission, payments, escrow, negotiation, full chat/video, social feeds, mobile-native apps, production recommendation learning, autonomous bidding, broad procurement-source coverage, full award analytics, and complex distributed infrastructure are explicitly deferred.
+
+## Hyper-Engineering Branch
+
+The validated Opportunity Field state at `a9ca68f` is preserved by annotated tag `swambok-opportunity-field-validated-2026-07-17`. Opportunity Operating System work is isolated on `build-week-hyper-engineered-platform`. It deepens ontology, source provenance, requirement intelligence, evaluation, team assembly, pursuit governance, trust, monitoring, search, analytics, and presentation without rewriting the modular monolith or altering `main`.
