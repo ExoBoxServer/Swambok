@@ -31,3 +31,6 @@
 | Formal workflow state machines | Completed | Domain validation plus database triggers and audited transitions |
 | Organization switcher | Completed | Session-scoped and restricted to actual memberships |
 | Unified Opportunity Field identity | Completed | Sign-in through pursuit; 16 desktop/mobile evidence images |
+| Complete experience archetypes | Completed | Entry, profiles, discovery, matching, connections, events, analytics, settings, and admin route tests |
+| Unified two-ribbon navigation | Completed | Seven focused tests plus sampled desktop/tablet/mobile and Docker browser validation |
+| Submission documentation package | Completed documentation | Evidence-grounded package under `docs/submission`; external URLs, license, video, session ID, and submission remain human actions |

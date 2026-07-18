@@ -21,4 +21,4 @@ Collaborators appear only when an actual `CollaboratorMatch` identifies capabili
 
 ## Progressive Fallback
 
-The server renders every opportunity as semantic HTML with real controls and links. Without JavaScript, the complete market list and full opportunity-detail routes remain usable. Supporting search, profile, connection, pursuit, and administration routes remain conventional by design.
+The server renders every opportunity as semantic HTML with real controls and links. Without JavaScript, the complete market list and full opportunity-detail routes remain usable. Supporting routes now use the complete Swambok experience archetypes and shared two-ribbon navigation while retaining conventional controls where clarity and accessibility require them.

@@ -59,3 +59,17 @@ Inherited scanner code is preserved in baseline commit `fc31ac5` and documented 
 - Added lane-specific evaluation evidence, decision anatomy, pursuit templates, and a unified Opportunity Field visual system from sign-in through pursuit.
 - Expanded deterministic fixtures to 12 multi-lane opportunities and added a 20-case integration catalog.
 - Added schema-5 fresh/upgrade coverage, 60 passing tests, non-root Docker validation, 16 visual evidence screenshots, and integrated architecture/identity/accessibility documentation.
+
+## Complete Experience and Unified Navigation
+
+- Extended the Opportunity Field language across Field Entry, Signal Construction, Signal Maps, Capability Signatures, Market Scan, Relationship Channels, Field Events, Opportunity Telemetry, System Calibration, and Network Control.
+- Added centralized Jinja experience primitives and shared responsive design tokens without changing validated decision, matching, source, workflow, or tenant semantics.
+- Replaced the permanent sidebar with one two-ribbon public/authenticated navigation system carrying organization, lane, environment, events, account, primary journey, and role-aware operations.
+- Added 15 focused experience/navigation tests, bringing the selected build to 75 passing tests.
+- Captured nine final unified-navigation screenshots and validated sampled desktop, tablet, mobile, console, overflow, fresh schema-5 fixtures, and non-root Docker restart behavior.
+
+## Submission Packaging
+
+- Added a documentation-only submission package after selected product commit `8095b48`.
+- Added public copy, technical and design narratives, provenance, collaboration record, judge instructions, demo scripts, screenshot plan, claims matrix, security/limitations disclosure, license recommendation, release/repository checklists, and consolidated human-only actions.
+- Aligned the README and stale documentation references without changing application behavior.

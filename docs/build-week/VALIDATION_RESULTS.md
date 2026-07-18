@@ -276,3 +276,17 @@ Docker validation:
 - Docker-rendered login had two ribbons, no sidebar, no inline scripts, no overflow, and no console errors.
 
 Screenshots are stored under `screenshots/unified-navigation/` and listed in `docs/design/COMPLETE_EXPERIENCE_CONTACT_SHEET.md`.
+
+## Submission Documentation Validation
+
+- Created `build-week-submission-documentation` directly from selected product commit `8095b48`; no application, migration, fixture, script, Docker, or Compose file changed.
+- Created all 18 required files under `docs/submission/` and aligned README plus four existing documentation records.
+- Checked 19 README/submission Markdown files: all local links resolved.
+- Verified every screenshot path named in the screenshot plan exists.
+- Placeholder audit found only the documented human dependencies for final URLs, session ID, deadline, and draft license values.
+- Private-key, OpenAI-key, AWS-key, and populated SAM-key pattern scan returned no hits.
+- Python compilation and JavaScript syntax checks passed.
+- Full preservation suite result: **75 passed in 209.15 seconds**.
+- Pytest emitted the known Windows `pytest-current` cleanup `PermissionError` after exit code 0; no test failed.
+- `git diff --check` passed with line-ending notices only.
+- No external deployment, repository publication, license finalization, judge invitation, video upload, paid call, or contest submission occurred.
