@@ -34,7 +34,7 @@ try {
     $manifest = Get-ChildItem -LiteralPath $packageRoot -Recurse -File |
         Sort-Object FullName |
         ForEach-Object {
-            $relative = [IO.Path]::GetRelativePath($packageRoot, $_.FullName).Replace('\', '/')
+            $relative = $_.FullName.Substring($packageRoot.TrimEnd('\').Length + 1).Replace('\', '/')
             $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
             "$hash  $relative"
         }
