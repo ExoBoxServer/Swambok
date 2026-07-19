@@ -1,5 +1,9 @@
 # Start Here
 
+Public source: `https://github.com/ExoBoxServer/Swambok`
+
+Verified judge release: `https://github.com/ExoBoxServer/Swambok/releases/tag/v0.2.0-build-week`
+
 The recommended judge route uses Docker Desktop and PowerShell from this directory:
 
 ```powershell

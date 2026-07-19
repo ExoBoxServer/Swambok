@@ -1,76 +1,111 @@
 # Public GitHub Repository Report
 
-Status: **publication authorized; final public verification pending**
+Status: **published and independently validated**
 
-Prepared: 2026-07-19
+Published and validated: 2026-07-19
 
-## Publication Gate
+## Public Coordinates
 
-- Local branch: `build-week-public-repository`
-- Starting commit: `f864522097546aeb3d734e0823471202a5d7ced6`
-- Intended repository name: `Swambok`
-- Intended description: `Structured opportunity intelligence and pursuit decision support for federal contracting teams.`
-- Intended visibility: public
-- Intended default branch: `main`
-- GitHub CLI: 2.96.0 at `C:\Program Files\GitHub CLI\gh.exe`.
-- Authenticated and authorized GitHub identity: `ExoBoxServer` (`id 173858708`) with repository scope.
-- Repository existence check before creation: GitHub API returned HTTP 404 for `ExoBoxServer/Swambok`; no unrelated remote was configured locally.
-- Public repository URL: `https://github.com/ExoBoxServer/Swambok`
-- GitHub Release URL: `https://github.com/ExoBoxServer/Swambok/releases/tag/v0.2.0-build-week`
+- Owner: `ExoBoxServer`
+- Repository: `https://github.com/ExoBoxServer/Swambok`
+- Visibility: public
+- Description: `Structured opportunity intelligence and pursuit decision support for federal contracting teams.`
+- Homepage: unset; the selected route is public source plus a local judge build.
+- Default branch: `main`
+- Publication branch: `build-week-public-repository`
+- Release source commit: `c03eddf1623affbc434328a216b24e9d5a463eb0`
+- Release tag: `v0.2.0-build-week`
+- Release: `https://github.com/ExoBoxServer/Swambok/releases/tag/v0.2.0-build-week`
+- Release published: `2026-07-19T22:09:18Z`
+- Release asset: `swambok-build-week-judge-test-build.zip` (3,831,725 bytes)
+- Verified SHA-256: `67a30ddb46a11602907abdcb487158f82c375f14be3f8fe1e5402a3acdcbb853`
 
-## Local Exposure Audit
+The release tag is annotated and peels to the exact release source commit above. The later publication-evidence commit advances `main` and `build-week-public-repository`; it does not move the release tag or alter the uploaded asset.
 
-- Tracked tree: 208 files and 5,259,549 bytes before this preparation pass; largest tracked file was 342,607 bytes.
-- Repository working directory occupied 348,587,445 bytes because ignored virtual environments, local databases, output archives, and disposable validation clones were present; none are tracked.
-- Git history: 11 commits at audit time, one safe `build-week@local.invalid` author identity, no configured remote, no submodules, no Git LFS objects, no tracked archives/databases/keys/certificates/executables.
-- Working-tree credential scan: no live credential-pattern hits.
-- History scan: two reviewed safe test/redaction literals, not credentials: a SAM key masking regex and `SAM_API_KEY=from-file` in a temporary test fixture.
-- Ignored `.env`: untracked, ignored, byte-identical to `.env.example`, blank optional API keys, development-only secret placeholder.
-- PII scan: fixture-only `.demo` and `.test` addresses; no personal phone number or postal-address result. GitHub connector profile data was not copied into product fixtures or public screenshots.
-- Screenshots: 57 tracked PNG files, 4,380,633 bytes; final submission captures were previously visually reviewed as deterministic fixture state. PNG property records contained image table data, not text profile metadata.
-- Object integrity: `git fsck --full` found no corruption; two unreachable blobs and one unreachable tag remain local housekeeping objects and are not referenced by published history.
-- Production provenance paths remain only where needed to document the inherited baseline and read-only boundary. Judge commands use repository-relative paths.
+## Published Provenance
 
-## Intended Publication Set
+The following branches were pushed without force:
 
-The judge-ready branch contains the full linear provenance for baseline `fc31ac5`, validated product `8095b48`, submission documentation `2933326`, submission execution `f864522`, and this preparation commit. The safe publication plan is the judge-ready branch plus existing validated milestone tags. Unnecessary local branch names and the Git bundle are not release assets.
+- `main`
+- `build-week-public-repository`
+- `build-week-submission-execution`
+- `build-week-submission-documentation`
+- `build-week-submission-final`
+- `build-week-unified-navigation`
+- `build-week-complete-experience`
+- `build-week-integrated-platform`
+- `build-week-hyper-engineered-platform`
+- `build-week-experience-breakthrough`
 
-Suggested topics: `federal-contracting`, `opportunity-management`, `decision-support`, `python`, `javascript`, `docker`, `codex`, `gpt-5-6`.
+Existing validation tags were preserved and pushed:
 
-## License Status
+- `swambok-integrated-platform-validated-2026-07-17`
+- `swambok-opportunity-field-validated-2026-07-17`
+- `swambok-opportunity-os-validated-2026-07-17`
+- `swambok-p0-validated-2026-07-17`
+- `swambok-submission-final-2026-07-17`
+- `v0.2.0-build-week`
 
-Alexander approved Apache License 2.0 with `Copyright 2026 Alexander Dahl`. The repository contains the complete `LICENSE`, `NOTICE`, and updated `LICENSE_STATUS.md`; third-party notices remain separate.
+Repository topics are `codex`, `decision-support`, `docker`, `federal-contracting`, `gpt-5-6`, `javascript`, `opportunity-management`, and `python`. Issues and wiki were left disabled. No unrelated remote was replaced and no Git bundle was uploaded.
 
-## Local Candidate Validation
+## Exposure and License Audit
 
-- Python compilation, JavaScript syntax, PowerShell release-script parsing, and `docker compose config --quiet` passed.
-- All **76 tests passed in 216.16 seconds**; health returned schema 5 in deterministic demo mode.
-- Pytest emitted only the known post-success Windows `pytest-current` cleanup warning after exit code 0.
-- Seventy-four Markdown files had zero broken repository-relative links before the preparation commit.
-- Public judge commands contain no local drive dependency; remaining `P:`/`Q:` references are factual provenance or internal validation records.
-- Public remote clone, release download, and GitHub-rendered checks remain pending until the repository and release are created.
+- Referenced history contains one safe `build-week@local.invalid` author identity and no tracked live environment, database, archive, key, certificate, log, virtual environment, cache, or executable binary.
+- Working-tree credential scanning found no live secret. Reviewed history matches were safe test/redaction literals, not credentials.
+- PII review found fixture-only `.demo` and `.test` addresses and no personal phone or postal address in public product data.
+- The ignored local `.env` matched `.env.example`; optional SAM, Grants, and OpenAI keys were blank.
+- Production provenance paths occur only in private historical documentation; public judge commands have no `Q:` or `P:` runtime dependency.
+- Apache License 2.0 exactly matches the official license text after line-ending normalization. Copyright is `Copyright 2026 Alexander Dahl`; `NOTICE`, `LICENSE_STATUS.md`, and `THIRD_PARTY_NOTICES.md` remain separate and linked.
+- Only the five registered human/external placeholders remain. No publication URL, commit, checksum, license, or copyright placeholder remains.
 
-## Candidate Judge Build
+## Release Asset Verification
 
-- Source commit: `2ac98a9d1599af291e1e881bd0ae23718219df34`
-- Asset: `swambok-build-week-judge-test-build.zip`
-- Local candidate SHA-256: `ccdc18123e6910b34e88123a9750b6da98ad6c832f0215d7d0f84d746ea6770c`
-- Inventory: 216 files including `START_HERE.md`, `LICENSE_STATUS.md`, and `JUDGE_BUILD_MANIFEST.sha256`; no `.git`, live `.env`, database, virtual environment, cache, key, certificate, bundle, or live secret.
-- Embedded manifest: zero missing or mismatched files.
-- Independent extraction outside the source workspace: migrations 1-5 applied to the extracted directory, deterministic reset produced 4 users/4 organizations/5 profiles/12 opportunities, and **76 tests passed in 228.35 seconds**.
-- Independent extracted Docker build: succeeded; container ran as `uid=100(swambok) gid=101(swambok)` with `no-new-privileges:true`, returned healthy schema-5 demo/version-0.2.0 JSON on `127.0.0.1:8198`, and stopped cleanly.
+The Windows PowerShell release script initially failed because PowerShell 5.1 lacks `[System.IO.Path]::GetRelativePath`. Commit `c03eddf` replaced that call with a compatible bounded substring operation; the script then completed successfully under Windows PowerShell.
 
-This is not the final upload asset because it predates the approved license and public URLs. The final asset will be regenerated from the release-source commit, inventory-checked, hashed, uploaded, downloaded anonymously, and independently validated.
+The final ZIP was generated from clean commit `c03eddf` and independently extracted outside `Q:\Swambok`:
 
-## Remaining Publication Proof
+- 217 embedded manifest entries and 218 total files including the manifest;
+- zero missing or mismatched manifest files;
+- `LICENSE`, `NOTICE`, `LICENSE_STATUS.md`, `THIRD_PARTY_NOTICES.md`, `START_HERE.md`, and `JUDGE_BUILD_MANIFEST.sha256` present;
+- no `.git`, live `.env`, database, virtual environment, cache, key, certificate, log, bundle, or package directory;
+- no unresolved publication tokens;
+- only the five approved human/external placeholders.
 
-These fields will be completed after public creation and validation:
+GitHub reported the uploaded ZIP digest as the expected SHA-256. A fresh unauthenticated HTTPS download produced 3,831,725 bytes and the exact same hash. The 107-byte checksum manifest was the only additional release asset.
 
-- authenticated GitHub owner;
-- public repository and release URLs;
-- publication commit;
-- branches and tags actually pushed;
-- public visibility and default-branch verification;
-- anonymous remote clone;
-- public-clone tests, Docker, migration, fixture, health, and judge journey;
-- release upload and unauthenticated download verification.
+## Anonymous Public Clone Validation
+
+A fresh clone was made with terminal prompts disabled, credential helpers disabled, and `--no-local` into:
+
+`C:\Users\eclip\Documents\Codex\swambok-public-clone-d311bda1893946c3b328da936a4d701c`
+
+The clone opened on `main` at `c03eddf` before this evidence update and used only `https://github.com/ExoBoxServer/Swambok.git` as origin.
+
+Observed Windows results:
+
+- `scripts\setup.ps1 -ResetDemo` installed pinned dependencies and applied migrations 1 through 5.
+- Reset produced 4 users, 4 organizations, 5 profiles, and 12 opportunities in the clone-local database.
+- `scripts\validate.ps1` passed all **76 tests in 217.48 seconds** and returned schema-5 demo health.
+- The focused `test_full_deterministic_demo_journey` passed independently in **4.79 seconds**.
+- Pytest emitted only the documented post-success Windows `pytest-current` cleanup `PermissionError`; both commands exited 0.
+
+Observed Docker results from the same public clone:
+
+- Compose configuration and image build succeeded.
+- An isolated fresh volume ran on `127.0.0.1:8199` because documented port 8092 was already occupied and was not disturbed.
+- Health returned status `ok`, schema 5, demo mode, and version 0.2.0.
+- Runtime identity was `uid=100(swambok) gid=101(swambok)` with `no-new-privileges:true`.
+- `/presentation` returned HTTP 200 and the deterministic business-owner entry.
+- The validation container, network, and volume were removed; port 8199 was released with zero residual validation resources.
+
+## Public Rendering and Link Audit
+
+- Repository page, release page, raw README, raw license, and representative screenshot returned HTTP 200 without repository authentication.
+- All 18 `screenshots/submission-execution/*.png` files returned HTTP 200 from public `main`.
+- Across 76 Markdown files, 86 repository-relative links resolved and zero were broken.
+- README, `START_HERE.md`, and judge quick-start instructions contained no `Q:` or `P:` runtime dependency.
+- The deterministic route requires no paid API credential and does not claim live SAM.gov, Simpler.Grants.gov, or GPT-5.6 acceptance.
+
+## Boundary
+
+This report verifies a public source repository and downloadable local judge build. It does not claim a hosted Swambok deployment, production readiness, contest eligibility, contest submission, live third-party API acceptance, paid model execution, independent security certification, or complete manual accessibility certification. `P:\docker\ctg_scanner` was not accessed or modified during publication execution.

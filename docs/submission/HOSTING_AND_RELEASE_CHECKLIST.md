@@ -2,6 +2,8 @@
 
 Status: **optional and not required for the selected public-GitHub/local-build submission route**.
 
+The selected route is published at `https://github.com/ExoBoxServer/Swambok` with verified judge release `v0.2.0-build-week`. No hosted application was created.
+
 Use this checklist only if Alexander later elects to add a hosted judging deployment. It is not authorization to deploy or modify the existing production scanner.
 
 ## Local Readiness Completed
@@ -64,9 +66,13 @@ Local readiness does not satisfy the unchecked external hosting, TLS, DNS, monit
 
 - [x] Test the local deterministic journey through login, decisions, matching, connection acceptance, team formation, and Pursuit Space.
 - [x] Check sampled desktop/mobile overflow, browser console, semantic naming, field keyboard controls, and private-profile boundaries.
+- [x] Verify anonymous public clone, Windows setup, migrations 1-5, deterministic reset, 76 tests, focused judge journey, and schema-5 health.
+- [x] Verify public-clone Docker build, non-root runtime, `no-new-privileges`, loopback health, and clean shutdown.
+- [x] Publish, anonymously download, and hash-verify the judge ZIP at `67a30ddb46a11602907abdcb487158f82c375f14be3f8fe1e5402a3acdcbb853`.
+- [x] Verify repository/release pages, relative documentation links, and all 18 submission screenshots publicly resolve.
 - [ ] Complete manual sequential Tab, screen-reader, and reduced-motion media-emulation review on the hosted candidate.
 - [x] Verify source pages identify fixture-backed or deterministic state and do not claim a live model call.
-- [ ] Confirm legal disclaimer, testing instructions, license, third-party notices, and known limitations are accessible.
+- [x] Confirm legal disclaimer, testing instructions, Apache-2.0 license, third-party notices, and known limitations are accessible in the public repository/release.
 
 ## Rollback
 

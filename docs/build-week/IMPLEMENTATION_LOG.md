@@ -126,3 +126,15 @@
 - Reframed submission documents around a public source repository and downloadable local judge build; public web hosting is no longer required.
 - Passed 76 tests and local documentation/configuration checks.
 - Withheld publication because `gh` was unavailable and connected login `ExoBoxServer` was not proven to be Alexander's intended account.
+
+## 2026-07-19 - Public Repository Publication
+
+- Verified GitHub CLI 2.96.0 and authorized owner `ExoBoxServer`; confirmed the target repository did not already exist and no unrelated remote was configured.
+- Added the canonical Apache License 2.0 text, `Copyright 2026 Alexander Dahl`, `NOTICE`, and consistent licensing/submission documentation.
+- Published `ExoBoxServer/Swambok` publicly without force, set `main` as default, and preserved the publication/provenance branches plus validation tags.
+- Repaired `scripts/build-judge-release.ps1` for Windows PowerShell 5.1 after its first final-build attempt exposed unsupported `Path.GetRelativePath` usage.
+- Generated release source commit `c03eddf`, published annotated tag `v0.2.0-build-week`, and uploaded only the judge ZIP plus checksum manifest.
+- Verified anonymous download SHA-256 `67a30ddb46a11602907abdcb487158f82c375f14be3f8fe1e5402a3acdcbb853`.
+- From a credential-disabled public clone outside `Q:`, applied migrations 1-5, reset 4 users/4 organizations/5 profiles/12 opportunities, passed 76 tests and the focused judge journey, and validated non-root Docker health on isolated loopback port 8199.
+- Verified 86 repository-relative links and all 18 submission screenshots through public GitHub endpoints with zero failures.
+- Left only five genuine human/external placeholders and did not create a hosted application or submit the contest entry.

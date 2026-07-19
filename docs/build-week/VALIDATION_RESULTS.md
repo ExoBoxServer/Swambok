@@ -312,7 +312,7 @@ On 2026-07-19, `build-week-submission-execution` was created directly from docum
 
 On 2026-07-19, `build-week-public-repository` was created directly from submission-execution commit `f864522`.
 
-- GitHub CLI was unavailable: `gh --version` returned that `gh` was not recognized.
+- During the initial preparation attempt, bare `gh` was unavailable on the Codex process path; later publication used verified GitHub CLI 2.96.0 at its absolute installation path.
 - The connected GitHub app reported login `ExoBoxServer`, no display name, and no installed repositories. Because this did not prove Alexander's intended owner identity, no repository, remote, push, tag, release, or public exposure was created.
 - Local Git inventory found 208 tracked files totaling 5,259,549 bytes before preparation; the largest tracked file was 342,607 bytes.
 - Referenced history had 11 commits, one safe `build-week@local.invalid` author identity, no remote, submodule, LFS object, tracked archive/database/key/certificate, or executable-mode file.
@@ -321,8 +321,24 @@ On 2026-07-19, `build-week-public-repository` was created directly from submissi
 - Added portable judge instructions, an initial publication-status notice, repository security guidance, GitHub Release notes, a public exposure report, and a reproducible judge ZIP script; Apache License 2.0 later superseded the initial notice.
 - Python compilation, JavaScript syntax, PowerShell parsing, Compose configuration, and 74-file Markdown link checks passed.
 - Full candidate suite: **76 passed in 216.16 seconds** with healthy schema-5 deterministic output. The known Windows pytest cleanup warning followed exit code 0.
-- Public remote clone, release download, and GitHub rendering are not claimed while publication remains blocked.
+- Public remote clone, release download, and GitHub rendering were not claimed during this historical preparation stage; the later publication validation below completed all three.
 - Candidate judge ZIP from `2ac98a9` contained 216 files, matched its embedded manifest, exposed no live secret/runtime artifact, and had SHA-256 `ccdc18123e6910b34e88123a9750b6da98ad6c832f0215d7d0f84d746ea6770c`.
 - From an extraction outside the source workspace, migrations 1-5 and deterministic reset succeeded, **76 tests passed in 228.35 seconds**, and health used the extracted database path.
 - A fresh Docker image built from that extraction; its non-root/no-new-privileges container returned schema-5 demo health on loopback and shut down cleanly.
 - The candidate ZIP is not an uploadable final asset because verified GitHub URL tokens are unresolved; regenerate and revalidate it after publication.
+
+## Public Repository Publication Validation
+
+On 2026-07-19, publication resumed after GitHub CLI 2.96.0 and authorized owner `ExoBoxServer` were verified.
+
+- Public repository: `https://github.com/ExoBoxServer/Swambok`; visibility `PUBLIC`; default branch `main`; no homepage.
+- Release source: `c03eddf1623affbc434328a216b24e9d5a463eb0`; annotated tag `v0.2.0-build-week`; release published `2026-07-19T22:09:18Z`.
+- Final ZIP: 3,831,725 bytes; 217 embedded manifest entries; zero mismatches or forbidden runtime/secret artifacts.
+- Local, GitHub-reported, and anonymous-download SHA-256 all matched `67a30ddb46a11602907abdcb487158f82c375f14be3f8fe1e5402a3acdcbb853`.
+- Credential-disabled `--no-local` public clone opened on `main` at the release source commit.
+- Public-clone Windows setup applied migrations 1-5 and reset 4 users, 4 organizations, 5 profiles, and 12 opportunities.
+- Public-clone full suite: **76 passed in 217.48 seconds**; focused deterministic judge journey: **1 passed in 4.79 seconds**. Both commands exited 0 with only the documented Windows pytest cleanup warning.
+- Public-clone Docker build succeeded; fresh isolated volume returned schema-5 demo/version-0.2.0 health, ran as `uid=100(swambok) gid=101(swambok)` with `no-new-privileges:true`, and served deterministic Field Entry on `127.0.0.1:8199`.
+- Validation resources were removed and port 8199 released; the unrelated listener on documented port 8092 was not disturbed.
+- Repository/release/raw README/raw license/representative screenshot returned HTTP 200; all 18 public submission screenshots passed; 86 relative Markdown links across 76 files had zero failures.
+- No public hosted application, live API acceptance, paid model call, production claim, or contest submission occurred. No publication action targeted `P:\docker\ctg_scanner`.

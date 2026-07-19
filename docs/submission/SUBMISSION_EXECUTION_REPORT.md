@@ -90,8 +90,8 @@ The final main-workspace validation then passed Python compilation, one JavaScri
 
 ## Residual Human Gates
 
-The only remaining actions are listed in `OPEN_ITEMS_FOR_ALEXANDER.md` and the eight unresolved values are controlled by `SUBMISSION_PLACEHOLDER_REGISTER.md`. They require owner decisions, legal approval, credentials, external accounts, deployment, recording, contest-site access, or human accessibility/security review.
+The only remaining actions are listed in `OPEN_ITEMS_FOR_ALEXANDER.md` and the five unresolved values are controlled by `SUBMISSION_PLACEHOLDER_REGISTER.md`. They require owner decisions, legal approval, recording, contest-site access, or human accessibility/security review.
 
 ## Public Repository Continuation
 
-The subsequent `build-week-public-repository` pass preserves this commit and prepares a portable README, local judge quick start, license guidance, release build script, exposure report, and GitHub Release template. Its initial publication attempt was withheld until GitHub CLI and the `ExoBoxServer` identity were verified. See `PUBLIC_GITHUB_REPOSITORY_REPORT.md` for the final state.
+The subsequent `build-week-public-repository` pass preserved this commit, applied the approved Apache License 2.0, published `https://github.com/ExoBoxServer/Swambok`, and released the verified judge build as `v0.2.0-build-week`. A credential-disabled public clone passed setup, migrations 1-5, deterministic reset, 76 tests, the focused judge journey, Docker build/runtime checks, public link checks, and screenshot checks. See `PUBLIC_GITHUB_REPOSITORY_REPORT.md` for exact commits, hash, timestamps, and validation evidence.
