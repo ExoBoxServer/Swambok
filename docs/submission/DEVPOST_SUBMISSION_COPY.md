@@ -65,7 +65,7 @@ Swambok joins opportunity discovery, explainable decision support, capability-ga
 
 ## Technical Implementation
 
-Python 3.12, FastAPI, Jinja2, vanilla JavaScript, SQLite, Pydantic, Requests, pytest, and Docker. Five SQL migrations define tenant-aware profiles, normalized opportunities, versioned requirements, evaluations, connections, matching records, team/pursuit workflows, notifications, visibility, and audit state. The selected build passed 75 automated tests and a fresh schema-5 deterministic setup.
+Python 3.12, FastAPI, Jinja2, vanilla JavaScript, SQLite, Pydantic, Requests, pytest, and Docker. Five SQL migrations define tenant-aware profiles, normalized opportunities, versioned requirements, evaluations, connections, matching records, team/pursuit workflows, notifications, visibility, and audit state. The judge candidate passed 76 automated tests and a fresh schema-5 deterministic setup.
 
 ## Design Innovation
 
@@ -93,7 +93,7 @@ The central unit is not a search result or chatbot response. It is the evolving 
 - Decision Engine 2.0, Matching Engine 3.0, and bounded team evaluation.
 - Four integrated lanes around one organization profile.
 - Original Opportunity Field, Decision Structure, Capability Bridge, and Pursuit Space experiences.
-- Five migrations, 75 passing tests, schema-5 reset validation, and healthy non-root Docker runtime.
+- Five migrations, 76 passing tests, schema-5 reset validation, and healthy non-root Docker runtime.
 
 ## Lessons Learned
 
@@ -113,10 +113,12 @@ Python 3.12; FastAPI; Jinja2; Pydantic; SQLite; vanilla JavaScript; CSS; Request
 
 ## Submission Links
 
-- Testing URL: `[FINAL_DEMO_URL]`
-- Private repository: `[PRIVATE_REPOSITORY_URL]`
+- **Try it out — Swambok Judge Test Build and Source Repository:** `[[RELEASE_URL_REQUIRED]]`
+- Public source repository: `[[REPOSITORY_URL_REQUIRED]]`
 - Demo video: `[DEMO_VIDEO_URL]`
 - Primary Codex feedback session: `[PRIMARY_CODEX_FEEDBACK_SESSION_ID]`
+
+Use the GitHub Release as the primary Devpost link because it gives judges the verified test ZIP, checksum, release notes, and a direct path back to source. A public hosted Swambok website is intentionally not part of this submission route.
 
 ## Concise Form Variants
 

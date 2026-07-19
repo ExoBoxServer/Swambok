@@ -3,7 +3,7 @@
 | Time target | Screen | User action | Narration focus | Visual focus | Transition | Failure fallback | Max duration |
 |---|---|---|---|---|---|---|---:|
 | 0:00 | Title over Field Entry | None | Small-business decision problem | Swambok identity and proposition | Direct cut to login | Use static Field Entry screenshot | 15s |
-| 0:15 | Field Entry | Enter as business owner | Governed deterministic environment | Two ribbons, organization signal, lane markers | Immediate authenticated load | Use owner credentials from private run sheet | 13s |
+| 0:15 | Field Entry | Enter as business owner | Governed deterministic environment | Two ribbons, organization signal, lane markers | Immediate authenticated load | Use fixture credentials from `docs/DEMO_ACCOUNTS.md` | 13s |
 | 0:28 | Contracts Opportunity Field | Focus weak fleet opportunity | Geometry and accessible fallback | Central organization, fit bands, fractures | Pass action | Narrate over hero screenshot | 17s |
 | 0:45 | Zero Trust Decision Structure | Open opportunity | Separate fit, confidence, readiness, eligibility | Recommendation band and cited evidence | Scroll to fracture | Use pre-opened browser tab | 25s |
 | 1:10 | Capability Bridge | Select Team Up and Sentinel Ridge | Incremental contribution, not generic similarity | Gaps closed, remaining gaps, combined evaluation | Connection request | Use saved bridge screenshot and continue narration | 20s |

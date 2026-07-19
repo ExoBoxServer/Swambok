@@ -15,4 +15,4 @@ Swambok depends on the following Python packages. License identifiers were verif
 
 Each dependency remains governed by its own license and copyright notices. This summary is attribution metadata, not a substitute for the full license text distributed with each package.
 
-No repository-wide Swambok license was present at validation time. The project owner must choose and add one before public publication; Codex did not invent or assume licensing terms.
+No repository-wide Swambok reuse license was present at validation time. Public contest-evaluation visibility is governed by `LICENSE_STATUS.md`; it does not grant copying, modification, redistribution, or commercial reuse. The project owner must approve any future reuse license and copyright wording. Codex did not invent or assume those terms.

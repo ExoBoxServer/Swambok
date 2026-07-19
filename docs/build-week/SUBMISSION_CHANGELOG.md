@@ -82,3 +82,11 @@ Inherited scanner code is preserved in baseline commit `fc31ac5` and documented 
 - Added accessible names to pursuit reviewer confirmations and protected them with a rendering assertion.
 - Anchored Windows setup commands to the script's project root and added a regression test.
 - Revalidated the complete clean-clone candidate with 76 passing tests.
+
+## Public Repository Preparation
+
+- Added a prominent public-clone/Docker judge path and portable testing instructions.
+- Added `LICENSE_STATUS.md`, root `SECURITY.md`, `START_HERE.md`, public repository/release documentation, and a reproducible judge-build script.
+- Replaced private-repository and hosted-demo assumptions with public GitHub source plus a local deterministic release build.
+- Completed local tree/history secret, PII, path, binary, screenshot, ignore, license, link, syntax, Compose, and test checks.
+- Recorded the exact GitHub CLI and account-identity blockers; no remote publication occurred.

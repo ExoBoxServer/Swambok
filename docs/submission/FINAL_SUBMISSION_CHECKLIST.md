@@ -12,7 +12,8 @@ Do not mark the submission complete until every blocking item is verified by a h
 
 ## Legal and Factual
 
-- [ ] Approve and add the repository-wide license.
+- [x] Add a public-view/no-reuse `LICENSE_STATUS.md` without claiming open-source approval.
+- [ ] Approve and add any future repository-wide reuse license and copyright statement.
 - [x] Verify `THIRD_PARTY_NOTICES.md` is present and dependency metadata is documented.
 - [ ] Obtain owner/legal approval of third-party and asset/source-data terms.
 - [ ] Confirm Build Week eligibility and pre-existing/new-work disclosure against official rules.
@@ -21,19 +22,22 @@ Do not mark the submission complete until every blocking item is verified by a h
 
 ## Repository
 
-- [ ] Create or approve the private repository.
+- [ ] Confirm that `ExoBoxServer` is Alexander's intended GitHub account or authenticate the intended account.
+- [ ] Install/authenticate GitHub CLI, then create the public `Swambok` repository without force-pushing.
 - [x] Complete full-history secret and production-data scan; no secret-pattern hits and only `.env.example` matched sensitive path classes.
 - [x] Verify README, links, and judge instructions from a clean clone.
 - [x] Run migrations, fixture reset, tests, health, and Docker build from the clone.
-- [ ] Invite judges and verify access from a non-owner account.
-- [ ] Insert `[PRIVATE_REPOSITORY_URL]` in submission copy.
+- [ ] Verify anonymous clone, default branch, rendered links/screenshots, and milestone provenance.
+- [ ] Publish and anonymously download the verified judge ZIP from GitHub Releases.
+- [ ] Replace `[[REPOSITORY_URL_REQUIRED]]` and `[[RELEASE_URL_REQUIRED]]`.
 
-## Demo Deployment
+## Optional Public Demo Deployment
 
-- [ ] Approve final host and `[FINAL_DEMO_URL]`.
+- [x] Select public GitHub source plus local judge build as the submission route; no hosted app is required.
+- [ ] Only if later chosen, approve a separate public demo host and complete deployment controls.
 - [ ] Complete `HOSTING_AND_RELEASE_CHECKLIST.md`.
 - [ ] Verify TLS, secure cookies, isolated data, noindex, reset, monitoring, backup, and rollback.
-- [ ] Complete the five-minute judge path on the deployed build.
+- [ ] Complete the five-minute judge path from the anonymous public clone.
 - [x] Re-check local desktop/mobile overflow, browser console, field focus, and private-data exposure; external deployment re-check remains required.
 
 ## Video and Images
@@ -65,7 +69,7 @@ Do not mark the submission complete until every blocking item is verified by a h
 
 ## Post-Submission
 
-- [ ] Monitor judge URL and repository invitations through the judging window.
+- [ ] Monitor the public repository, release asset, and YouTube link through the judging window.
 - [ ] Keep fixture reset and rollback instructions available.
 - [ ] Record any material correction made after submission.
 - [ ] Rotate/revoke access and reassess public release after judging.

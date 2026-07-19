@@ -1,12 +1,12 @@
 # License Recommendation
 
-**Status: recommendation and draft only. Alexander or qualified counsel must approve the final license before repository sharing or publication.**
+**Status: recommendation and draft only. No project reuse license has been approved. Public evaluation visibility is documented separately in `../../LICENSE_STATUS.md`.**
 
 ## Recommended Near-Term Approach
 
-For a private judging repository, use a narrow proprietary evaluation-only license that grants invited judges permission to access, run, and assess the project solely for the identified contest. Retain all other rights and prohibit redistribution, production use, sublicensing, and public disclosure.
+For the current public judging route, publish source with a conspicuous no-reuse status notice. Public visibility alone does not grant permission to copy, modify, redistribute, or use the project commercially. Do not label Swambok open source.
 
-This approach matches the present intent better than silently leaving the repository unlicensed. An absent license generally provides recipients no affirmative permission, but it also creates ambiguity about the evaluation activities they are expected to perform.
+The project owner may later approve a formal open-source, source-available, proprietary, or evaluation-only license. Until then, `LICENSE_STATUS.md` is the controlling repository notice and third-party licenses remain independent.
 
 ## Draft Evaluation-Only Text
 
@@ -64,4 +64,4 @@ An open-source license for community use plus a commercial license for other use
 
 ## Recommendation Boundary
 
-Use the evaluation-only draft only after legal/owner review and only if contest rules permit it. If judges require an OSI-approved license, choose intentionally between MIT and Apache-2.0 after reviewing business goals and contest terms. Do not publish the repository until a final `LICENSE` file and third-party notices have been approved.
+Use the evaluation-only draft only after legal/owner review and only if contest rules permit it. If judges require an OSI-approved license, choose intentionally between MIT and Apache-2.0 after reviewing business goals and contest terms. Public visibility under the no-reuse notice must never be described as an approved open-source license.

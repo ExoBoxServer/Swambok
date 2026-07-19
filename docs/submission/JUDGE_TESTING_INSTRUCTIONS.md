@@ -1,14 +1,17 @@
 # Judge Testing Instructions
 
-Final demo URL: `[FINAL_DEMO_URL]`
+Public source: `[[REPOSITORY_URL_REQUIRED]]`
+
+Judge test build: `[[RELEASE_URL_REQUIRED]]`
 
 ## Recommended Entry
 
-1. Open `[FINAL_DEMO_URL]/login` in a current desktop version of Chrome, Edge, Firefox, or Safari.
-2. Select **Enter as business owner**. This is a deterministic demonstration entrance and requires no external credentials.
-3. Begin in **Opportunity Field** with the **Contracts** lane active.
+1. Follow [Public Repository Judge Quick Start](PUBLIC_REPOSITORY_JUDGE_QUICK_START.md) using Docker Desktop and PowerShell.
+2. After local health reports `status: ok`, open `http://127.0.0.1:8092/presentation` in a current desktop browser.
+3. Select **Enter as business owner**. This deterministic entrance requires no external credentials.
+4. Begin in **Opportunity Field** with the **Contracts** lane active.
 
-Alternative local credentials are documented in `../DEMO_ACCOUNTS.md`. The public judging deployment should expose only the accounts intentionally selected by the owner.
+Alternative local credentials are documented in `../DEMO_ACCOUNTS.md`. No publicly hosted Swambok instance is required.
 
 ## What Works Without External Credentials
 
@@ -35,7 +38,14 @@ Alternative local credentials are documented in `../DEMO_ACCOUNTS.md`. The publi
 
 ## Reset and Recovery
 
-For the final hosted demo, use the documented private operator reset process; do not expose an unauthenticated destructive reset endpoint. For a local checkout:
+For the recommended Docker route:
+
+```powershell
+docker compose down --volumes
+docker compose up --build -d
+```
+
+For the local Python route:
 
 ```powershell
 .\.venv\Scripts\python.exe -m swambok migrate

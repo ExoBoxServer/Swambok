@@ -8,6 +8,43 @@ Swambok is a Small Business Opportunity Operating System for small organizations
 
 Swambok does not write or submit bids automatically. Humans retain team membership and go/no-go authority.
 
+## Judge Quick Start
+
+Swambok is submitted as a local, deterministic judge build. It includes the complete Python/FastAPI application, browser interface, migrations, safe fixtures, tests, Docker packaging, documentation, and screenshot evidence. No paid API key or public Swambok server is required.
+
+**Prerequisites:** Git, Docker Desktop with Docker Compose, and PowerShell. Allow roughly 1–5 minutes for the first image build, depending on network and hardware.
+
+```powershell
+git clone [[REPOSITORY_URL_REQUIRED]] Swambok
+cd Swambok
+Copy-Item .env.example .env
+docker compose up --build -d
+docker compose ps
+Invoke-RestMethod http://127.0.0.1:8092/healthz
+```
+
+When the health response reports `"status":"ok"`, open the local address `http://127.0.0.1:8092/presentation` and choose **Enter as business owner**. The primary fixture credentials are `owner@swambok.demo` / `Demo!Owner2026`; every demo account is listed in [Judge Demo Accounts](docs/DEMO_ACCOUNTS.md).
+
+Reset all local demo data:
+
+```powershell
+docker compose down --volumes
+docker compose up --build -d
+```
+
+Stop while retaining the local demo volume with `docker compose down`. Remove containers and local demo data with `docker compose down --volumes --remove-orphans`.
+
+To run the full tests on Windows, install Python 3.12 and use:
+
+```powershell
+.\scripts\setup.ps1 -ResetDemo
+.\scripts\validate.ps1
+```
+
+The validated suite contains 76 tests. On some Windows systems, pytest prints a `pytest-current` cleanup `PermissionError` after all tests pass with exit code 0; this known temporary-directory warning does not change the test result. See [Public Repository Judge Quick Start](docs/submission/PUBLIC_REPOSITORY_JUDGE_QUICK_START.md) for troubleshooting and the exact demonstration path.
+
+All opportunities, identities, and credentials in the default demo are controlled fixtures. SAM.gov and Simpler.Grants.gov transports were tested with mocked responses; live acceptance was not performed. The optional paid GPT-5.6 integration was not called during validation.
+
 ## The Swambok Experience
 
 The organization is the signal source. Opportunity distance orders fit and certainty; fractures expose blockers or missing capability; bridge segments show what a collaborator adds; deadline pressure remains visible; and every consequential decision is a persisted state transition. The geometry supplements semantic HTML, native controls, and a complete list fallback.
@@ -30,19 +67,14 @@ The complete demonstration requires no API keys or third-party uptime. Open the 
 
 See [Judge Testing Instructions](docs/submission/JUDGE_TESTING_INSTRUCTIONS.md), [Three-Minute Narration](docs/submission/DEMO_NARRATION_3_MINUTES.md), and [Submission Package](docs/submission/SUBMISSION_MASTER_INDEX.md).
 
-## Quick Start on Windows
+## Local PowerShell Alternative
 
 ```powershell
-cd Q:\Swambok
-.\scripts\setup.ps1
+.\scripts\setup.ps1 -ResetDemo
 .\scripts\run-demo.ps1
 ```
 
-Open `http://127.0.0.1:8092/login`, choose **Enter as business owner**, and begin in the **Opportunity Field**.
-
-For the guided story, open `http://127.0.0.1:8092/presentation`. It resets to deterministic fixture data and labels that state honestly.
-
-## Direct Commands
+The application opens locally at `http://127.0.0.1:8092`. Additional direct commands are:
 
 ```powershell
 .\.venv\Scripts\python.exe -m swambok migrate
@@ -52,19 +84,9 @@ For the guided story, open `http://127.0.0.1:8092/presentation`. It resets to de
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-## Docker
-
-```powershell
-Copy-Item .env.example .env
-docker compose up --build
-docker compose down
-```
-
-Compose binds only to `127.0.0.1:8092`.
-
 ## Build Week Provenance and Collaboration
 
-Swambok began from a documented, pre-existing government-opportunity scanner baseline at `P:\docker\ctg_scanner`. That production source remained read-only. Reusable source was copied into the isolated `Q:\Swambok` repository, classified in baseline commit `fc31ac5`, and then transformed through the documented Build Week commits. The inherited scanner supplied SAM transport patterns and selected stack choices; users, multi-lane profiles, structured decision/matching engines, teams, Pursuit Space, tenant controls, deterministic demo, product experience, and unified navigation were Build Week additions.
+Swambok began from a documented, pre-existing government-opportunity scanner baseline. That production source remained read-only. Reusable source was copied into an isolated repository, classified in baseline commit `fc31ac5`, and then transformed through the documented Build Week commits. The inherited scanner supplied SAM transport patterns and selected stack choices; users, multi-lane profiles, structured decision/matching engines, teams, Pursuit Space, tenant controls, deterministic demo, product experience, and unified navigation were Build Week additions.
 
 Human direction established the product, governance, production boundary, and feature priorities. Codex accelerated inspection, implementation, testing, repair, browser validation, and documentation. The project record identifies GPT-5.6 Sol as contributing to directive calibration; the repository also contains a separate optional GPT-5.6 Sol enrichment boundary. No paid or live model call was made during selected-build validation.
 
@@ -100,6 +122,8 @@ Read [Pre-Existing vs Build Week](docs/submission/PRE_EXISTING_VS_BUILD_WEEK.md)
 - [Submission master index](docs/submission/SUBMISSION_MASTER_INDEX.md)
 - [Submission execution report](docs/submission/SUBMISSION_EXECUTION_REPORT.md)
 - [Submission placeholder register](docs/submission/SUBMISSION_PLACEHOLDER_REGISTER.md)
+- [Public repository judge quick start](docs/submission/PUBLIC_REPOSITORY_JUDGE_QUICK_START.md)
+- [Public GitHub repository report](docs/submission/PUBLIC_GITHUB_REPOSITORY_REPORT.md)
 - [Claims evidence matrix](docs/submission/CLAIMS_EVIDENCE_MATRIX.md)
 - [Security, privacy, and limitations](docs/submission/SECURITY_PRIVACY_AND_LIMITATIONS.md)
 - [Experience vision](docs/design/EXPERIENCE_VISION.md)
@@ -117,4 +141,4 @@ See [Validation Results](docs/build-week/VALIDATION_RESULTS.md), [Known Limitati
 
 ## Licensing Status
 
-Dependency attribution is recorded in `THIRD_PARTY_NOTICES.md`. A repository-wide Swambok license has not yet been selected and must be added by the project owner before public publication.
+Dependency attribution is recorded in `THIRD_PARTY_NOTICES.md`. Swambok does not currently have a project reuse license. The source may be publicly viewed for contest evaluation, but copying, modification, redistribution, or commercial reuse is not granted. See [License Status](LICENSE_STATUS.md).

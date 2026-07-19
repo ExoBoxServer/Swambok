@@ -55,4 +55,4 @@ No paid model call or live GPT-5.6 output is claimed in the selected validation.
 
 ## Final Responsibility Boundary
 
-Codex accelerated implementation and verification. Humans remain responsible for factual approval, legal review, hosting, repository publication, judge access, video publication, the actual `/feedback` session ID, contest compliance, and the final submission action.
+Codex accelerated implementation and verification. Humans remain responsible for factual approval, legal review, confirming the intended GitHub account, optional hosting, video publication, the actual `/feedback` session ID, contest compliance, and the final submission action.

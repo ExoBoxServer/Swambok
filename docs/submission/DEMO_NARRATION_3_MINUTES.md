@@ -1,6 +1,6 @@
 # Three-Minute Demo Narration
 
-Target: approximately 370 spoken words. Rehearse against the final hosted build.
+Target: approximately 370 spoken words. Rehearse against the final local judge build from the public repository or release ZIP.
 
 **0:00-0:15 — Problem**
 

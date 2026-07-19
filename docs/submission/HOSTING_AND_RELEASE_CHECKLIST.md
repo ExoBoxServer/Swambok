@@ -1,8 +1,8 @@
 # Hosting and Release Checklist
 
-Candidate URL: `https://swambok.computertg.com` — **unconfirmed**.
+Status: **optional and not required for the selected public-GitHub/local-build submission route**.
 
-This checklist prepares a private judging deployment. It is not authorization to deploy or modify the existing production scanner.
+Use this checklist only if Alexander later elects to add a hosted judging deployment. It is not authorization to deploy or modify the existing production scanner.
 
 ## Local Readiness Completed
 

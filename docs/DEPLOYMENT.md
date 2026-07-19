@@ -5,7 +5,6 @@ Swambok is prepared for local evaluation only. These instructions do not promote
 ## PowerShell Path
 
 ```powershell
-cd Q:\Swambok
 .\scripts\setup.ps1 -ResetDemo
 .\scripts\run-demo.ps1
 ```
@@ -21,9 +20,8 @@ Use a non-conflicting port when needed:
 ## Docker Path
 
 ```powershell
-cd Q:\Swambok
 Copy-Item .env.example .env
-docker compose up --build
+docker compose up --build -d
 docker compose ps
 docker compose down
 ```
@@ -60,3 +58,13 @@ Invoke-RestMethod http://127.0.0.1:8092/healthz
 ```
 
 The health response includes database state, schema version, mode, and application version.
+
+## Complete Local Removal
+
+The following command removes only containers, networks, and the named demo volume created by this repository's Compose project:
+
+```powershell
+docker compose down --volumes --remove-orphans
+```
+
+No public website is required for judging. All URLs above are loopback addresses created on the judge's machine after startup.

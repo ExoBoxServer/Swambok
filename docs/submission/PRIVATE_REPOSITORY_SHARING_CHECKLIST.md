@@ -1,15 +1,16 @@
-# Private Repository Sharing Checklist
+# Public Repository Publication Checklist
 
-No repository has been published by Codex. Complete these steps only after owner and license approval.
+No repository has been published. Public visibility is authorized only after the intended GitHub identity is confirmed and every exposure gate passes.
 
 ## Prepare
 
-- [ ] Choose the repository host, organization/account, and final private repository name.
-- [ ] Approve the repository-wide license and add the final `LICENSE` file.
+- [ ] Confirm that authenticated login `ExoBoxServer` is Alexander's intended owner, or authenticate the intended account.
+- [x] Use repository name `Swambok` and the approved description in the publication directive.
+- [x] Add `LICENSE_STATUS.md`; public viewing grants no copying, modification, redistribution, or commercial reuse rights.
 - [x] Retain `THIRD_PARTY_NOTICES.md`; final legal approval of upstream obligations remains open.
 - [x] Preserve commit `8095b48` as the selected product build and base execution work on documentation commit `2933326`.
 - [x] Scan referenced history for secret patterns and sensitive runtime paths before any remote is created.
-- [ ] Decide whether judges need all provenance branches or only a curated history plus baseline evidence.
+- [x] Preserve provenance through the judge-ready branch and existing validated tags; do not push unnecessary local branch names.
 
 ## Security Review
 
@@ -24,21 +25,21 @@ No repository has been published by Codex. Complete these steps only after owner
 - [x] Verify Windows and Docker instructions from a clean clone.
 - [x] Run migrations and fixture reset in the clean clone; setup used the clone's own database.
 - [x] Run the full suite in the clean clone: 76 tests passed in 192.89 seconds.
-- [ ] Verify the final license and third-party notices render correctly.
+- [x] Verify the no-reuse license-status notice and third-party notices are separate and linked.
 - [ ] Create an immutable release tag only after owner approval; do not move existing validated tags.
 - [ ] Generate a release archive from the approved commit and verify its hash.
 
 ## Judge Access
 
-- [ ] Confirm contest rules permit private repository judging and identify the required judge accounts or team.
-- [ ] Invite only approved judge identities with read-only access where supported.
-- [ ] Test access from an account that is not the owner.
-- [ ] Provide `[FINAL_DEMO_URL]`, deterministic entry instructions, known limitations, and the exact branch/tag to review.
-- [ ] Record invitation time and acceptance state.
+- [ ] Confirm contest rules permit the intended public repository and no-reuse license status.
+- [ ] Verify anonymous HTTPS clone without authenticated credentials or reused local Git objects.
+- [ ] Verify README and screenshot rendering on GitHub.
+- [ ] Provide the public repository, GitHub Release, deterministic instructions, limitations, and exact branch/tag.
+- [ ] Record public visibility, default branch, release time, and release-download result.
 
 ## Rollback and Closure
 
 - [ ] Keep a local bundle/archive before publication.
-- [ ] Document how to revoke judge access and remove the remote if required.
+- [ ] Document how to archive or change visibility after judging if required.
 - [ ] Rotate demo credentials and deployment secrets after judging.
 - [ ] Reassess license and repository visibility before any post-contest public release.

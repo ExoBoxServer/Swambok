@@ -218,7 +218,7 @@ The loopback development server at `127.0.0.1:8193` returned:
 {"status":"ok","database":"ok","schema":5,"mode":"demo","version":"0.2.0"}
 ```
 
-The in-app browser runtime could not attach because its local Node kernel was denied access while resolving the desktop runtime path (`EPERM`, `C:\Users\eclip\AppData`). Browser screenshots, console inspection, collision inspection, and media emulation are therefore not claimed. Automated HTML route tests, CSP-preserving external script structure, semantic controls, mobile CSS contracts, keyboard logic, reduced-motion rules, and fallback presence passed.
+The in-app browser runtime could not attach because its local Node kernel was denied access while resolving the desktop runtime path under the user's local application-data directory (`EPERM`). Browser screenshots, console inspection, collision inspection, and media emulation are therefore not claimed. Automated HTML route tests, CSP-preserving external script structure, semantic controls, mobile CSS contracts, keyboard logic, reduced-motion rules, and fallback presence passed.
 
 Additional validation:
 
@@ -307,3 +307,18 @@ On 2026-07-19, `build-week-submission-execution` was created directly from docum
 - Final main-workspace validation passed Python compilation, one JavaScript syntax check, **76 tests in 190.09 seconds**, and schema-5 deterministic health.
 - Pytest emitted only the known post-success Windows `pytest-current` cleanup warning after exit code 0.
 - No command modified `P:\docker\ctg_scanner`; no external deployment, publication, license approval, video upload, paid call, or contest submission occurred.
+
+## Public Repository Preparation Validation
+
+On 2026-07-19, `build-week-public-repository` was created directly from submission-execution commit `f864522`.
+
+- GitHub CLI was unavailable: `gh --version` returned that `gh` was not recognized.
+- The connected GitHub app reported login `ExoBoxServer`, no display name, and no installed repositories. Because this did not prove Alexander's intended owner identity, no repository, remote, push, tag, release, or public exposure was created.
+- Local Git inventory found 208 tracked files totaling 5,259,549 bytes before preparation; the largest tracked file was 342,607 bytes.
+- Referenced history had 11 commits, one safe `build-week@local.invalid` author identity, no remote, submodule, LFS object, tracked archive/database/key/certificate, or executable-mode file.
+- Working-tree credential scanning found no live secret. Two history matches were reviewed safe literals: a masking regex and a temporary `SAM_API_KEY=from-file` test value.
+- PII review found fixture-only `.demo`/`.test` addresses and no personal phone or postal address in repository content. The ignored `.env` matched `.env.example` and contained blank API keys.
+- Added portable judge instructions, no-reuse license status, repository security guidance, GitHub Release notes, a public exposure report, and a reproducible judge ZIP script.
+- Python compilation, JavaScript syntax, PowerShell parsing, Compose configuration, and 74-file Markdown link checks passed.
+- Full candidate suite: **76 passed in 216.16 seconds** with healthy schema-5 deterministic output. The known Windows pytest cleanup warning followed exit code 0.
+- Public remote clone, release download, and GitHub rendering are not claimed while publication remains blocked.

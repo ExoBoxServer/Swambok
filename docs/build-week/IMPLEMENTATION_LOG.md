@@ -116,3 +116,13 @@
 - Proved Windows setup, schema-5 migration, fixture reset, 76 tests, health, and Docker build from a disposable clean clone.
 - Added the execution report and authoritative placeholder register; reduced owner open items to human or external gates.
 - Kept production, public deployment, remote publication, license, paid APIs, video publication, and contest submission untouched.
+
+## 2026-07-19 - Public Repository Preparation
+
+- Created `build-week-public-repository` from submission-execution commit `f864522`.
+- Audited tracked files, ignored state, referenced history, authors, PII candidates, screenshots, archives, LFS, submodules, executable files, Docker context, absolute paths, and license claims.
+- Replaced machine-specific judge commands with portable clone, Docker, reset, health, stop, removal, test, and troubleshooting instructions.
+- Added a public-view/no-reuse notice, root security guidance, `START_HERE.md`, GitHub Release template, exposure report, and reproducible judge-build script.
+- Reframed submission documents around a public source repository and downloadable local judge build; public web hosting is no longer required.
+- Passed 76 tests and local documentation/configuration checks.
+- Withheld publication because `gh` was unavailable and connected login `ExoBoxServer` was not proven to be Alexander's intended account.

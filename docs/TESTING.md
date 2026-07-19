@@ -3,7 +3,6 @@
 ## Automated Validation
 
 ```powershell
-cd Q:\Swambok
 .\scripts\validate.ps1
 ```
 
@@ -21,7 +20,7 @@ The Swambok suite covers:
 - discovery, deck controls, keyboard actions, explainability, matching, empty/error states;
 - and the complete deterministic demonstration journey.
 
-The selected unified-navigation build contains 75 tests. Its original validation passed all 75 in 205.51 seconds; the documentation-branch preservation run passed all 75 in 209.15 seconds. A Windows temp-symlink cleanup warning can appear after successful exit code 0; it is recorded in `docs/build-week/KNOWN_LIMITATIONS.md`.
+The selected unified-navigation build contains 75 tests. Public-repository preparation adds one setup-script regression test, bringing the complete candidate to 76 tests. A Windows temp-symlink cleanup warning can appear after successful exit code 0; it is recorded in `docs/build-week/KNOWN_LIMITATIONS.md`.
 
 Seven selected-build navigation tests additionally cover public and authenticated ribbons, active state, role-gated destinations, organization and lane state, deterministic/live state, events, account controls, professional authorization, representative routes, responsive contracts, focus contracts, and removal of the permanent sidebar.
 

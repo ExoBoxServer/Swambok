@@ -60,7 +60,7 @@ All files are under `screenshots/submission-execution/` and contain deterministi
 
 - `git fsck --full` found no corruption; three unreachable objects were reported as dangling and do not affect referenced history.
 - Referenced Git history contained no credential-pattern hits. `.env.example` was the only history path matching the sensitive environment-file class.
-- No Git remote is configured and no root `LICENSE` has been approved; publication remains blocked.
+- No Git remote was configured and no reuse license had been approved during this pass. The later public-repository preparation adds a clear no-reuse status notice without claiming open-source approval.
 - `docker compose config --quiet` passed without printing resolved secrets.
 - Local `/login` returned HTTP 200 with CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and Permissions Policy.
 - `X-Robots-Tag` is not emitted locally and must be configured before external judge exposure.
@@ -91,3 +91,7 @@ The final main-workspace validation then passed Python compilation, one JavaScri
 ## Residual Human Gates
 
 The only remaining actions are listed in `OPEN_ITEMS_FOR_ALEXANDER.md` and the eight unresolved values are controlled by `SUBMISSION_PLACEHOLDER_REGISTER.md`. They require owner decisions, legal approval, credentials, external accounts, deployment, recording, contest-site access, or human accessibility/security review.
+
+## Public Repository Continuation
+
+The subsequent `build-week-public-repository` pass preserves this commit and prepares a portable README, local judge quick start, public-view/no-reuse notice, security guidance, release build script, exposure report, and GitHub Release template. Publication was not attempted because GitHub CLI was unavailable and the connected `ExoBoxServer` identity could not be proven to be Alexander's intended account. See `PUBLIC_GITHUB_REPOSITORY_REPORT.md`.
