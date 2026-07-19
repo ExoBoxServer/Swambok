@@ -73,3 +73,12 @@ Inherited scanner code is preserved in baseline commit `fc31ac5` and documented 
 - Added a documentation-only submission package after selected product commit `8095b48`.
 - Added public copy, technical and design narratives, provenance, collaboration record, judge instructions, demo scripts, screenshot plan, claims matrix, security/limitations disclosure, license recommendation, release/repository checklists, and consolidated human-only actions.
 - Aligned the README and stale documentation references without changing application behavior.
+
+## Submission Execution Preparation
+
+- Added 18 final deterministic screenshot assets with a recorded evidence manifest.
+- Added actual browser, accessibility, hosting-readiness, Git-history, clean-clone, and Docker validation results.
+- Added an authoritative eight-token placeholder register and reduced owner actions to genuine human/external gates.
+- Added accessible names to pursuit reviewer confirmations and protected them with a rendering assertion.
+- Anchored Windows setup commands to the script's project root and added a regression test.
+- Revalidated the complete clean-clone candidate with 76 passing tests.

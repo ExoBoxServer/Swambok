@@ -4,6 +4,8 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $venvPython = Join-Path $projectRoot '.venv\Scripts\python.exe'
 
+Set-Location -LiteralPath $projectRoot
+
 if (-not (Test-Path -LiteralPath $venvPython)) {
     py -3.12 -m venv (Join-Path $projectRoot '.venv')
 }

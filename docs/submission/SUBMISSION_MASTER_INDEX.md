@@ -2,7 +2,9 @@
 
 Selected product build: `8095b48` on `build-week-unified-navigation`
 
-Documentation branch: `build-week-submission-documentation`
+Documentation base: `2933326` on `build-week-submission-documentation`
+
+Execution branch: `build-week-submission-execution`
 Public product name: **Swambok**
 
 | File | Purpose | Status | Human review or dependency |
@@ -16,7 +18,7 @@ Public product name: **Swambok**
 | [Judge Testing Instructions](JUDGE_TESTING_INSTRUCTIONS.md) | Deterministic judge path and disclosures | Complete with placeholder | Final URL and clean-host verification |
 | [Three-Minute Narration](DEMO_NARRATION_3_MINUTES.md) | Spoken demo script | Draft complete | Rehearse and trim to speaker pace |
 | [Demo Shot List](DEMO_SHOT_LIST.md) | Timed video production plan | Complete | Record video |
-| [Screenshot Plan and Captions](SCREENSHOT_PLAN_AND_CAPTIONS.md) | Image selection and public captions | Complete | Recapture selected-build Decision/Bridge/Pursuit images |
+| [Screenshot Plan and Captions](SCREENSHOT_PLAN_AND_CAPTIONS.md) | Image selection and public captions | Complete | Select and approve images for the contest surface |
 | [Claims Evidence Matrix](CLAIMS_EVIDENCE_MATRIX.md) | Claim-to-source verification | Complete | Final public-claim signoff |
 | [Security, Privacy, and Limitations](SECURITY_PRIVACY_AND_LIMITATIONS.md) | Implemented controls and boundaries | Complete | Independent review before production claims |
 | [License Recommendation](LICENSE_RECOMMENDATION.md) | Evaluation-only license options and draft | Recommendation only | Alexander/legal approval required |
@@ -24,6 +26,8 @@ Public product name: **Swambok**
 | [Private Repository Checklist](PRIVATE_REPOSITORY_SHARING_CHECKLIST.md) | Private repository and judge access | Checklist | Repository host and invitations |
 | [Final Submission Checklist](FINAL_SUBMISSION_CHECKLIST.md) | Final gate checklist | Ready | Execute human-only release tasks |
 | [Open Items for Alexander](OPEN_ITEMS_FOR_ALEXANDER.md) | Consolidated human decisions/actions | Ready | Resolve every blocking item |
+| [Submission Placeholder Register](SUBMISSION_PLACEHOLDER_REGISTER.md) | Token owner, source, blocker, and replacement validation | Complete | Replace all eight token classes from approved external values |
+| [Submission Execution Report](SUBMISSION_EXECUTION_REPORT.md) | Actual local screenshot, accessibility, hosting, repository, and validation results | Complete | Human review of residual external gates |
 | [Submission Master Index](SUBMISSION_MASTER_INDEX.md) | Package navigation and state | Complete | Update after final publication values exist |
 
 ## Source-of-Truth Records

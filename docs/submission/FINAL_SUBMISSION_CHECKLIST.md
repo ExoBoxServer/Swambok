@@ -5,15 +5,16 @@ Do not mark the submission complete until every blocking item is verified by a h
 ## Product Freeze
 
 - [x] Selected local product build identified: `8095b48`.
-- [x] Application behavior preserved on an isolated documentation branch.
-- [x] Latest recorded automated suite: 75 passing tests.
-- [ ] Re-run from the exact release archive or clean clone and record the result.
+- [x] Submission execution isolated on `build-week-submission-execution` from documentation commit `2933326`.
+- [x] Latest recorded automated suite: 76 passing tests.
+- [x] Re-run from a clean clone: 76 passed; schema-5 reset and Docker build succeeded.
 - [ ] Approve any documentation commit layered after the product build.
 
 ## Legal and Factual
 
 - [ ] Approve and add the repository-wide license.
-- [ ] Review `THIRD_PARTY_NOTICES.md` and asset/source-data terms.
+- [x] Verify `THIRD_PARTY_NOTICES.md` is present and dependency metadata is documented.
+- [ ] Obtain owner/legal approval of third-party and asset/source-data terms.
 - [ ] Confirm Build Week eligibility and pre-existing/new-work disclosure against official rules.
 - [ ] Review every public claim against `CLAIMS_EVIDENCE_MATRIX.md`.
 - [ ] Confirm government, OpenAI, legal-advice, award, and source-verification disclaimers.
@@ -21,9 +22,9 @@ Do not mark the submission complete until every blocking item is verified by a h
 ## Repository
 
 - [ ] Create or approve the private repository.
-- [ ] Complete full-history secret and production-data scan.
-- [ ] Verify README and judge instructions from a clean clone.
-- [ ] Run migrations, fixture reset, tests, Docker health, and shutdown from the clone.
+- [x] Complete full-history secret and production-data scan; no secret-pattern hits and only `.env.example` matched sensitive path classes.
+- [x] Verify README, links, and judge instructions from a clean clone.
+- [x] Run migrations, fixture reset, tests, health, and Docker build from the clone.
 - [ ] Invite judges and verify access from a non-owner account.
 - [ ] Insert `[PRIVATE_REPOSITORY_URL]` in submission copy.
 
@@ -33,11 +34,12 @@ Do not mark the submission complete until every blocking item is verified by a h
 - [ ] Complete `HOSTING_AND_RELEASE_CHECKLIST.md`.
 - [ ] Verify TLS, secure cookies, isolated data, noindex, reset, monitoring, backup, and rollback.
 - [ ] Complete the five-minute judge path on the deployed build.
-- [ ] Re-check desktop/mobile overflow, browser console, focus, and private-data exposure.
+- [x] Re-check local desktop/mobile overflow, browser console, field focus, and private-data exposure; external deployment re-check remains required.
 
 ## Video and Images
 
-- [ ] Recapture Decision Structure, Capability Bridge, Discover, Field Events, and detailed Pursuit Space on selected build.
+- [x] Recapture Decision Structure, Capability Bridge, Discover, Field Events, and detailed Pursuit Space on the selected shell.
+- [x] Capture the complete 18-image submission-execution evidence set and record dimensions/hashes.
 - [ ] Approve the Opportunity Field hero image and captions.
 - [ ] Rehearse the three-minute narration to actual duration.
 - [ ] Record and edit the video around opportunity → gap → bridge → team → governed pursuit.
@@ -48,7 +50,7 @@ Do not mark the submission complete until every blocking item is verified by a h
 
 - [ ] Run `/feedback` in the correct primary Codex session.
 - [ ] Insert `[PRIMARY_CODEX_FEEDBACK_SESSION_ID]` without inventing it.
-- [ ] Verify collaboration copy accurately separates human direction, Codex work, and optional model integration.
+- [x] Verify collaboration copy separates human direction, Codex work, and optional model integration without claiming a live model call.
 
 ## Devpost
 

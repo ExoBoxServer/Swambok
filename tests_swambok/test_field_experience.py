@@ -92,5 +92,6 @@ def test_pursuit_space_renders_after_team_formation(client, sw_db, sw_settings):
         assert marker in page.text
     assert "Sentinel Ridge Security" in page.text
     assert 'aria-pressed="true">undecided' in page.text
+    assert 'aria-label="Reviewer confirmed for Cloud architecture"' in page.text
     response = client.post(f"/api/pursuits/{pursuit_id}/status", json={"status": "go"}, headers={"X-CSRF-Token": csrf})
     assert response.status_code == 200

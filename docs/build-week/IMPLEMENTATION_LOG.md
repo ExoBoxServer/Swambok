@@ -105,3 +105,14 @@
 - Updated README and stale documentation references without modifying application behavior.
 - Re-ran all 75 tests, compilation, JavaScript syntax, local-link, screenshot-path, placeholder, secret, and patch checks.
 - No public deployment, publication, paid call, license finalization, judge invitation, video upload, or contest submission occurred.
+
+## 2026-07-19 - Submission Execution
+
+- Created `build-week-submission-execution` directly from documentation commit `2933326`.
+- Captured and inspected 18 final deterministic screenshots spanning Field Entry, Opportunity Field, Decision Structure, Capability Bridge, Pursuit Space, supporting operations, mobile, empty, and error states.
+- Ran the actual request, acceptance, team, and pursuit journey in an isolated loopback Docker runtime.
+- Repaired missing accessible names on pursuit reviewer-confirmation controls and added regression coverage.
+- Repaired clean-clone setup directory handling and added a regression guard.
+- Proved Windows setup, schema-5 migration, fixture reset, 76 tests, health, and Docker build from a disposable clean clone.
+- Added the execution report and authoritative placeholder register; reduced owner open items to human or external gates.
+- Kept production, public deployment, remote publication, license, paid APIs, video publication, and contest submission untouched.

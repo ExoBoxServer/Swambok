@@ -1,9 +1,18 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from swambok.repository import Repository
 from swambok.security import hash_password, verify_password
+
+
+def test_setup_script_runs_commands_from_project_root():
+    script = (Path(__file__).parents[1] / "scripts" / "setup.ps1").read_text(encoding="utf-8")
+    change_directory = script.index("Set-Location -LiteralPath $projectRoot")
+    migrate = script.index("-m swambok migrate")
+    assert change_directory < migrate
 
 
 def test_password_hashing_round_trip():

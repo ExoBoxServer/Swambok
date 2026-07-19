@@ -6,24 +6,24 @@ No repository has been published by Codex. Complete these steps only after owner
 
 - [ ] Choose the repository host, organization/account, and final private repository name.
 - [ ] Approve the repository-wide license and add the final `LICENSE` file.
-- [ ] Retain `THIRD_PARTY_NOTICES.md` and required upstream notices.
-- [ ] Select commit `8095b48` as the product build and include only approved documentation commits after it.
-- [ ] Confirm prior branches and tags do not contain secrets or production data before pushing them.
+- [x] Retain `THIRD_PARTY_NOTICES.md`; final legal approval of upstream obligations remains open.
+- [x] Preserve commit `8095b48` as the selected product build and base execution work on documentation commit `2933326`.
+- [x] Scan referenced history for secret patterns and sensitive runtime paths before any remote is created.
 - [ ] Decide whether judges need all provenance branches or only a curated history plus baseline evidence.
 
 ## Security Review
 
-- [ ] Scan the full Git history, not only the working tree, for credentials, private keys, databases, logs, customer data, and production configuration.
-- [ ] Verify `.env`, `.env.*`, local databases, virtual environments, caches, reports, and runtime state are ignored.
-- [ ] Confirm screenshots contain no private contact or host information.
-- [ ] Ensure fixture credentials are identified as demo-only and are not reused elsewhere.
+- [x] Scan full referenced Git history, not only the working tree, for credentials, private keys, databases, logs, customer data, and production configuration.
+- [x] Verify `.env`, `.env.*`, local databases, virtual environments, caches, reports, and runtime state are ignored.
+- [x] Review final screenshots for demo-only identity and absence of private contact details or external host information.
+- [x] Identify fixture credentials as demo-only in repository documentation; external reuse remains prohibited.
 
 ## Repository Experience
 
-- [ ] Verify README opening, deterministic quick start, demo controls, provenance, limitations, testing link, and architecture links.
-- [ ] Verify Windows and Docker instructions from a clean clone.
-- [ ] Run migrations and fixture reset in the clean clone.
-- [ ] Run the 75-test suite and record the new observed result without assuming it will match.
+- [x] Verify README opening, deterministic quick start, demo controls, provenance, limitations, testing link, and architecture links.
+- [x] Verify Windows and Docker instructions from a clean clone.
+- [x] Run migrations and fixture reset in the clean clone; setup used the clone's own database.
+- [x] Run the full suite in the clean clone: 76 tests passed in 192.89 seconds.
 - [ ] Verify the final license and third-party notices render correctly.
 - [ ] Create an immutable release tag only after owner approval; do not move existing validated tags.
 - [ ] Generate a release archive from the approved commit and verify its hash.

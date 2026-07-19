@@ -33,3 +33,5 @@
 - Selected contest product build is commit `8095b48`; submission packaging occurs only on a documentation branch after that commit.
 - Public submission identity remains `Swambok`; any alternate post-contest family identity is deferred unless explicitly approved.
 - License, hosting, repository visibility, judge access, video publication, feedback session ID, contest compliance, and final submission remain human-only decisions or actions.
+- Submission execution may complete local screenshots, browser checks, clean-clone proof, repository scans, and documentation; it may not turn those results into a public-deployment or production-readiness claim.
+- Successful automated keyboard contracts and field-key interaction do not replace a human sequential-Tab and screen-reader review.

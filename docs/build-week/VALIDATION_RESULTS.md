@@ -290,3 +290,20 @@ Screenshots are stored under `screenshots/unified-navigation/` and listed in `do
 - Pytest emitted the known Windows `pytest-current` cleanup `PermissionError` after exit code 0; no test failed.
 - `git diff --check` passed with line-ending notices only.
 - No external deployment, repository publication, license finalization, judge invitation, video upload, paid call, or contest submission occurred.
+
+## Submission Execution Validation
+
+On 2026-07-19, `build-week-submission-execution` was created directly from documentation commit `2933326`. The pass performed the locally executable submission work rather than relying on the existing document inventory.
+
+- Captured 18 final deterministic desktop/mobile screenshots and recorded dimensions plus SHA-256 hashes in `docs/submission/SUBMISSION_EXECUTION_REPORT.md`.
+- Completed the browser path through login, field, decision, match, accepted connection, team formation, and detailed pursuit.
+- Audited 12 representative routes for landmarks, headings, accessible names, duplicate IDs, overflow, legacy sidebar markup, and console output.
+- Found and repaired nine unnamed reviewer-confirmation checkboxes; rebuilt output had 56 named controls and zero unnamed controls.
+- Exercised Opportunity Field arrow-key movement and mobile navigation disclosure; manual sequential Tab and screen-reader review remain human checks.
+- Built and restarted an isolated non-root Docker container on `127.0.0.1:8197`; schema 5, deterministic mode, and version 0.2.0 remained healthy.
+- Verified local CSP, frame denial, MIME protection, permissions policy, Compose configuration, full-history secret patterns, and Git object integrity.
+- Repaired `scripts/setup.ps1` so migration and seed commands always execute from its own project root.
+- From disposable clean clone `submission-execution-clean-clone-20260719-b`, applied migrations 1-5, reset fixtures to 4 users/4 organizations/5 profiles/12 opportunities, passed **76 tests in 192.89 seconds**, returned healthy schema-5 demo output, and built `swambok-submission-clean-clone-b:local`.
+- Final main-workspace validation passed Python compilation, one JavaScript syntax check, **76 tests in 190.09 seconds**, and schema-5 deterministic health.
+- Pytest emitted only the known post-success Windows `pytest-current` cleanup warning after exit code 0.
+- No command modified `P:\docker\ctg_scanner`; no external deployment, publication, license approval, video upload, paid call, or contest submission occurred.

@@ -4,6 +4,20 @@ Candidate URL: `https://swambok.computertg.com` — **unconfirmed**.
 
 This checklist prepares a private judging deployment. It is not authorization to deploy or modify the existing production scanner.
 
+## Local Readiness Completed
+
+- [x] Fresh image `swambok-submission-execution-validation:local` built from the execution branch.
+- [x] Fresh isolated container reached schema 5, deterministic mode, application 0.2.0, and healthy database state.
+- [x] Runtime user is `uid=100(swambok) gid=101(swambok)` with `no-new-privileges:true`.
+- [x] Local publication is loopback-only at `127.0.0.1:8197`.
+- [x] Container restart returned to healthy state.
+- [x] Local CSP, frame denial, MIME protection, and browser permissions headers were observed.
+- [x] Compose configuration validated without printing resolved secrets.
+- [x] Actual deterministic path covered login, decisions, matching, connection acceptance, team formation, Pursuit Space, and human controls.
+- [x] Sampled desktop/mobile routes had zero document overflow and no browser console warnings/errors.
+
+Local readiness does not satisfy the unchecked external hosting, TLS, DNS, monitoring, backup, noindex, secure-cookie, and rollback gates below. The local response does not currently emit `X-Robots-Tag`; configure it at the approved edge or application before judge exposure.
+
 ## Isolation
 
 - [ ] Select a host, container project, database, volume, logs, and secrets dedicated to Swambok.
@@ -39,7 +53,7 @@ This checklist prepares a private judging deployment. It is not authorization to
 
 ## Operations
 
-- [ ] Validate `/healthz` reports database OK, schema 5, deterministic mode, and version 0.2.0.
+- [x] Validate local `/healthz` reports database OK, schema 5, deterministic mode, and version 0.2.0.
 - [ ] Configure uptime/error monitoring without sending sensitive payloads.
 - [ ] Back up the isolated judge database and test restoration.
 - [ ] Record log retention and redaction policy.
@@ -48,9 +62,10 @@ This checklist prepares a private judging deployment. It is not authorization to
 
 ## Release Verification
 
-- [ ] Test login, one-click deterministic entry, all four lanes, decision actions, matching, connection acceptance, team formation, Pursuit Space, and human GO.
-- [ ] Check desktop and mobile overflow, browser console, focus visibility, reduced motion, and private-data exposure.
-- [ ] Verify no source page claims live data or model activity when running fixtures.
+- [x] Test the local deterministic journey through login, decisions, matching, connection acceptance, team formation, and Pursuit Space.
+- [x] Check sampled desktop/mobile overflow, browser console, semantic naming, field keyboard controls, and private-profile boundaries.
+- [ ] Complete manual sequential Tab, screen-reader, and reduced-motion media-emulation review on the hosted candidate.
+- [x] Verify source pages identify fixture-backed or deterministic state and do not claim a live model call.
 - [ ] Confirm legal disclaimer, testing instructions, license, third-party notices, and known limitations are accessible.
 
 ## Rollback
