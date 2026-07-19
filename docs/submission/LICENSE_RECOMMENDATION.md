@@ -1,19 +1,19 @@
 # License Recommendation
 
-**Status: recommendation and draft only. No project reuse license has been approved. Public evaluation visibility is documented separately in `../../LICENSE_STATUS.md`.**
+**Status: resolved. Alexander approved Apache License 2.0 with Copyright 2026 Alexander Dahl. The controlling files are `../../LICENSE`, `../../NOTICE`, and `../../LICENSE_STATUS.md`.**
 
 ## Recommended Near-Term Approach
 
-For the current public judging route, publish source with a conspicuous no-reuse status notice. Public visibility alone does not grant permission to copy, modify, redistribute, or use the project commercially. Do not label Swambok open source.
+Swambok is published under Apache License 2.0. Preserve the complete license text, the project notice, and all third-party notices in source and release artifacts.
 
-The project owner may later approve a formal open-source, source-available, proprietary, or evaluation-only license. Until then, `LICENSE_STATUS.md` is the controlling repository notice and third-party licenses remain independent.
+Third-party licenses remain independent of the Swambok project license.
 
 ## Draft Evaluation-Only Text
 
 ```text
 SWAMBOK EVALUATION-ONLY LICENSE - DRAFT
 
-Copyright (c) 2026 [COPYRIGHT_OWNER]. All rights reserved.
+Copyright (c) 2026 Alexander Dahl. All rights reserved.
 
 Subject to the terms below, the copyright owner grants an invited evaluator a
 limited, non-exclusive, non-transferable, revocable license to access, copy,
@@ -37,7 +37,7 @@ This permission expires on [EVALUATION_END_DATE] unless extended in writing.
 All rights not expressly granted are reserved.
 ```
 
-Required human values: `[COPYRIGHT_OWNER]`, `[CONTEST_NAME]`, and `[EVALUATION_END_DATE]`.
+The historical evaluation-only draft is not the selected license. `[CONTEST_NAME]` and `[EVALUATION_END_DATE]` remain unresolved and the draft must not be used unless separately approved.
 
 ## Third-Party Attribution
 
@@ -64,4 +64,4 @@ An open-source license for community use plus a commercial license for other use
 
 ## Recommendation Boundary
 
-Use the evaluation-only draft only after legal/owner review and only if contest rules permit it. If judges require an OSI-approved license, choose intentionally between MIT and Apache-2.0 after reviewing business goals and contest terms. Public visibility under the no-reuse notice must never be described as an approved open-source license.
+Apache License 2.0 is the approved project license. Do not publish the historical evaluation-only draft as a competing license, and do not represent third-party dependency licenses as the Swambok license.

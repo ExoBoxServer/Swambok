@@ -7,7 +7,7 @@ Swambok runs locally with controlled demo data and no API credentials.
 Prerequisites: Git, Docker Desktop with Docker Compose, and PowerShell. A first build usually takes 1–5 minutes depending on the machine and network.
 
 ```powershell
-git clone [[REPOSITORY_URL_REQUIRED]] Swambok
+git clone https://github.com/ExoBoxServer/Swambok.git Swambok
 cd Swambok
 Copy-Item .env.example .env
 docker compose up --build -d

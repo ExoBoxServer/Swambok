@@ -1,15 +1,9 @@
 # Swambok License Status
 
-Swambok source code is publicly available for evaluation and contest judging. No license for copying, modification, redistribution, or commercial reuse is granted unless and until a project license is added.
+Swambok is licensed under the [Apache License 2.0](LICENSE).
 
-Copyright and other rights remain with their respective holders. Third-party packages and materials remain subject to their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Copyright 2026 Alexander Dahl.
 
-This notice is not an open-source license and must not be described as MIT, Apache-2.0, GPL, BSD, or otherwise open source.
+The Apache License grants permissions and states conditions for use, reproduction, modification, patent rights, and distribution. The complete controlling terms are in `LICENSE`; this summary does not replace them.
 
-After the project owner approves a license and copyright statement, update:
-
-- this file;
-- `README.md`;
-- `docs/submission/LICENSE_RECOMMENDATION.md`;
-- repository metadata and release notes; and
-- any contest copy that describes reuse rights.
+Third-party packages and materials remain subject to their own licenses and copyright notices. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [NOTICE](NOTICE).

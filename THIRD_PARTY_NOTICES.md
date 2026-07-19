@@ -15,4 +15,4 @@ Swambok depends on the following Python packages. License identifiers were verif
 
 Each dependency remains governed by its own license and copyright notices. This summary is attribution metadata, not a substitute for the full license text distributed with each package.
 
-No repository-wide Swambok reuse license was present at validation time. Public contest-evaluation visibility is governed by `LICENSE_STATUS.md`; it does not grant copying, modification, redistribution, or commercial reuse. The project owner must approve any future reuse license and copyright wording. Codex did not invent or assume those terms.
+Swambok is licensed under Apache License 2.0, with Copyright 2026 Alexander Dahl. That project license does not replace or alter the licenses and copyright notices governing third-party components.

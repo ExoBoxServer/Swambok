@@ -113,8 +113,8 @@ Python 3.12; FastAPI; Jinja2; Pydantic; SQLite; vanilla JavaScript; CSS; Request
 
 ## Submission Links
 
-- **Try it out — Swambok Judge Test Build and Source Repository:** `[[RELEASE_URL_REQUIRED]]`
-- Public source repository: `[[REPOSITORY_URL_REQUIRED]]`
+- **Try it out — Swambok Judge Test Build and Source Repository:** `https://github.com/ExoBoxServer/Swambok/releases/tag/v0.2.0-build-week`
+- Public source repository: `https://github.com/ExoBoxServer/Swambok`
 - Demo video: `[DEMO_VIDEO_URL]`
 - Primary Codex feedback session: `[PRIMARY_CODEX_FEEDBACK_SESSION_ID]`
 

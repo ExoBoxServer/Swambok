@@ -318,7 +318,7 @@ On 2026-07-19, `build-week-public-repository` was created directly from submissi
 - Referenced history had 11 commits, one safe `build-week@local.invalid` author identity, no remote, submodule, LFS object, tracked archive/database/key/certificate, or executable-mode file.
 - Working-tree credential scanning found no live secret. Two history matches were reviewed safe literals: a masking regex and a temporary `SAM_API_KEY=from-file` test value.
 - PII review found fixture-only `.demo`/`.test` addresses and no personal phone or postal address in repository content. The ignored `.env` matched `.env.example` and contained blank API keys.
-- Added portable judge instructions, no-reuse license status, repository security guidance, GitHub Release notes, a public exposure report, and a reproducible judge ZIP script.
+- Added portable judge instructions, an initial publication-status notice, repository security guidance, GitHub Release notes, a public exposure report, and a reproducible judge ZIP script; Apache License 2.0 later superseded the initial notice.
 - Python compilation, JavaScript syntax, PowerShell parsing, Compose configuration, and 74-file Markdown link checks passed.
 - Full candidate suite: **76 passed in 216.16 seconds** with healthy schema-5 deterministic output. The known Windows pytest cleanup warning followed exit code 0.
 - Public remote clone, release download, and GitHub rendering are not claimed while publication remains blocked.

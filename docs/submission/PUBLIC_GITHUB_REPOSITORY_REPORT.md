@@ -1,6 +1,6 @@
 # Public GitHub Repository Report
 
-Status: **public repository package prepared locally; publication blocked**
+Status: **publication authorized; final public verification pending**
 
 Prepared: 2026-07-19
 
@@ -11,12 +11,12 @@ Prepared: 2026-07-19
 - Intended repository name: `Swambok`
 - Intended description: `Structured opportunity intelligence and pursuit decision support for federal contracting teams.`
 - Intended visibility: public
-- Intended default branch: `build-week-public-repository`
-- GitHub CLI: unavailable; `gh --version` returned that `gh` is not recognized.
-- Connected GitHub identity: `ExoBoxServer` (`id 173858708`), no profile name, no installed repositories.
-- Identity decision: the connected identity is not proven to be Alexander's intended publication account, so no repository was created and no remote was added.
-- Public repository URL: `[[REPOSITORY_URL_REQUIRED]]`
-- GitHub Release URL: `[[RELEASE_URL_REQUIRED]]`
+- Intended default branch: `main`
+- GitHub CLI: 2.96.0 at `C:\Program Files\GitHub CLI\gh.exe`.
+- Authenticated and authorized GitHub identity: `ExoBoxServer` (`id 173858708`) with repository scope.
+- Repository existence check before creation: GitHub API returned HTTP 404 for `ExoBoxServer/Swambok`; no unrelated remote was configured locally.
+- Public repository URL: `https://github.com/ExoBoxServer/Swambok`
+- GitHub Release URL: `https://github.com/ExoBoxServer/Swambok/releases/tag/v0.2.0-build-week`
 
 ## Local Exposure Audit
 
@@ -39,7 +39,7 @@ Suggested topics: `federal-contracting`, `opportunity-management`, `decision-sup
 
 ## License Status
 
-No project reuse license has been approved. `LICENSE_STATUS.md` states that source is viewable for evaluation and contest judging while copying, modification, redistribution, and commercial reuse are not granted. Third-party notices remain separate.
+Alexander approved Apache License 2.0 with `Copyright 2026 Alexander Dahl`. The repository contains the complete `LICENSE`, `NOTICE`, and updated `LICENSE_STATUS.md`; third-party notices remain separate.
 
 ## Local Candidate Validation
 
@@ -48,7 +48,7 @@ No project reuse license has been approved. `LICENSE_STATUS.md` states that sour
 - Pytest emitted only the known post-success Windows `pytest-current` cleanup warning after exit code 0.
 - Seventy-four Markdown files had zero broken repository-relative links before the preparation commit.
 - Public judge commands contain no local drive dependency; remaining `P:`/`Q:` references are factual provenance or internal validation records.
-- Public remote clone, release download, and GitHub-rendered checks are not claimed because publication is blocked.
+- Public remote clone, release download, and GitHub-rendered checks remain pending until the repository and release are created.
 
 ## Candidate Judge Build
 
@@ -60,11 +60,11 @@ No project reuse license has been approved. `LICENSE_STATUS.md` states that sour
 - Independent extraction outside the source workspace: migrations 1-5 applied to the extracted directory, deterministic reset produced 4 users/4 organizations/5 profiles/12 opportunities, and **76 tests passed in 228.35 seconds**.
 - Independent extracted Docker build: succeeded; container ran as `uid=100(swambok) gid=101(swambok)` with `no-new-privileges:true`, returned healthy schema-5 demo/version-0.2.0 JSON on `127.0.0.1:8198`, and stopped cleanly.
 
-This is not the final upload asset because the package still contains registered repository/release tokens. After GitHub publication, replace verified URLs, commit those updates, regenerate the ZIP, repeat the inventory/hash checks, and upload only that final artifact.
+This is not the final upload asset because it predates the approved license and public URLs. The final asset will be regenerated from the release-source commit, inventory-checked, hashed, uploaded, downloaded anonymously, and independently validated.
 
 ## Remaining Publication Proof
 
-These fields must be completed only after Alexander confirms the intended account and installs/authenticates GitHub CLI:
+These fields will be completed after public creation and validation:
 
 - authenticated GitHub owner;
 - public repository and release URLs;

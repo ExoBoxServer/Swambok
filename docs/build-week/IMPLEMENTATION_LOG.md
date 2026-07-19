@@ -122,7 +122,7 @@
 - Created `build-week-public-repository` from submission-execution commit `f864522`.
 - Audited tracked files, ignored state, referenced history, authors, PII candidates, screenshots, archives, LFS, submodules, executable files, Docker context, absolute paths, and license claims.
 - Replaced machine-specific judge commands with portable clone, Docker, reset, health, stop, removal, test, and troubleshooting instructions.
-- Added a public-view/no-reuse notice, root security guidance, `START_HERE.md`, GitHub Release template, exposure report, and reproducible judge-build script.
+- Added an initial publication-status notice, root security guidance, `START_HERE.md`, GitHub Release template, exposure report, and reproducible judge-build script; the notice was later superseded by approved Apache License 2.0.
 - Reframed submission documents around a public source repository and downloadable local judge build; public web hosting is no longer required.
 - Passed 76 tests and local documentation/configuration checks.
 - Withheld publication because `gh` was unavailable and connected login `ExoBoxServer` was not proven to be Alexander's intended account.

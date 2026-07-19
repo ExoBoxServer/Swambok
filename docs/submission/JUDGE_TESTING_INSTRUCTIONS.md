@@ -1,8 +1,8 @@
 # Judge Testing Instructions
 
-Public source: `[[REPOSITORY_URL_REQUIRED]]`
+Public source: `https://github.com/ExoBoxServer/Swambok`
 
-Judge test build: `[[RELEASE_URL_REQUIRED]]`
+Judge test build: `https://github.com/ExoBoxServer/Swambok/releases/tag/v0.2.0-build-week`
 
 ## Recommended Entry
 

@@ -15,7 +15,7 @@ Swambok is submitted as a local, deterministic judge build. It includes the comp
 **Prerequisites:** Git, Docker Desktop with Docker Compose, and PowerShell. Allow roughly 1–5 minutes for the first image build, depending on network and hardware.
 
 ```powershell
-git clone [[REPOSITORY_URL_REQUIRED]] Swambok
+git clone https://github.com/ExoBoxServer/Swambok.git Swambok
 cd Swambok
 Copy-Item .env.example .env
 docker compose up --build -d
@@ -141,4 +141,4 @@ See [Validation Results](docs/build-week/VALIDATION_RESULTS.md), [Known Limitati
 
 ## Licensing Status
 
-Dependency attribution is recorded in `THIRD_PARTY_NOTICES.md`. Swambok does not currently have a project reuse license. The source may be publicly viewed for contest evaluation, but copying, modification, redistribution, or commercial reuse is not granted. See [License Status](LICENSE_STATUS.md).
+Swambok is licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Alexander Dahl. Dependency attribution remains in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); see [License Status](LICENSE_STATUS.md) and [NOTICE](NOTICE).

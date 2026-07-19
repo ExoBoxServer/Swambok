@@ -12,8 +12,7 @@ Do not mark the submission complete until every blocking item is verified by a h
 
 ## Legal and Factual
 
-- [x] Add a public-view/no-reuse `LICENSE_STATUS.md` without claiming open-source approval.
-- [ ] Approve and add any future repository-wide reuse license and copyright statement.
+- [x] Add the approved Apache License 2.0 and `Copyright 2026 Alexander Dahl` consistently.
 - [x] Verify `THIRD_PARTY_NOTICES.md` is present and dependency metadata is documented.
 - [ ] Obtain owner/legal approval of third-party and asset/source-data terms.
 - [ ] Confirm Build Week eligibility and pre-existing/new-work disclosure against official rules.
@@ -22,14 +21,14 @@ Do not mark the submission complete until every blocking item is verified by a h
 
 ## Repository
 
-- [ ] Confirm that `ExoBoxServer` is Alexander's intended GitHub account or authenticate the intended account.
-- [ ] Install/authenticate GitHub CLI, then create the public `Swambok` repository without force-pushing.
+- [x] Confirm authorized GitHub account `ExoBoxServer` and authenticated GitHub CLI 2.96.0.
+- [ ] Create the public `Swambok` repository and publish without force-pushing.
 - [x] Complete full-history secret and production-data scan; no secret-pattern hits and only `.env.example` matched sensitive path classes.
 - [x] Verify README, links, and judge instructions from a clean clone.
 - [x] Run migrations, fixture reset, tests, health, and Docker build from the clone.
 - [ ] Verify anonymous clone, default branch, rendered links/screenshots, and milestone provenance.
 - [ ] Publish and anonymously download the verified judge ZIP from GitHub Releases.
-- [ ] Replace `[[REPOSITORY_URL_REQUIRED]]` and `[[RELEASE_URL_REQUIRED]]`.
+- [x] Insert the approved public repository and judge-release URLs; anonymous verification is recorded in the public repository report.
 - [x] Build and independently validate a local candidate judge ZIP; final regeneration waits on verified GitHub URLs.
 
 ## Optional Public Demo Deployment
