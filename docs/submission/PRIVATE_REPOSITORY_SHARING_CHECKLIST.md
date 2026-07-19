@@ -27,7 +27,7 @@ No repository has been published. Public visibility is authorized only after the
 - [x] Run the full suite in the clean clone: 76 tests passed in 192.89 seconds.
 - [x] Verify the no-reuse license-status notice and third-party notices are separate and linked.
 - [ ] Create an immutable release tag only after owner approval; do not move existing validated tags.
-- [ ] Generate a release archive from the approved commit and verify its hash.
+- [x] Generate and independently validate a local candidate archive from `2ac98a9`; final archive must be regenerated after URL replacement.
 
 ## Judge Access
 

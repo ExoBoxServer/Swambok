@@ -322,3 +322,7 @@ On 2026-07-19, `build-week-public-repository` was created directly from submissi
 - Python compilation, JavaScript syntax, PowerShell parsing, Compose configuration, and 74-file Markdown link checks passed.
 - Full candidate suite: **76 passed in 216.16 seconds** with healthy schema-5 deterministic output. The known Windows pytest cleanup warning followed exit code 0.
 - Public remote clone, release download, and GitHub rendering are not claimed while publication remains blocked.
+- Candidate judge ZIP from `2ac98a9` contained 216 files, matched its embedded manifest, exposed no live secret/runtime artifact, and had SHA-256 `ccdc18123e6910b34e88123a9750b6da98ad6c832f0215d7d0f84d746ea6770c`.
+- From an extraction outside the source workspace, migrations 1-5 and deterministic reset succeeded, **76 tests passed in 228.35 seconds**, and health used the extracted database path.
+- A fresh Docker image built from that extraction; its non-root/no-new-privileges container returned schema-5 demo health on loopback and shut down cleanly.
+- The candidate ZIP is not an uploadable final asset because verified GitHub URL tokens are unresolved; regenerate and revalidate it after publication.

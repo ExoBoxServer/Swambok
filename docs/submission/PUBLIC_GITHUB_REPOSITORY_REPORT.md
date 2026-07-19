@@ -50,6 +50,18 @@ No project reuse license has been approved. `LICENSE_STATUS.md` states that sour
 - Public judge commands contain no local drive dependency; remaining `P:`/`Q:` references are factual provenance or internal validation records.
 - Public remote clone, release download, and GitHub-rendered checks are not claimed because publication is blocked.
 
+## Candidate Judge Build
+
+- Source commit: `2ac98a9d1599af291e1e881bd0ae23718219df34`
+- Asset: `swambok-build-week-judge-test-build.zip`
+- Local candidate SHA-256: `ccdc18123e6910b34e88123a9750b6da98ad6c832f0215d7d0f84d746ea6770c`
+- Inventory: 216 files including `START_HERE.md`, `LICENSE_STATUS.md`, and `JUDGE_BUILD_MANIFEST.sha256`; no `.git`, live `.env`, database, virtual environment, cache, key, certificate, bundle, or live secret.
+- Embedded manifest: zero missing or mismatched files.
+- Independent extraction outside the source workspace: migrations 1-5 applied to the extracted directory, deterministic reset produced 4 users/4 organizations/5 profiles/12 opportunities, and **76 tests passed in 228.35 seconds**.
+- Independent extracted Docker build: succeeded; container ran as `uid=100(swambok) gid=101(swambok)` with `no-new-privileges:true`, returned healthy schema-5 demo/version-0.2.0 JSON on `127.0.0.1:8198`, and stopped cleanly.
+
+This is not the final upload asset because the package still contains registered repository/release tokens. After GitHub publication, replace verified URLs, commit those updates, regenerate the ZIP, repeat the inventory/hash checks, and upload only that final artifact.
+
 ## Remaining Publication Proof
 
 These fields must be completed only after Alexander confirms the intended account and installs/authenticates GitHub CLI:

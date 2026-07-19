@@ -30,6 +30,7 @@ Do not mark the submission complete until every blocking item is verified by a h
 - [ ] Verify anonymous clone, default branch, rendered links/screenshots, and milestone provenance.
 - [ ] Publish and anonymously download the verified judge ZIP from GitHub Releases.
 - [ ] Replace `[[REPOSITORY_URL_REQUIRED]]` and `[[RELEASE_URL_REQUIRED]]`.
+- [x] Build and independently validate a local candidate judge ZIP; final regeneration waits on verified GitHub URLs.
 
 ## Optional Public Demo Deployment
 
